@@ -1,12 +1,12 @@
 # Architecture
 
-Planned structure as of 2026-12-26. Built so far: the catalogue pages (`src/routes/`, `src/components/`), lists and filters (`src/lib/browse.ts`), poster colours (`src/lib/palette.ts`, `src/lib/poster-colours.ts`), server functions (`src/server/titles.functions.ts`), the TMDB client (`src/server/tmdb/`) and the choice between TMDB and invented titles (`src/server/source.ts`). Correct this document as the code takes shape.
+How the app is put together, as of 2026-12-26. Correct this document in the same commit as the code.
 
 ## Overview
 
 ```mermaid
 flowchart LR
-  browser["Browser<br>React, TanStack Query"] <--> library[("Library<br>IndexedDB, Dexie")]
+  browser["Browser<br>React"] <--> library[("Library<br>IndexedDB, Dexie")]
   browser -->|server functions| worker["Cloudflare Worker<br>TanStack Start"]
   worker --> cache[("Cache")]
   worker -->|token| tmdb["TMDB API"]
@@ -22,7 +22,7 @@ One Worker serves the app, the server functions and the room class. The entry fi
 | State | Place |
 | --- | --- |
 | Lists, filters, search, number of loaded pages, the Tonight question | URL |
-| Film data from the server | Route loaders; TanStack Query once a view needs more than its loader |
+| Film data from the server | Route loaders |
 | Library | Dexie |
 | Language | Cookie, else the browser's ([DEC-18](DECISIONS.md#dec-18-languages-without-language-addresses)) |
 | Appearance (light, dark) | `localStorage`, applied by a script in the page |
@@ -38,13 +38,15 @@ This covers everything, so there is no separate state library.
 src/
   routes/        pages and their loaders
   components/    shared interface parts
-  lib/           small shared helpers: lists and filters, formats, image sizes, poster colours
-  samples/       drawn artwork for the invented titles, development only
-  features/      tonight, rooms, library, import: logic with its own components
-  server/        TMDB client, caching, room Durable Object
+  lib/           rules and helpers without a server: filters, moods, picker, puzzle, poster colours, offline
+  library/       the library in the browser: database, import and export, statistics, calendar
+  samples/       drawn artwork for the invented titles, never in production
+  server/        server functions, TMDB client, room Durable Object
   server.ts      Worker entry
   paraglide/     compiled messages, generated
 messages/        interface texts per language
+public/          icons, manifest, service worker, headers of the static files
+e2e/             end-to-end tests
 ```
 
 Rules that decide something (mood rules, picker, double bill, combining preferences, vote result, import matching) are pure functions without React or network access, with unit tests beside them.
@@ -76,6 +78,10 @@ Dexie on IndexedDB, in `src/library/`. A key is the kind and TMDB ID, such as `f
 - Every write goes through `db.ts`, and its result takes the change back. That is what "Undo" calls.
 - The database code loads after the page. `useLibrary()` gives components the whole library and updates in every open tab.
 
+## Offline
+
+`public/sw.js` is written by hand. Pages and data come from the network first and from the cache without a connection, built files (named after their content) from the cache first, images from the cache first up to a limit. Four seconds after a visit, `src/lib/offline.ts` has the library's pages stored, once for every build and language.
+
 ## Rooms
 
 One Durable Object per room, addressed by the room code. It runs one event at a time, so votes cannot race each other.
@@ -95,7 +101,7 @@ Messages: [API.md](API.md#room-protocol).
 - Room codes are random and creation and joining are rate limited. A code is the only key to a room, and a room holds nothing worth more than that.
 - Each participant gets a random token for reconnecting. It is never sent to the others.
 - Names and notes are shown as text, never as HTML.
-- The content security policy allows only our own origin, `image.tmdb.org` and `www.youtube-nocookie.com`. The script written into the page ([DEC-17](DECISIONS.md#dec-17-poster-colours-from-a-script-in-the-page)) needs a nonce or hash there.
+- The content security policy allows only our own origin, `image.tmdb.org` and `www.youtube-nocookie.com`. Scripts written into the page, such as the poster colours ([DEC-17](DECISIONS.md#dec-17-poster-colours-from-a-script-in-the-page)), carry a nonce that `src/router.tsx` makes for every request. Headers: `src/lib/security-headers.ts` for what the Worker answers, `public/_headers` for static files.
 - Trailers load after a click, so YouTube learns nothing before that.
 
 ## Risks
@@ -114,6 +120,9 @@ Messages: [API.md](API.md#room-protocol).
 | --- | --- | --- |
 | Unit | Vitest | Pure rules, TMDB response parsing, library store with `fake-indexeddb` |
 | Room | Vitest on the pure rules, Playwright for the object and its connections | Protocol, secrecy, reconnect, limits |
-| End to end | Playwright with axe | Main journeys on desktop and mobile, rooms with two browsers |
+| End to end | Playwright with axe (`e2e/`) | Every page in light and dark, main journeys on desktop and mobile, rooms with two browsers, the library offline |
+| Quality | Lighthouse in CI | The quality bar in [SPEC.md](SPEC.md#quality-bar) |
+
+End-to-end tests run against the production build made with `pnpm build:test`, which always uses the invented titles.
 
 Tests never call TMDB. Fixtures use invented films, so no TMDB data is committed.

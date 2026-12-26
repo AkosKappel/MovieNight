@@ -6,8 +6,6 @@ Known bugs, and fixed ones that teach something. Small bugs found and fixed with
 
 ## Open
 
-None. There is no application code yet.
-
 | ID | Found | Severity | Bug and how to reproduce it | Notes |
 | --- | --- | --- | --- | --- |
 

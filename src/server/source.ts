@@ -48,12 +48,13 @@ const tmdb = (session: Session) => ({
 
 export type Source = ReturnType<typeof tmdb>
 
-/** TMDB, or invented titles in development without a token. */
+/** TMDB, or invented titles: in the build for the end-to-end tests, and in development without a token. */
 export async function getSource(
   locale: Session['locale'] = getLocale(),
 ): Promise<Source> {
+  const isTest = import.meta.env.MODE === 'test'
   const token = process.env.TMDB_ACCESS_TOKEN
-  if (token) return tmdb({ token, locale })
-  if (import.meta.env.DEV) return (await import('./samples')).samples
+  if (token && !isTest) return tmdb({ token, locale })
+  if (import.meta.env.DEV || isTest) return (await import('./samples')).samples
   throw new Error('TMDB_ACCESS_TOKEN is not set')
 }

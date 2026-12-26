@@ -13,6 +13,7 @@
 | `pnpm typecheck` | TypeScript |
 | `pnpm test` | Unit tests (Vitest, in Node) |
 | `pnpm build` | Production build into `.cloudflare/output` |
+| `pnpm build:test`, then `pnpm test:e2e` | End-to-end tests (Playwright) against a build with invented titles |
 | `pnpm run deploy` | Builds and deploys to Cloudflare. Public: ask the owner first |
 
 Interface texts live in `messages/<locale>.json`, one file per language with the same keys. Use them as `m.key()`; never write visible text into a component.

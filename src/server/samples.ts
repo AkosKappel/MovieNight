@@ -17,7 +17,8 @@ import type { Film } from './tmdb/film'
 import type { ListedTitle } from './tmdb/shared'
 import type { Show } from './tmdb/show'
 
-// Invented titles for development without a TMDB token. Never part of a build.
+// Invented titles for development without a TMDB token and for the end-to-end tests.
+// Never part of a production build.
 
 const PAGE = 20
 

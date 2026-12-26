@@ -43,6 +43,20 @@ Checked 2026-12-26. Parts of Cloudflare's guides still describe the older setup.
 | Deploys | From GitHub Actions on `main` (planned) |
 | Documentation | Row in `~/projects/infra/apps/README.md` under "Hosted elsewhere", to add with F-09 |
 
+## CI
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+
+| Job | Does |
+| --- | --- |
+| `check` | Audit of shipped dependencies, Biome, TypeScript, unit tests, production build |
+| `e2e` | Playwright with axe on desktop and mobile, against `pnpm build:test` |
+| `lighthouse` | Desktop, three runs per page, limits in `lighthouserc.json` |
+
+It needs no secrets. It has not run yet, because the repository has no remote.
+
+`pnpm build:test` writes to the same folder as `pnpm build`. Build again before deploying by hand (`pnpm run deploy` does).
+
 ## Without a TMDB token
 
 `pnpm dev` then shows invented films and TV shows (`src/server/samples.ts`). Film 5 and show 12 have everything missing, for checking gaps. A production build without the token shows the error page.
@@ -92,7 +106,7 @@ To measure on Cloudflare, after the owner agrees:
 - [ ] TMDB logo and notice, and the JustWatch credit, are visible
 - [ ] TMDB terms read again
 - [ ] Token only in the secret, not in the browser bundle
-- [ ] Security headers and content security policy set
+- [x] Security headers and content security policy set
 - [ ] Rate limits on room creation and search
 - [ ] CPU time and error rate checked in Workers Logs
 - [ ] Infrastructure documentation updated

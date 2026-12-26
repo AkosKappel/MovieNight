@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "build": "vite build",
+    "build:test": "vite build --mode test",
     "preview": "vite preview",
     "typecheck": "pnpm i18n && tsc --noEmit",
     "check": "biome check",
     "check:fix": "biome check --write",
     "test": "pnpm i18n && vitest run",
+    "test:e2e": "playwright test",
     "deploy": "cf deploy",
     "i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy cookie preferredLanguage baseLocale --emit-ts-declarations"
   },

@@ -14,7 +14,7 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | F-00 | Repository and documentation | P1 | Done | 2026-12-26. Local repository, docs tracked in Git (DEC-08). |
 | F-01 | Create the app | P1 | Done | 2026-12-26. TanStack Start on the Cloudflare Vite plugin, strict TypeScript, Tailwind CSS 4, Biome, Vitest, pnpm, with a placeholder page. Set up by hand because `create-cloudflare` is retired; see [OPERATIONS.md](OPERATIONS.md#cloudflare-tooling). |
 | F-02 | Measure server rendering CPU time on Workers | P1 | Blocked | Settles RISK-1. Deploy a hard-coded film page (about 20 cast cards) to a `workers.dev` address and read the CPU time from Workers Logs over at least 50 requests, cold and warm. Deploying is public, so ask the owner first. Record the outcome in `DECISIONS.md`. Prepared 2026-12-26, waits for permission to deploy: [steps and local results](OPERATIONS.md#measuring-cpu-time-f-02). 2026-12-26: the owner postponed the deployment until the MVP is finished (DEC-10). |
-| F-03 | CI | P1 | To do | GitHub Actions: check, typecheck, unit tests, build, end-to-end tests with axe. Needs the GitHub repository (owner). |
+| F-03 | CI | P1 | In progress | GitHub Actions: check, typecheck, unit tests, build, end-to-end tests with axe. Needs the GitHub repository (owner). 2026-12-26: `.github/workflows/ci.yml` written; runs with the first push. |
 | F-04 | TMDB client on the server | P1 | In progress | Bearer token from a secret, Zod for the responses we use, caching, 429 handling, typed errors. Unit tests on small invented fixtures. See [API.md](API.md#tmdb-endpoints). 2026-12-26: client and film request written and tested with an invented film. Left: check against the real API and that Cloudflare caches the answers, which need the token and a deployment. 2026-12-26: works with the real API. Left: that Cloudflare caches the answers, which needs a deployment. |
 | F-05 | Region and services settings | P2 | Done | Region guessed from the request's country (Cloudflare provides it), changeable. Saved in the browser. 2026-12-26. "Where you watch" page, kept in cookies ([DEC-15](DECISIONS.md#dec-15-region-and-services-in-cookies)). |
 | F-06 | Choose the visual direction | P1 | Done | Two or three throwaway prototypes of the film page; the owner picks. Record tokens in [DESIGN.md](DESIGN.md). 2026-12-26: three clickable prototypes (Film colour, Velvet, Marquee) shown to the owner, each with Tonight, a film page and lights down. The owner chose Film colour ([DEC-11](DECISIONS.md#dec-11-film-colour)). |
@@ -98,7 +98,7 @@ Titles are films and TV shows.
 | R-05 | Match on every screen | P1 | Done | Lights down together. Without a match, show the closest films. 2026-12-26. |
 | R-06 | Reconnect | P1 | Done | A locked phone comes back to the same seat and state. 2026-12-26. |
 | R-07 | Limits against abuse | P1 | Done | People, films, message size and rate, room creation, code guessing. 2026-12-26. Rate limit bindings for creating and entering. |
-| R-08 | End-to-end test with several browsers | P1 | To do | Two contexts reach a match; one drops and returns. |
+| R-08 | End-to-end test with several browsers | P1 | Done | Two contexts reach a match; one drops and returns. 2026-12-26. e2e/room.spec.ts |
 
 ## Phase 6: Extras and launch
 
@@ -110,7 +110,7 @@ Titles are films and TV shows.
 | X-04 | Installable app with an offline library | P3 | Done | 2026-12-26. Hand-written service worker; the library and visited pages open without a connection. |
 | X-05 | README screenshots and case study | P1 | To do | Lead with the problem. Lives in `~/projects/portfolio`. |
 | X-06 | Final accessibility and performance pass | P1 | To do | Against the quality bar in [SPEC.md](SPEC.md#quality-bar). |
-| X-07 | End-to-end tests | P1 | To do | Playwright with axe against a build with invented titles; tests never call TMDB. |
+| X-07 | End-to-end tests | P1 | Done | Playwright with axe against a build with invented titles; tests never call TMDB. 2026-12-26. e2e/, on desktop and mobile. |
 
 ## Ideas
 
