@@ -52,6 +52,10 @@ Checked 2026-12-26. Parts of Cloudflare's guides still describe the older setup.
 
 It needs no secrets. It has not run yet, because the repository has no remote.
 
+Lighthouse measures `scripts/preview-compressed.mjs`, because Cloudflare compresses its answers and `vite preview` does not. The check job builds before it checks types: the build writes the Cloudflare types.
+
+Dependabot (`.github/dependabot.yml`) opens pull requests for new versions once a month and for security fixes at once.
+
 `pnpm build:test` writes to the same folder as `pnpm build`. Build again before deploying by hand (`pnpm run deploy` does).
 
 ## Without a TMDB token

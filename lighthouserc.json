@@ -1,8 +1,8 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "pnpm preview --port 3200 --strictPort",
-      "startServerReadyPattern": "Local",
+      "startServerCommand": "node scripts/preview-compressed.mjs",
+      "startServerReadyPattern": "Compressed preview",
       "url": [
         "http://localhost:3200/",
         "http://localhost:3200/film/1",
