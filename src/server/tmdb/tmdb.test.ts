@@ -6,6 +6,8 @@ import { fetchSearch, fetchTitles, fetchTrending } from './lists'
 import { fetchPerson } from './person'
 import { fetchSeason, fetchShow } from './show'
 
+const session = { token: 'secret', locale: 'en' } as const
+
 // Invented film: no TMDB data is committed.
 const service = (id: number, priority: number) => ({
   provider_id: id,
@@ -112,7 +114,7 @@ afterEach(() => {
 
 test('turns the TMDB answer into our own film', async () => {
   fetchMock.mockImplementation(answer(lighthouse))
-  const film = await fetchFilm(1, 'SK', 'secret')
+  const film = await fetchFilm(1, 'SK', session)
 
   expect(film).toMatchObject({
     title: 'The Lighthouse Timetable',
@@ -152,7 +154,7 @@ test('marks missing facts as unknown', async () => {
       videos: { results: [] },
     }),
   )
-  expect(await fetchFilm(1, 'AT', 'secret')).toMatchObject({
+  expect(await fetchFilm(1, 'AT', session)).toMatchObject({
     year: null,
     runtime: null,
     rating: null,
@@ -177,7 +179,7 @@ test('lists trending titles without people', async () => {
       ],
     }),
   )
-  expect(await fetchTrending('secret')).toEqual([
+  expect(await fetchTrending(session)).toEqual([
     {
       kind: 'film',
       id: 1,
@@ -211,12 +213,12 @@ test('joins the pages of a list and drops repeated titles', async () => {
       }),
     )
   })
-  const list = await fetchTitles('film', { pages: 2 }, 'SK', 'secret')
+  const list = await fetchTitles('film', { pages: 2 }, 'SK', session)
   expect(list.titles.map((title) => title.id)).toEqual([1, 2, 3])
   expect(list).toMatchObject({ total: 50, hasMore: true })
-  expect(
-    (await fetchTitles('film', { pages: 3 }, 'SK', 'secret')).hasMore,
-  ).toBe(false)
+  expect((await fetchTitles('film', { pages: 3 }, 'SK', session)).hasMore).toBe(
+    false,
+  )
 })
 
 test('separates titles from people in a search', async () => {
@@ -229,7 +231,7 @@ test('separates titles from people in a search', async () => {
       ],
     }),
   )
-  expect(await fetchSearch('e', 'secret')).toMatchObject({
+  expect(await fetchSearch('e', session)).toMatchObject({
     titles: [{ kind: 'tv', title: 'Ferry Street' }],
     people: [{ id: 2, name: 'Ilse Marlow' }],
   })
@@ -237,7 +239,7 @@ test('separates titles from people in a search', async () => {
 
 test('groups the crew by department, directing first', async () => {
   fetchMock.mockImplementation(answer(lighthouse))
-  const { cast, crew } = await fetchCredits('film', 1, 'secret')
+  const { cast, crew } = await fetchCredits('film', 1, session)
   expect(cast).toHaveLength(25)
   expect(crew.map((group) => group.name)).toEqual([
     'Directing',
@@ -258,7 +260,7 @@ test('orders a film series by release', async () => {
       ],
     }),
   )
-  const { films } = await fetchCollection(1, 'secret')
+  const { films } = await fetchCollection(1, session)
   expect(films.map((film) => film.id)).toEqual([1, 2, 3])
 })
 
@@ -307,7 +309,7 @@ const ferryStreet = {
 
 test('turns the TMDB answer into our own show', async () => {
   fetchMock.mockImplementation(answer(ferryStreet))
-  expect(await fetchShow(1, 'SK', 'secret')).toMatchObject({
+  expect(await fetchShow(1, 'SK', session)).toMatchObject({
     title: 'Ferry Street',
     overview: null,
     year: 2021,
@@ -333,14 +335,14 @@ test('finds a season with its episodes', async () => {
   fetchMock.mockImplementation(
     answer({ ...ferryStreet, 'season/1': { episodes: [episode] } }),
   )
-  expect(await fetchSeason(1, 1, 'secret')).toMatchObject({
+  expect(await fetchSeason(1, 1, session)).toMatchObject({
     name: 'Season 1',
     poster: 'https://image.tmdb.org/t/p/{size}/show.jpg',
     show: { title: 'Ferry Street' },
     episodes: [{ name: 'Low Water', overview: null, rating: null }],
   })
   fetchMock.mockImplementation(answer(ferryStreet))
-  await expect(fetchSeason(1, 9, 'secret')).rejects.toMatchObject({
+  await expect(fetchSeason(1, 9, session)).rejects.toMatchObject({
     code: 'not_found',
   })
 })
@@ -374,7 +376,7 @@ test('sorts the work of a person', async () => {
       },
     }),
   )
-  const person = await fetchPerson(1, 'secret')
+  const person = await fetchPerson(1, session)
   expect(person.knownFor.map((title) => title.id)).toEqual([4, 2, 3])
   expect(person.credits.map((group) => group.department)).toEqual([
     'Directing',
@@ -388,7 +390,7 @@ test('waits and retries once when TMDB limits us', async () => {
   fetchMock
     .mockImplementationOnce(answer({}, { status: 429 }))
     .mockImplementationOnce(answer(lighthouse))
-  const film = fetchFilm(1, 'SK', 'secret')
+  const film = fetchFilm(1, 'SK', session)
   await vi.runAllTimersAsync()
   expect((await film).id).toBe(1)
   expect(fetchMock).toHaveBeenCalledTimes(2)
@@ -402,9 +404,38 @@ test.each([
   ['upstream', () => Promise.reject(new TypeError('network'))],
 ])('reports %s', async (code, reply) => {
   fetchMock.mockImplementation(reply)
-  const result = expect(fetchFilm(1, 'SK', 'secret')).rejects.toMatchObject({
+  const result = expect(fetchFilm(1, 'SK', session)).rejects.toMatchObject({
     code,
   })
   await vi.runAllTimersAsync()
   await result
+})
+
+test('fills gaps in a translation from English', async () => {
+  const slovak = { ...session, locale: 'sk' } as const
+  const similar = { id: 2, poster_path: null, title: '크로스' }
+  fetchMock.mockImplementation(async (url) => {
+    const { pathname, searchParams } = new URL(String(url))
+    if (pathname.endsWith('/recommendations')) {
+      expect(searchParams.get('language')).toBe('en-US')
+      return Response.json({ results: [{ ...similar, title: 'Cross' }] })
+    }
+    expect(searchParams.get('language')).toBe('sk-SK')
+    return Response.json({
+      ...lighthouse,
+      title: 'Cestovný poriadok majáka',
+      overview: '',
+      recommendations: { results: [similar] },
+      translations: {
+        translations: [
+          { iso_639_1: 'en', data: { title: '', overview: 'In English.' } },
+        ],
+      },
+    })
+  })
+  expect(await fetchFilm(1, 'SK', slovak)).toMatchObject({
+    title: 'Cestovný poriadok majáka',
+    overview: 'In English.',
+    similar: [{ id: 2, title: 'Cross' }],
+  })
 })

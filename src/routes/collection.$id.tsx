@@ -4,9 +4,9 @@ import { FilmColours } from '@/components/film-colours'
 import { Poster } from '@/components/poster'
 import { Subpage } from '@/components/subpage'
 import { TitleLink } from '@/components/title-link'
-import { plural } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import { idParams, requireId } from '@/lib/params'
+import { m } from '@/paraglide/messages.js'
 import { getCollection } from '@/server/titles.functions'
 
 export const Route = createFileRoute('/collection/$id')({
@@ -26,7 +26,7 @@ function CollectionPage() {
       heading={name}
       intro={
         <p className="mt-5 max-w-[60ch] text-lg text-pretty">
-          {overview ?? plural(films.length, 'film')}
+          {overview ?? m.count_films({ count: films.length })}
         </p>
       }
     >
@@ -48,7 +48,7 @@ function CollectionPage() {
                 />
                 <div className="py-2 pr-3">
                   <p className="text-2xl font-bold tracking-tight">
-                    {film.year ?? 'No date yet'}
+                    {film.year ?? m.no_date()}
                   </p>
                   <h2 className="mt-1 text-[clamp(1.6rem,3vw,2.75rem)] [overflow-wrap:anywhere]">
                     {film.title}

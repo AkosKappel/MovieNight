@@ -15,7 +15,7 @@ flowchart LR
   worker --> room
 ```
 
-One Worker serves the app, the server functions and the room class. TanStack Start's own entry point serves it until R-01 adds an entry file (`src/server.ts`) that passes requests to TanStack Start and exports the Durable Object.
+One Worker serves the app, the server functions and the room class. The entry file is `src/server.ts`: it sets the language of the request and passes it on to TanStack Start.
 
 ## Where state lives
 
@@ -24,6 +24,8 @@ One Worker serves the app, the server functions and the room class. TanStack Sta
 | Lists, filters, search, number of loaded pages, the Tonight question | URL |
 | Film data from the server | Route loaders; TanStack Query once a view needs more than its loader |
 | Library | Dexie |
+| Language | Cookie, else the browser's ([DEC-18](DECISIONS.md#dec-18-languages-without-language-addresses)) |
+| Appearance (light, dark) | `localStorage`, applied by a script in the page |
 | Region, streaming services | Cookies, read by the server ([DEC-15](DECISIONS.md#dec-15-region-and-services-in-cookies)) |
 | Room | Its Durable Object; the browser only shows the last snapshot |
 | Open dialogs and the like | React state |
@@ -40,7 +42,9 @@ src/
   samples/       drawn artwork for the invented titles, development only
   features/      tonight, rooms, library, import: logic with its own components
   server/        TMDB client, caching, room Durable Object
-  server.ts      Worker entry (from R-01)
+  server.ts      Worker entry
+  paraglide/     compiled messages, generated
+messages/        interface texts per language
 ```
 
 Rules that decide something (mood rules, picker, double bill, combining preferences, vote result, import matching) are pure functions without React or network access, with unit tests beside them.

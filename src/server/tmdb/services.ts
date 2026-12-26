@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { requestTmdb } from './client'
+import { requestTmdb, type Session } from './client'
 import { DAY, provider, toService } from './shared'
 
 /** Shops, which rent and sell but do not stream. */
@@ -18,7 +18,7 @@ const rank = (id: number) => {
 }
 
 /** Streaming services of a region, well-known ones first. */
-export async function fetchServices(region: string, token: string) {
+export async function fetchServices(region: string, session: Session) {
   const answers = await Promise.all(
     ['movie', 'tv'].map((kind) =>
       requestTmdb({
@@ -32,7 +32,7 @@ export async function fetchServices(region: string, token: string) {
           ),
         }),
         cacheSeconds: 7 * DAY,
-        token,
+        session,
       }),
     ),
   )
@@ -52,14 +52,14 @@ export async function fetchServices(region: string, token: string) {
 }
 
 /** Codes of the regions TMDB has availability for. */
-export async function fetchRegions(token: string) {
+export async function fetchRegions(session: Session) {
   const { results } = await requestTmdb({
     path: '/watch/providers/regions',
     schema: z.object({
       results: z.array(z.object({ iso_3166_1: z.string() })),
     }),
     cacheSeconds: 7 * DAY,
-    token,
+    session,
   })
   return results.map((region) => region.iso_3166_1)
 }

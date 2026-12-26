@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 
+import { m } from '@/paraglide/messages.js'
 import type { Credits } from '@/server/tmdb/extras'
 import type { Credit } from '@/server/tmdb/shared'
 import { Portrait } from './portrait'
@@ -11,7 +12,7 @@ export function CreditsPage({ title }: { title: Credits }) {
   return (
     <Subpage
       poster={title.poster}
-      heading="Cast and crew"
+      heading={m.credits_title()}
       back={
         <TitleLink title={title} className={textLink}>
           {title.title}
@@ -19,12 +20,12 @@ export function CreditsPage({ title }: { title: Credits }) {
       }
     >
       {title.cast.length === 0 && title.crew.length === 0 && (
-        <p className="gutter text-xl">TMDB names nobody yet.</p>
+        <p className="gutter text-xl">{m.credits_empty()}</p>
       )}
       {title.cast.length > 0 && (
         <section aria-labelledby="cast" className="grid gap-6 gutter">
           <h2 id="cast" className={sectionHeading}>
-            Cast
+            {m.cast()}
           </h2>
           <People people={title.cast} wide />
         </section>

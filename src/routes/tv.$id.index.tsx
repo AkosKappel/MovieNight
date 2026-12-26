@@ -5,8 +5,9 @@ import { Poster } from '@/components/poster'
 import { cardGrid, cardSizes } from '@/components/title-link'
 import { Fact, TitlePage, TitlePending } from '@/components/title-page'
 import { sectionHeading } from '@/components/title-sections'
-import { formatDate, plural } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import { pageHead, withYear } from '@/lib/head'
+import { m } from '@/paraglide/messages.js'
 import { getShow } from '@/server/titles.functions'
 import type { Show } from '@/server/tmdb/show'
 
@@ -36,15 +37,26 @@ function ShowPage() {
       facts={
         <>
           {show.year && (
-            <Fact label={show.inProduction ? 'Running since' : 'Years'}>
+            <Fact
+              label={
+                show.inProduction ? m.fact_running_since() : m.fact_years()
+              }
+            >
               {show.endYear && show.endYear !== show.year
-                ? `${show.year} to ${show.endYear}`
+                ? m.fact_years_value({ from: show.year, to: show.endYear })
                 : show.year}
             </Fact>
           )}
-          {show.episodes && <Fact label="Episodes">{show.episodes}</Fact>}
+          {show.episodes && (
+            <Fact label={m.fact_episodes()}>{show.episodes}</Fact>
+          )}
           {next && (
-            <Fact label={`Next: season ${next.season}, episode ${next.number}`}>
+            <Fact
+              label={m.fact_next_episode({
+                season: next.season,
+                episode: next.number,
+              })}
+            >
               {formatDate(next.date)}
             </Fact>
           )}
@@ -65,7 +77,7 @@ function Seasons({ show }: { show: Show }) {
   return (
     <section aria-labelledby="seasons" className="grid gap-6 gutter">
       <h2 id="seasons" className={sectionHeading}>
-        Seasons
+        {m.seasons()}
       </h2>
       <ul className={cardGrid}>
         {seasons.map((season) => (
@@ -87,7 +99,7 @@ function Seasons({ show }: { show: Show }) {
                 <div className="px-2 pt-3 pb-2">
                   <h3 className="text-[1.2rem]">{season.name}</h3>
                   <p className="mt-1 leading-tight">
-                    {plural(season.episodes, 'episode')}
+                    {m.count_episodes({ count: season.episodes })}
                     {season.year && `, ${season.year}`}
                   </p>
                 </div>

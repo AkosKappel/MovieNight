@@ -7,6 +7,7 @@ import {
   TitlePending,
 } from '@/components/title-page'
 import { pageHead, withYear } from '@/lib/head'
+import { m } from '@/paraglide/messages.js'
 import { getFilm } from '@/server/titles.functions'
 
 export const Route = createFileRoute('/film/$id/')({
@@ -33,9 +34,9 @@ function FilmPage() {
       services={services}
       facts={
         <>
-          {film.year && <Fact label="Year">{film.year}</Fact>}
+          {film.year && <Fact label={m.fact_year()}>{film.year}</Fact>}
           {film.collection && (
-            <Fact label="Part of">
+            <Fact label={m.fact_part_of()}>
               <Link
                 to="/collection/$id"
                 params={{ id: film.collection.id }}

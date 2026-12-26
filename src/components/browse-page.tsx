@@ -11,14 +11,14 @@ import {
   genreList,
   headingFor,
   type Kind,
-  languages,
+  languageList,
   lengths,
   lists,
   MAX_PAGES,
   ratings,
   type tvFilters,
 } from '@/lib/browse'
-import { plural } from '@/lib/format'
+import { m } from '@/paraglide/messages.js'
 import type { ListedTitle, Service } from '@/server/tmdb/shared'
 import { Select } from './select'
 import { SiteFooter } from './site-footer'
@@ -31,6 +31,8 @@ const searchOf = (filters: Filters) =>
 
 interface Choice {
   key: 'genre' | 'decade' | 'length' | 'rating' | 'language' | 'services'
+  /** Name of the filter, and its first entry. */
+  label: string
   any: string
   options: { value: string | number | number[]; label: string }[]
 }
@@ -50,12 +52,13 @@ function serviceOptions(
     value: [id],
     label: name,
   }))
-  if (mine.length > 0) options.unshift({ value: mine, label: 'My services' })
+  if (mine.length > 0)
+    options.unshift({ value: mine, label: m.filter_my_services() })
   // A shared link can hold other people's services.
   if (chosen && !options.some(({ value }) => `${value}` === `${chosen}`)) {
     options.unshift({
       value: chosen,
-      label: plural(chosen.length, 'service'),
+      label: m.filter_services_count({ count: chosen.length }),
     })
   }
   // With a single service of their own, the first of the two entries stays.
@@ -75,14 +78,16 @@ function choicesFor(
       ? [
           {
             key: 'services' as const,
-            any: 'Any service',
+            label: m.filter_service(),
+            any: m.filter_service_any(),
             options: serviceOptions(services, filters.services),
           },
         ]
       : []),
     {
       key: 'genre',
-      any: 'Any genre',
+      label: m.filter_genre(),
+      any: m.filter_genre_any(),
       options: genreList(kind).map(({ id, name }) => ({
         value: id,
         label: name,
@@ -92,8 +97,12 @@ function choicesFor(
       ? [
           {
             key: 'decade' as const,
-            any: 'Any year',
-            options: decades.map((value) => ({ value, label: `${value}s` })),
+            label: m.filter_decade(),
+            any: m.filter_decade_any(),
+            options: decades.map((value) => ({
+              value,
+              label: m.filter_decade_value({ decade: value, end: value + 9 }),
+            })),
           },
         ]
       : []),
@@ -101,23 +110,29 @@ function choicesFor(
       ? [
           {
             key: 'length' as const,
-            any: 'Any length',
+            label: m.filter_length(),
+            any: m.filter_length_any(),
             options: Object.entries(lengths).map(([value, label]) => ({
               value,
-              label,
+              label: label(),
             })),
           },
         ]
       : []),
     {
       key: 'rating',
-      any: 'Any rating',
-      options: ratings.map((value) => ({ value, label: `${value} or better` })),
+      label: m.filter_rating(),
+      any: m.filter_rating_any(),
+      options: ratings.map((value) => ({
+        value,
+        label: m.filter_rating_value({ rating: value }),
+      })),
     },
     {
       key: 'language',
-      any: 'Any language',
-      options: languages.map(({ code, name }) => ({
+      label: m.filter_language(),
+      any: m.filter_language_any(),
+      options: languageList().map(({ code, name }) => ({
         value: code,
         label: name,
       })),
@@ -170,7 +185,7 @@ export function BrowsePage({
           {headingFor(kind, filters)}
         </h1>
         <nav
-          aria-label="Lists"
+          aria-label={m.browse_lists()}
           className="flex [scrollbar-width:none] gap-x-6 overflow-x-auto gutter py-1"
         >
           {Object.entries(lists[kind]).map(([list, label]) => {
@@ -185,20 +200,20 @@ export function BrowsePage({
                 activeOptions={{ includeSearch: true, explicitUndefined: true }}
                 className="flex min-h-11 shrink-0 items-center text-lg font-bold decoration-3 underline-offset-8 hover:underline aria-[current=page]:underline sm:text-xl"
               >
-                {label}
+                {label()}
               </Link>
             )
           })}
         </nav>
         <div className="mt-4 mb-6 flex flex-wrap items-center justify-between gap-y-2">
           <section
-            aria-label="Filters"
+            aria-label={m.browse_filters()}
             className="flex [scrollbar-width:none] gap-2 overflow-x-auto gutter py-1 sm:flex-wrap"
           >
-            {choices.map(({ key, any, options }) => (
+            {choices.map(({ key, label, any, options }) => (
               <Select
                 key={key}
-                label={any.replace('Any ', '')}
+                label={label}
                 chosen={filters[key] !== undefined}
                 value={`${filters[key] ?? ''}`}
                 onChange={(value) =>
@@ -221,20 +236,20 @@ export function BrowsePage({
                 to="/settings"
                 className="flex min-h-12 shrink-0 items-center px-3 font-bold underline decoration-2 underline-offset-4"
               >
-                Choose my services
+                {m.filter_choose_services()}
               </Link>
             )}
           </section>
           <p role="status" className="gutter">
-            {loading ? 'Loading' : countOf(total, kind)}
+            {loading ? m.loading() : countOf(total, kind)}
             {filters.services &&
               allowsServices(filters) &&
-              '. Availability from JustWatch.'}
+              `. ${m.justwatch()}`}
           </p>
         </div>
         {titles.length > 0 ? (
           <>
-            <h2 className="sr-only">Results</h2>
+            <h2 className="sr-only">{m.browse_results()}</h2>
             <ul
               ref={grid}
               className={`gutter duration-200 motion-safe:transition-opacity ${cardGrid} ${loading ? 'opacity-50' : ''}`}
@@ -249,7 +264,7 @@ export function BrowsePage({
         ) : (
           <div className="grid justify-items-start gap-5 gutter py-10">
             <h2 className="text-[clamp(1.75rem,3.4vw,3rem)]">
-              Nothing matches all of that
+              {m.browse_empty()}
             </h2>
             <div className="flex flex-wrap gap-2">
               {active.map(({ key, label }) => (
@@ -259,7 +274,7 @@ export function BrowsePage({
                   onClick={() => change({ [key]: undefined })}
                   className="min-h-14 rounded-button bg-ground-ink px-6 font-bold text-ground"
                 >
-                  Drop “{label}”
+                  {m.browse_drop({ filter: label })}
                 </button>
               ))}
             </div>
@@ -285,14 +300,12 @@ export function BrowsePage({
               }}
               className="min-h-14 rounded-button bg-ground-ink px-8 font-bold text-ground disabled:opacity-60"
             >
-              {loading ? 'Loading' : 'Load more'}
+              {loading ? m.loading() : m.browse_more()}
             </button>
           </div>
         ) : (
           pages === MAX_PAGES && (
-            <p className="mt-8 gutter text-center">
-              This is as far as a list goes. The filters find the rest.
-            </p>
+            <p className="mt-8 gutter text-center">{m.browse_end()}</p>
           )
         )}
       </main>
@@ -302,7 +315,9 @@ export function BrowsePage({
 }
 
 /** TMDB stops counting just past 20,000. */
-const countOf = (total: number, kind: Kind) => {
-  const noun = kind === 'film' ? 'film' : 'show'
-  return total > 20_000 ? `Over 20,000 ${noun}s` : plural(total, noun)
+const countOf = (count: number, kind: Kind) => {
+  if (count > 20_000) {
+    return kind === 'film' ? m.count_films_over() : m.count_shows_over()
+  }
+  return kind === 'film' ? m.count_films({ count }) : m.count_shows({ count })
 }

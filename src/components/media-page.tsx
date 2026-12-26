@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 
 import { imageSet, imageUrl } from '@/lib/image'
+import { m } from '@/paraglide/messages.js'
 import type { Media } from '@/server/tmdb/extras'
 import { useShowAll } from './show-all'
 import { Subpage } from './subpage'
@@ -23,7 +24,7 @@ export function MediaPage({ title }: { title: Media }) {
   return (
     <Subpage
       poster={title.poster}
-      heading="Images and videos"
+      heading={m.media_title()}
       back={
         <TitleLink title={title} className={textLink}>
           {title.title}
@@ -31,11 +32,12 @@ export function MediaPage({ title }: { title: Media }) {
       }
     >
       {pictures.length === 0 && videos.length === 0 && (
-        <p className="gutter text-xl">TMDB has no images or videos yet.</p>
+        <p className="gutter text-xl">{m.media_empty()}</p>
       )}
       <Videos videos={videos} backdrops={backdrops} />
       <Gallery
-        heading="Images"
+        heading={m.media_images()}
+        alt={(number) => m.media_still_alt({ number })}
         pictures={backdrops}
         // The first one takes the place of four.
         limit={12}
@@ -44,7 +46,8 @@ export function MediaPage({ title }: { title: Media }) {
         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
       />
       <Gallery
-        heading="Posters"
+        heading={m.media_posters()}
+        alt={(number) => m.media_poster_alt({ number })}
         pictures={posters}
         limit={12}
         onOpen={(index) => open(index + backdrops.length)}
@@ -53,7 +56,7 @@ export function MediaPage({ title }: { title: Media }) {
       />
       <dialog
         ref={viewer}
-        aria-label={`Images: ${title.title}`}
+        aria-label={m.media_viewer({ title: title.title })}
         onKeyDown={(event) => {
           const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
           if (step) setShown(wrap(shown + step, pictures.length))
@@ -69,26 +72,33 @@ export function MediaPage({ title }: { title: Media }) {
                 pictures[shown].image,
                 shown < backdrops.length ? 'w1280' : 'w780',
               )}
-              alt={`${shown < backdrops.length ? 'Still' : 'Poster'} ${shown + 1} of ${pictures.length}`}
+              alt={
+                shown < backdrops.length
+                  ? m.media_still_alt({ number: shown + 1 })
+                  : m.media_poster_alt({ number: shown + 1 - backdrops.length })
+              }
               className="size-full min-h-0 object-contain"
             />
             <div className="flex items-center gap-2 gutter py-4">
               <ViewerButton
                 onClick={() => setShown(wrap(shown - 1, pictures.length))}
               >
-                Previous
+                {m.previous()}
               </ViewerButton>
               <ViewerButton
                 onClick={() => setShown(wrap(shown + 1, pictures.length))}
               >
-                Next
+                {m.next()}
               </ViewerButton>
               <p aria-live="polite" className="px-3">
-                {shown + 1} of {pictures.length}
+                {m.media_position({
+                  number: shown + 1,
+                  total: pictures.length,
+                })}
               </p>
               <div className="ml-auto">
                 <ViewerButton onClick={() => viewer.current?.close()}>
-                  Close
+                  {m.close()}
                 </ViewerButton>
               </div>
             </div>
@@ -117,7 +127,7 @@ function Videos({ videos, backdrops }: Pick<Media, 'videos' | 'backdrops'>) {
   return (
     <section aria-labelledby="videos" className="grid gap-6 gutter">
       <h2 id="videos" className={sectionHeading}>
-        Videos
+        {m.media_videos()}
       </h2>
       <ul className="grid gap-x-3 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((video, i) => (
@@ -127,7 +137,9 @@ function Videos({ videos, backdrops }: Pick<Media, 'videos' | 'backdrops'>) {
               title={video.name}
               // YouTube's own previews would contact it before a click.
               image={backdrops[i % backdrops.length]?.image ?? null}
-              label={`Play ${video.type.toLowerCase()}`}
+              label={
+                video.type === 'Trailer' ? m.play_trailer() : m.play_video()
+              }
             />
             <p className="mt-3 leading-tight font-bold">{video.name}</p>
           </li>
@@ -140,6 +152,7 @@ function Videos({ videos, backdrops }: Pick<Media, 'videos' | 'backdrops'>) {
 
 function Gallery({
   heading,
+  alt,
   pictures,
   limit,
   onOpen,
@@ -147,6 +160,7 @@ function Gallery({
   sizes,
 }: {
   heading: string
+  alt: (number: number) => string
   pictures: Picture[]
   limit: number
   onOpen: (index: number) => void
@@ -170,7 +184,7 @@ function Gallery({
                 src={imageUrl(picture.image, 'w500')}
                 srcSet={imageSet(picture.image, ['w300', 'w780'])}
                 sizes={sizes}
-                alt={`${heading === 'Posters' ? 'Poster' : 'Still'} ${i + 1}`}
+                alt={alt(i + 1)}
                 loading="lazy"
                 width={picture.width}
                 height={picture.height}

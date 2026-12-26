@@ -101,3 +101,9 @@ Measured on the production build served locally without compression, on the in c
 | Phone, simulated (4 times slower processor, 1.6 Mbit/s) | 9.5 to 12 s | 4.9 to 6.6 s |
 
 Tried without a measurable gain, so left out: an early connection to the image server, high priority for the samples, no fade from grey.
+
+## DEC-18: Languages without language addresses
+
+2026-12-26. The interface speaks English, Slovak and Hungarian through Paraglide, as in the owner's other apps. The language comes from a cookie, then from the browser, then English. Addresses carry no language: a shared link opens in the reader's own language. The price is that search engines index only the English pages; language prefixes can be added later if that matters.
+
+TMDB is asked in the same language. Missing descriptions, and titles in a script the reader may not know, come from English, which costs a second request only where a gap exists.

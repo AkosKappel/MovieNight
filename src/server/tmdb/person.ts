@@ -1,14 +1,24 @@
 import { z } from 'zod'
 
-import { requestTmdb } from './client'
+import { requestTmdb, type Session } from './client'
 import {
+  appendFor,
   DAY,
+  departmentName,
   image,
+  jobName,
   kindOf,
   type ListedTitle,
   listed,
+  readable,
   toListed,
+  translations,
 } from './shared'
+
+const credits = z.object({
+  cast: z.array(listed.extend({ character: z.string().nullish() })),
+  crew: z.array(listed.extend({ job: z.string(), department: z.string() })),
+})
 
 const personResponse = z.object({
   id: z.number(),
@@ -19,10 +29,8 @@ const personResponse = z.object({
   place_of_birth: z.string().nullish(),
   known_for_department: z.string().nullish(),
   profile_path: image,
-  combined_credits: z.object({
-    cast: z.array(listed.extend({ character: z.string().nullish() })),
-    crew: z.array(listed.extend({ job: z.string(), department: z.string() })),
-  }),
+  combined_credits: credits,
+  translations: translations.optional(),
 })
 
 const KNOWN_FOR_SHOWN = 5
@@ -30,13 +38,13 @@ const KNOWN_FOR_SHOWN = 5
 export type Person = Awaited<ReturnType<typeof fetchPerson>>
 type PersonCredit = ListedTitle & { role: string | null }
 
-export async function fetchPerson(id: number, token: string) {
+export async function fetchPerson(id: number, session: Session) {
   const person = await requestTmdb({
     path: `/person/${id}`,
-    params: { append_to_response: 'combined_credits' },
+    params: { append_to_response: appendFor(session, 'combined_credits') },
     schema: personResponse,
     cacheSeconds: 7 * DAY,
-    token,
+    session,
   })
   const acting = person.combined_credits.cast.map((entry) => ({
     ...entry,
@@ -45,9 +53,22 @@ export async function fetchPerson(id: number, token: string) {
   }))
   const crew = person.combined_credits.crew.map((entry) => ({
     ...entry,
-    role: entry.job,
+    role: jobName(entry.job),
   }))
-  const all = [...acting, ...crew].flatMap((entry) => {
+  const entries = await readable(
+    [...acting, ...crew],
+    session,
+    async (english) => {
+      const { cast, crew } = await requestTmdb({
+        path: `/person/${id}/combined_credits`,
+        schema: credits,
+        cacheSeconds: 7 * DAY,
+        session: english,
+      })
+      return [...cast, ...crew]
+    },
+  )
+  const all = entries.flatMap((entry) => {
     const kind = kindOf(entry.media_type)
     return kind
       ? {
@@ -70,11 +91,18 @@ export async function fetchPerson(id: number, token: string) {
   return {
     id: person.id,
     name: person.name,
-    biography: person.biography || null,
+    biography:
+      person.biography ||
+      person.translations?.translations.find(
+        (entry) => entry.iso_639_1 === 'en',
+      )?.data.biography ||
+      null,
     born: person.birthday || null,
     died: person.deathday || null,
     birthplace: person.place_of_birth || null,
-    department: person.known_for_department || null,
+    department:
+      person.known_for_department &&
+      departmentName(person.known_for_department),
     photo: person.profile_path,
     knownFor,
     credits: [...Map.groupBy(all, (entry) => entry.department)]
@@ -84,7 +112,7 @@ export async function fetchPerson(id: number, token: string) {
           listB.length - listA.length,
       )
       .map(([department, entries]) => ({
-        department,
+        department: departmentName(department),
         // Unreleased titles have no year and come first.
         titles: mergeRoles(entries.map((entry) => entry.credit)).sort(
           (a, b) => (b.year ?? 9999) - (a.year ?? 9999),

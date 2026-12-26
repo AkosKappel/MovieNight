@@ -17,6 +17,7 @@ import { sectionHeading } from '@/components/title-sections'
 import { formatDate } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import { idParams, requireId } from '@/lib/params'
+import { m } from '@/paraglide/messages.js'
 import { getPerson } from '@/server/titles.functions'
 import type { Person } from '@/server/tmdb/person'
 
@@ -59,16 +60,16 @@ function PersonPage() {
             </h1>
             <dl className="mt-7 flex flex-wrap gap-x-9 gap-y-4">
               {person.department && (
-                <Fact label="Known for">{person.department}</Fact>
+                <Fact label={m.person_known_for()}>{person.department}</Fact>
               )}
               {person.born && (
-                <Fact label="Born">{formatDate(person.born)}</Fact>
+                <Fact label={m.person_born()}>{formatDate(person.born)}</Fact>
               )}
               {person.died && (
-                <Fact label="Died">{formatDate(person.died)}</Fact>
+                <Fact label={m.person_died()}>{formatDate(person.died)}</Fact>
               )}
               {person.birthplace && (
-                <Fact label="Birthplace">{person.birthplace}</Fact>
+                <Fact label={m.person_birthplace()}>{person.birthplace}</Fact>
               )}
             </dl>
           </div>
@@ -78,7 +79,7 @@ function PersonPage() {
           {person.knownFor.length > 0 && (
             <section aria-labelledby="known-for" className="grid gap-6 gutter">
               <h2 id="known-for" className={sectionHeading}>
-                Best known for
+                {m.person_best_known()}
               </h2>
               <ul className={cardGrid}>
                 {person.knownFor.map((title) => (
@@ -110,7 +111,7 @@ function Biography({ text }: { text: string | null }) {
   const [open, setOpen] = useState(!isLong)
   if (!text) return <div className="h-9" />
   return (
-    <section aria-label="Biography" className="gutter py-9">
+    <section aria-label={m.person_biography()} className="gutter py-9">
       <p
         className={`max-w-[68ch] text-[clamp(1.125rem,1.4vw,1.25rem)] leading-normal text-pretty whitespace-pre-line ${open ? '' : 'line-clamp-6'}`}
       >
@@ -123,7 +124,7 @@ function Biography({ text }: { text: string | null }) {
           onClick={() => setOpen(!open)}
           className="mt-2 min-h-11 font-bold underline decoration-2 underline-offset-4"
         >
-          {open ? 'Show less' : 'Read on'}
+          {open ? m.show_less() : m.read_on()}
         </button>
       )}
     </section>
@@ -144,13 +145,13 @@ function CreditList({ group }: { group: Person['credits'][number] }) {
               className="-mx-3 grid min-h-14 grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-x-4 rounded-2xl px-3 py-3 hover:bg-white/10 md:grid-cols-[6rem_minmax(0,3fr)_minmax(0,2fr)]"
             >
               <span className="font-bold text-white/80 tabular-nums">
-                {title.year ?? 'To come'}
+                {title.year ?? m.to_come()}
               </span>
               <span className="text-xl leading-tight font-bold tracking-tight">
                 {title.title}
               </span>
               <span className="col-start-2 text-white/80 md:col-start-3">
-                {[title.kind === 'tv' && 'TV show', title.role]
+                {[title.kind === 'tv' && m.tv_show(), title.role]
                   .filter(Boolean)
                   .join(', ')}
               </span>

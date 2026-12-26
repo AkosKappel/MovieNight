@@ -1,15 +1,21 @@
 import { z } from 'zod'
 
-import { requestTmdb } from './client'
+import { requestTmdb, type Session } from './client'
 import {
+  appendFor,
   availabilityIn,
   DAY,
   genre,
   image,
+  jobName,
   listed,
   mergeJobs,
   pickTrailer,
+  readable,
+  textsOf,
   toListed,
+  translations,
+  videoLanguages,
   videos,
   watchProviders,
   yearOf,
@@ -36,6 +42,8 @@ export const filmCredits = z.object({
   ),
 })
 
+export const results = z.object({ results: z.array(listed) })
+
 const filmResponse = z.object({
   id: z.number(),
   title: z.string(),
@@ -61,39 +69,43 @@ const filmResponse = z.object({
     ),
   }),
   'watch/providers': watchProviders,
-  recommendations: z.object({ results: z.array(listed) }),
+  recommendations: results,
+  translations: translations.optional(),
 })
 
 export const CAST_SHOWN = 20
 export const SIMILAR_SHOWN = 10
-/** The jobs named on the title page and how they are called there. */
-const KEY_JOBS: [job: string, label: string][] = [
-  ['Director', 'Director'],
-  ['Screenplay', 'Screenplay'],
-  ['Writer', 'Writer'],
-  ['Original Music Composer', 'Music'],
-]
+/** The jobs named on the title page. */
+const KEY_JOBS = ['Director', 'Screenplay', 'Writer', 'Original Music Composer']
 
 export type Film = Awaited<ReturnType<typeof fetchFilm>>
 
 /** Everything the film page shows, in one TMDB request. */
-export async function fetchFilm(id: number, region: string, token: string) {
+export async function fetchFilm(id: number, region: string, session: Session) {
   const film = await requestTmdb({
     path: `/movie/${id}`,
     params: {
-      append_to_response:
+      append_to_response: appendFor(
+        session,
         'credits,videos,release_dates,watch/providers,recommendations',
+      ),
+      ...videoLanguages(session),
     },
     schema: filmResponse,
     cacheSeconds: DAY,
-    token,
+    session,
   })
+
+  const similar = await readable(
+    film.recommendations.results.slice(0, SIMILAR_SHOWN),
+    session,
+    (english) => fetchRecommendations(`/movie/${id}`, english),
+  )
 
   return {
     kind: 'film' as const,
     id: film.id,
-    title: film.title,
-    overview: film.overview || null,
+    ...textsOf(film.title, film, film.translations),
     year: yearOf(film.release_date),
     // TMDB uses 0 for an unknown length and for a film nobody has rated.
     runtime: film.runtime || null,
@@ -103,29 +115,37 @@ export async function fetchFilm(id: number, region: string, token: string) {
     genres: film.genres,
     poster: film.poster_path,
     backdrop: film.backdrop_path,
-    trailerKey: pickTrailer(film.videos),
+    trailerKey: pickTrailer(film.videos, session),
     cast: film.credits.cast
       .toSorted((a, b) => a.order - b.order)
       .slice(0, CAST_SHOWN)
       .map(toCastCredit),
     crew: mergeJobs(
-      KEY_JOBS.flatMap(([job, label]) =>
+      KEY_JOBS.flatMap((job) =>
         film.credits.crew
           .filter((member) => member.job === job)
           .map(({ id, name, profile_path }) => ({
             id,
             name,
-            job: label,
+            job: jobName(job),
             photo: profile_path,
           })),
       ),
     ),
     availability: availabilityIn(region, film['watch/providers']),
     collection: film.belongs_to_collection,
-    similar: film.recommendations.results
-      .slice(0, SIMILAR_SHOWN)
-      .map((entry) => toListed('film', entry)),
+    similar: similar.map((entry) => toListed('film', entry)),
   }
+}
+
+export async function fetchRecommendations(path: string, session: Session) {
+  const answer = await requestTmdb({
+    path: `${path}/recommendations`,
+    schema: results,
+    cacheSeconds: DAY,
+    session,
+  })
+  return answer.results
 }
 
 export function toCastCredit(
@@ -160,12 +180,12 @@ const collectionResponse = z.object({
 })
 
 /** A film series in order of release, films without a date last. */
-export async function fetchCollection(id: number, token: string) {
+export async function fetchCollection(id: number, session: Session) {
   const collection = await requestTmdb({
     path: `/collection/${id}`,
     schema: collectionResponse,
     cacheSeconds: 7 * DAY,
-    token,
+    session,
   })
   return {
     id: collection.id,

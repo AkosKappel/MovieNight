@@ -1,6 +1,7 @@
 import { Link, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
+import { m } from '@/paraglide/messages.js'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 
@@ -38,11 +39,11 @@ function MessagePage({
 export function NotFoundPage() {
   return (
     <MessagePage
-      title="Nothing on this screen"
-      text="The address is wrong, or the film is no longer listed."
+      title={m.not_found_title()}
+      text={m.not_found_text()}
       action={
         <Link to="/" className={button}>
-          Back to the start
+          {m.not_found_action()}
         </Link>
       }
     />
@@ -53,15 +54,15 @@ export function ErrorPage() {
   const router = useRouter()
   return (
     <MessagePage
-      title="The reel got stuck"
-      text="The film data did not arrive. This usually passes within a minute."
+      title={m.error_title()}
+      text={m.error_text()}
       action={
         <button
           type="button"
           className={button}
           onClick={() => router.invalidate()}
         >
-          Try again
+          {m.try_again()}
         </button>
       }
     />

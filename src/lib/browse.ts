@@ -1,73 +1,76 @@
 import { z } from 'zod'
 
+import { m } from '@/paraglide/messages.js'
+import { byName, capitalize, intlLocale, languageName } from './format'
+
 export type Kind = 'film' | 'tv'
 
 /** TMDB's genres. A genre has the same ID in every language. */
-export const genres: Record<Kind, Record<number, string>> = {
+export const genres: Record<Kind, Record<number, () => string>> = {
   film: {
-    28: 'Action',
-    12: 'Adventure',
-    16: 'Animation',
-    35: 'Comedy',
-    80: 'Crime',
-    99: 'Documentary',
-    18: 'Drama',
-    10751: 'Family',
-    14: 'Fantasy',
-    36: 'History',
-    27: 'Horror',
-    10402: 'Music',
-    9648: 'Mystery',
-    10749: 'Romance',
-    878: 'Science fiction',
-    53: 'Thriller',
-    10752: 'War',
-    37: 'Western',
+    28: m.genre_action,
+    12: m.genre_adventure,
+    16: m.genre_animation,
+    35: m.genre_comedy,
+    80: m.genre_crime,
+    99: m.genre_documentary,
+    18: m.genre_drama,
+    10751: m.genre_family,
+    14: m.genre_fantasy,
+    36: m.genre_history,
+    27: m.genre_horror,
+    10402: m.genre_music,
+    9648: m.genre_mystery,
+    10749: m.genre_romance,
+    878: m.genre_scifi,
+    53: m.genre_thriller,
+    10752: m.genre_war,
+    37: m.genre_western,
   },
   tv: {
-    10759: 'Action and adventure',
-    16: 'Animation',
-    35: 'Comedy',
-    80: 'Crime',
-    99: 'Documentary',
-    18: 'Drama',
-    10751: 'Family',
-    10762: 'Kids',
-    9648: 'Mystery',
-    10763: 'News',
-    10764: 'Reality',
-    10765: 'Sci-fi and fantasy',
-    10766: 'Soap',
-    10767: 'Talk',
-    10768: 'War and politics',
-    37: 'Western',
+    10759: m.genre_action_adventure,
+    16: m.genre_animation,
+    35: m.genre_comedy,
+    80: m.genre_crime,
+    99: m.genre_documentary,
+    18: m.genre_drama,
+    10751: m.genre_family,
+    10762: m.genre_kids,
+    9648: m.genre_mystery,
+    10763: m.genre_news,
+    10764: m.genre_reality,
+    10765: m.genre_scifi_fantasy,
+    10766: m.genre_soap,
+    10767: m.genre_talk,
+    10768: m.genre_war_politics,
+    37: m.genre_western,
   },
 }
 
 /** For display; an object with numeric keys is always ordered by number. */
 export const genreList = (kind: Kind) =>
   Object.entries(genres[kind])
-    .map(([id, name]) => ({ id: Number(id), name }))
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(([id, name]) => ({ id: Number(id), name: name() }))
+    .sort(byName)
 
 export const lists = {
   film: {
-    popular: 'Popular',
-    'top-rated': 'Top rated',
-    'in-cinemas': 'In cinemas',
-    upcoming: 'Upcoming',
+    popular: m.list_popular,
+    'top-rated': m.list_top_rated,
+    'in-cinemas': m.list_in_cinemas,
+    upcoming: m.list_upcoming,
   },
   tv: {
-    popular: 'Popular',
-    'top-rated': 'Top rated',
-    'on-air': 'On air this week',
+    popular: m.list_popular,
+    'top-rated': m.list_top_rated,
+    'on-air': m.list_on_air,
   },
 } as const
 
 export const lengths = {
-  short: 'Under 90 min',
-  medium: '90 to 120 min',
-  long: 'Over 2 hours',
+  short: m.length_short,
+  medium: m.length_medium,
+  long: m.length_long,
 } as const
 
 export const decades = [
@@ -78,10 +81,10 @@ const languageCodes = [
   ...['en', 'cs', 'da', 'de', 'es', 'fr', 'hi', 'hu', 'it', 'ja', 'ko', 'no'],
   ...['pl', 'pt', 'sk', 'sv', 'tr', 'uk', 'zh'],
 ]
-const languageNames = new Intl.DisplayNames('en', { type: 'language' })
-export const languages = languageCodes
-  .map((code) => ({ code, name: languageNames.of(code) ?? code }))
-  .sort((a, b) => a.name.localeCompare(b.name))
+export const languageList = () =>
+  languageCodes
+    .map((code) => ({ code, name: capitalize(languageName(code)) }))
+    .sort(byName)
 
 export const MAX_PAGES = 10
 
@@ -111,7 +114,7 @@ export const tvFilters = z.object({
 })
 
 export interface Filters {
-  list?: 'top-rated' | 'in-cinemas' | 'upcoming' | 'on-air'
+  list?: 'popular' | 'top-rated' | 'in-cinemas' | 'upcoming' | 'on-air'
   genre?: number
   decade?: number
   length?: keyof typeof lengths
@@ -129,17 +132,28 @@ export const allowsDecade = ({ list }: Filters) => !list || list === 'top-rated'
 export const allowsServices = ({ list }: Filters) =>
   list !== 'in-cinemas' && list !== 'upcoming'
 
+const headings = {
+  film: {
+    popular: [m.heading_film_popular, m.heading_film_popular_genre],
+    'top-rated': [m.heading_film_top, m.heading_film_top_genre],
+    'in-cinemas': [m.heading_film_cinemas, m.heading_film_cinemas_genre],
+    upcoming: [m.heading_film_upcoming, m.heading_film_upcoming_genre],
+  },
+  tv: {
+    popular: [m.heading_tv_popular, m.heading_tv_popular_genre],
+    'top-rated': [m.heading_tv_top, m.heading_tv_top_genre],
+    'on-air': [m.heading_tv_on_air, m.heading_tv_on_air_genre],
+  },
+} as const
+
 /** Such as "Top rated crime shows" or "Horror films in cinemas". */
-export function headingFor(kind: Kind, { list, genre }: Filters) {
-  const noun = kind === 'film' ? 'films' : 'shows'
-  const name = genre && genres[kind][genre]
-  const what = name ? `${name.toLowerCase()} ${noun}` : noun
-  const heading = {
-    popular: name ? what : `popular ${noun}`,
-    'top-rated': `top rated ${what}`,
-    'in-cinemas': `${what} in cinemas`,
-    upcoming: `upcoming ${what}`,
-    'on-air': `${what} on air this week`,
-  }[list ?? 'popular']
-  return heading[0].toUpperCase() + heading.slice(1)
+export function headingFor(kind: Kind, { list = 'popular', genre }: Filters) {
+  const [plain, withGenre] =
+    (headings[kind] as Partial<typeof headings.film & typeof headings.tv>)[
+      list
+    ] ?? headings[kind].popular
+  const name = genre && genres[kind][genre]?.()
+  return name
+    ? capitalize(withGenre({ genre: name.toLocaleLowerCase(intlLocale()) }))
+    : plain()
 }

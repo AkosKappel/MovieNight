@@ -2,9 +2,10 @@ import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 
 import { Subpage } from '@/components/subpage'
 import { textLink } from '@/components/title-sections'
-import { formatDate, formatRuntime, plural } from '@/lib/format'
+import { formatDate, formatRating, formatRuntime } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import { imageSet, imageUrl } from '@/lib/image'
+import { m } from '@/paraglide/messages.js'
 import { getSeason } from '@/server/titles.functions'
 import type { Season } from '@/server/tmdb/show'
 
@@ -41,7 +42,7 @@ function SeasonPage() {
       intro={
         <>
           <p className="mt-4 text-lg">
-            {plural(season.episodes.length, 'episode')}
+            {m.count_episodes({ count: season.episodes.length })}
             {season.year && `, ${season.year}`}
           </p>
           {season.overview && (
@@ -53,7 +54,7 @@ function SeasonPage() {
       }
     >
       {show.seasons.length > 1 && (
-        <nav aria-label="Seasons" className="flex flex-wrap gap-2 gutter">
+        <nav aria-label={m.seasons()} className="flex flex-wrap gap-2 gutter">
           {show.seasons.map(({ number, name }) => (
             <Link
               key={number}
@@ -62,13 +63,13 @@ function SeasonPage() {
               aria-label={name}
               className="grid min-h-12 min-w-12 place-items-center rounded-button bg-white/12 px-4 font-bold hover:bg-white/22 aria-[current=page]:bg-film aria-[current=page]:text-film-ink"
             >
-              {number || 'Specials'}
+              {number || m.season_specials()}
             </Link>
           ))}
         </nav>
       )}
       {season.episodes.length === 0 ? (
-        <p className="gutter text-xl">TMDB lists no episodes yet.</p>
+        <p className="gutter text-xl">{m.season_empty()}</p>
       ) : (
         <ol className="grid gap-x-10 gap-y-9 gutter xl:grid-cols-2">
           {season.episodes.map((episode) => (
@@ -82,9 +83,9 @@ function SeasonPage() {
 
 function Episode({ episode }: { episode: Season['episodes'][number] }) {
   const facts = [
-    episode.date ? formatDate(episode.date) : 'No date yet',
+    episode.date ? formatDate(episode.date) : m.no_date(),
     episode.runtime && formatRuntime(episode.runtime),
-    episode.rating && `rated ${episode.rating.toFixed(1)}`,
+    episode.rating && m.rated_value({ rating: formatRating(episode.rating) }),
   ].filter(Boolean)
   return (
     <li className="grid content-start gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">

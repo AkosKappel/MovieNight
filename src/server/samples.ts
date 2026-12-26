@@ -186,11 +186,12 @@ function common(title: Sample) {
     votes: bare ? 0 : 3120,
     certification: bare ? null : '12',
     genres: title.genre
-      ? [{ id: title.genre, name: genres[title.kind][title.genre] }]
+      ? [{ id: title.genre, name: genres[title.kind][title.genre]() }]
       : [],
     poster: title.poster,
     backdrop: title.backdrop,
     // The video YouTube uses in its own player documentation.
+    tagline: bare ? null : 'The last train knows the way.',
     trailerKey: title.id % 2 && !bare ? 'M7lc1UVf-VE' : null,
     cast: bare ? [] : cast,
     availability: bare

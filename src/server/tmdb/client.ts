@@ -1,5 +1,7 @@
 import type { z } from 'zod'
 
+import type { Locale } from '@/paraglide/runtime.js'
+
 export type TmdbErrorCode = 'not_found' | 'rate_limited' | 'upstream'
 
 export class TmdbError extends Error {
@@ -13,6 +15,18 @@ export class TmdbError extends Error {
   }
 }
 
+/** What every request to TMDB needs: the token, and the language of titles and texts. */
+export interface Session {
+  token: string
+  locale: Locale
+}
+
+const languages: Record<Locale, string> = {
+  en: 'en-US',
+  sk: 'sk-SK',
+  hu: 'hu-HU',
+}
+
 export interface TmdbRequest<Schema extends z.ZodType> {
   /** Path below /3, such as `/movie/1`. */
   path: string
@@ -20,7 +34,7 @@ export interface TmdbRequest<Schema extends z.ZodType> {
   schema: Schema
   /** How long Cloudflare keeps a successful answer. */
   cacheSeconds: number
-  token: string
+  session: Session
 }
 
 const TIMEOUT_MS = 8_000
@@ -31,10 +45,10 @@ export async function requestTmdb<Schema extends z.ZodType>({
   params,
   schema,
   cacheSeconds,
-  token,
+  session,
 }: TmdbRequest<Schema>): Promise<z.output<Schema>> {
-  const url = `https://api.themoviedb.org/3${path}?${new URLSearchParams(params)}`
-  const send = () => fetchOnce(url, path, token, cacheSeconds)
+  const url = `https://api.themoviedb.org/3${path}?${new URLSearchParams({ language: languages[session.locale], ...params })}`
+  const send = () => fetchOnce(url, path, session.token, cacheSeconds)
 
   let response = await send()
   if (response.status === 429) {

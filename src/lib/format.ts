@@ -1,40 +1,68 @@
+import { m } from '@/paraglide/messages.js'
+import { getLocale, type Locale } from '@/paraglide/runtime.js'
+
+const formats: Record<Locale, string> = {
+  en: 'en-GB',
+  sk: 'sk-SK',
+  hu: 'hu-HU',
+}
+/** The visitor's language as `Intl` knows it, with European dates and times. */
+export const intlLocale = () => formats[getLocale()]
+
 export function formatRuntime(minutes: number) {
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
-  return [hours && `${hours} h`, rest && `${rest} min`]
+  return [
+    hours && m.unit_hours({ count: hours }),
+    rest && m.unit_minutes({ count: rest }),
+  ]
     .filter(Boolean)
     .join(' ')
 }
 
-/** The time on the user's clock when a film started at `start` is over. */
-export function formatEnd(start: Date, minutes: number) {
-  return new Date(start.getTime() + minutes * 60_000).toLocaleTimeString(
-    'en-GB',
-    { hour: '2-digit', minute: '2-digit' },
-  )
-}
+export const formatTime = (date: Date) =>
+  date.toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })
 
-const regions = new Intl.DisplayNames('en', { type: 'region' })
-// Names that need an article in a sentence. Rare ones may be missing.
+/** The time on the user's clock when a film started at `start` is over. */
+export const formatEnd = (start: Date, minutes: number) =>
+  formatTime(new Date(start.getTime() + minutes * 60_000))
+
+export const formatRating = (rating: number) =>
+  rating.toLocaleString(intlLocale(), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+
+// Names that need an article in an English sentence. Rare ones may be missing.
 const withArticle = new Set(['AE', 'BS', 'DO', 'GB', 'MV', 'NL', 'PH', 'US'])
 
-export const regionName = (region: string) => regions.of(region) ?? region
+const displayName = (type: 'region' | 'language', code: string) => {
+  try {
+    return new Intl.DisplayNames(intlLocale(), { type }).of(code) ?? code
+  } catch {
+    // TMDB has a few codes that are no standard ones.
+    return code
+  }
+}
+export const regionName = (region: string) => displayName('region', region)
+export const languageName = (code: string) => displayName('language', code)
 
 /** For use in a sentence. */
 export function formatRegion(region: string) {
   const name = regionName(region)
-  return withArticle.has(region) ? `the ${name}` : name
+  return getLocale() === 'en' && withArticle.has(region) ? `the ${name}` : name
 }
 
 /** A date without a time, such as "2027-01-08", as "8 January 2027". */
 export function formatDate(date: string) {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
+  return new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString(
+    intlLocale(),
+    { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' },
+  )
 }
 
-export const plural = (count: number, noun: string) =>
-  `${count.toLocaleString('en')} ${noun}${count === 1 ? '' : 's'}`
+export const capitalize = (text: string) =>
+  text.charAt(0).toLocaleUpperCase(intlLocale()) + text.slice(1)
+
+export const byName = (a: { name: string }, b: { name: string }) =>
+  a.name.localeCompare(b.name, intlLocale())

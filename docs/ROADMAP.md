@@ -5,16 +5,17 @@ Each phase ends with a deployed, tested app. Accessibility, tests and performanc
 | Phase | Goal | Finished when |
 | --- | --- | --- |
 | **1. Foundation** | One film page that looks and feels like the final app, live on the internet | A film page with trailer, cast and availability is deployed; CI is green; the rendering risk (RISK-1) is settled |
-| **2. Catalogue** | Find and explore any film or show | Lists, search and filters work and can be shared as links; films, shows, seasons, people and series have their pages, with full credits, images and videos |
-| **3. Library** | A reason to come back | Watchlist, viewings, ratings and collections survive a restart and move between browsers; Letterboxd import works |
+| **2. Catalogue** | Find and explore any film or show | Lists, search and filters work and can be shared as links; films, shows, seasons, episodes, people, series, studios and themes have their pages; the app speaks English, Slovak and Hungarian; search engines can read it |
+| **3. Library** | A reason to come back | Watchlist, viewings, ratings, episodes and collections survive a restart and move between browsers; Letterboxd import works |
 | **4. Tonight** | An answer for this evening | Time, services and mood give three picks with reasons; choosing one dims the lights; double bills work; the watchlist can be used |
 | **5. Rooms** | Decide together | Several phones vote in one room, survive a lost connection and see the match at the same time |
-| **6. Extras and launch** | Ready for the portfolio | Six degrees, share images and release calendar are in; README has screenshots; the case study is published |
+| **6. Extras and launch** | Ready for the portfolio | Six degrees, share images and release calendar are in; the app can be installed and the library works offline; README has screenshots; the case study is published |
 
 ## Why this order
 
 - The film page comes first because it exercises the whole stack: token, images, rendering and deployment.
 - The catalogue is the app itself ([DEC-13](DECISIONS.md#dec-13-a-film-and-tv-catalogue-with-tonight-as-one-feature)). Phases 1 and 2 are the MVP.
+- Languages come before the features that add most of the text.
 - The library comes before Tonight, which can then skip watched films and pick from the watchlist.
 - Rooms reuse Tonight's picks and the library's services, so they come after both.
 

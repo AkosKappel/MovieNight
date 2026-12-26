@@ -7,13 +7,15 @@ import {
   type Kind,
   MAX_PAGES,
 } from '@/lib/browse'
-import { requestTmdb } from './client'
+import { requestTmdb, type Session } from './client'
 import {
+  departmentName,
   HOUR,
   image,
   kindOf,
   type ListedTitle,
   listed,
+  readable,
   toListed,
 } from './shared'
 
@@ -108,20 +110,28 @@ export async function fetchTitles(
   kind: Kind,
   filters: Filters,
   region: string,
-  token: string,
+  session: Session,
 ) {
   const params = discoverParams(kind, filters, region, new Date())
   const pages = filters.pages ?? 1
+  const load = (number: number, session: Session) =>
+    requestTmdb({
+      path: `/discover/${kind === 'film' ? 'movie' : 'tv'}`,
+      params: { ...params, page: String(number) },
+      schema: page,
+      cacheSeconds: 6 * HOUR,
+      session,
+    })
   const answers = await Promise.all(
-    Array.from({ length: pages }, (_, i) =>
-      requestTmdb({
-        path: `/discover/${kind === 'film' ? 'movie' : 'tv'}`,
-        params: { ...params, page: String(i + 1) },
-        schema: page,
-        cacheSeconds: 6 * HOUR,
-        token,
-      }),
-    ),
+    Array.from({ length: pages }, async (_, i) => {
+      const answer = await load(i + 1, session)
+      const results = await readable(
+        answer.results,
+        session,
+        async (english) => (await load(i + 1, english)).results,
+      )
+      return { ...answer, results }
+    }),
   )
   const titles = answers.flatMap((answer) =>
     answer.results.map((entry) => toListed(kind, entry)),
@@ -135,13 +145,17 @@ export async function fetchTitles(
 }
 
 /** Films and shows people look at most this week. */
-export async function fetchTrending(token: string) {
-  const { results } = await requestTmdb({
-    path: '/trending/all/week',
-    schema: z.object({ results: z.array(listed) }),
-    cacheSeconds: 6 * HOUR,
-    token,
-  })
+export async function fetchTrending(session: Session) {
+  const load = async (session: Session) => {
+    const answer = await requestTmdb({
+      path: '/trending/all/week',
+      schema: z.object({ results: z.array(listed) }),
+      cacheSeconds: 6 * HOUR,
+      session,
+    })
+    return answer.results
+  }
+  const results = await readable(await load(session), session, load)
   return results.flatMap((entry) => {
     const kind = kindOf(entry.media_type)
     return kind
@@ -157,14 +171,18 @@ const searchEntry = listed.extend({
 
 export type SearchResults = Awaited<ReturnType<typeof fetchSearch>>
 
-export async function fetchSearch(query: string, token: string) {
-  const { results } = await requestTmdb({
-    path: '/search/multi',
-    params: { query, include_adult: 'false' },
-    schema: z.object({ results: z.array(searchEntry) }),
-    cacheSeconds: HOUR,
-    token,
-  })
+export async function fetchSearch(query: string, session: Session) {
+  const load = async (session: Session) => {
+    const answer = await requestTmdb({
+      path: '/search/multi',
+      params: { query, include_adult: 'false' },
+      schema: z.object({ results: z.array(searchEntry) }),
+      cacheSeconds: HOUR,
+      session,
+    })
+    return answer.results
+  }
+  const results = await readable(await load(session), session, load)
   const titles: ListedTitle[] = []
   const people: {
     id: number
@@ -179,7 +197,9 @@ export async function fetchSearch(query: string, token: string) {
       people.push({
         id: entry.id,
         name: entry.name ?? 'Unknown',
-        role: entry.known_for_department || null,
+        role: entry.known_for_department
+          ? departmentName(entry.known_for_department)
+          : null,
         photo: entry.profile_path,
       })
     }

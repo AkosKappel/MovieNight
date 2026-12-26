@@ -7,6 +7,9 @@ import {
 import type { ReactNode } from 'react'
 
 import { posterColoursScript } from '@/lib/poster-colours'
+import { themeScript } from '@/lib/theme'
+import { m } from '@/paraglide/messages.js'
+import { getLocale } from '@/paraglide/runtime.js'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
@@ -17,8 +20,7 @@ export const Route = createRootRoute({
       { title: 'Movie Night' },
       {
         name: 'description',
-        content:
-          'Films and TV shows in the colours of their posters: what is on, who made it and where to watch it.',
+        content: m.site_description(),
       },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
@@ -28,16 +30,18 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The theme script sets `data-theme` before React starts.
+    <html lang={getLocale()} suppressHydrationWarning>
       <head>
         <HeadContent />
+        <ScriptOnce>{themeScript}</ScriptOnce>
       </head>
       <body>
         <a
           href="#main"
           className="sr-only rounded-button bg-ground-ink px-6 py-4 font-bold text-ground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10"
         >
-          Skip to content
+          {m.skip_to_content()}
         </a>
         {children}
         <ScriptOnce>{posterColoursScript}</ScriptOnce>

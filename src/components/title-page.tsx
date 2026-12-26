@@ -2,8 +2,9 @@ import { Link } from '@tanstack/react-router'
 import { type ReactNode, useRef } from 'react'
 
 import { genres } from '@/lib/browse'
-import { formatEnd, formatRuntime } from '@/lib/format'
+import { formatEnd, formatRating, formatRuntime } from '@/lib/format'
 import { useNow } from '@/lib/use-now'
+import { m } from '@/paraglide/messages.js'
 import type { Film } from '@/server/tmdb/film'
 import type { Show } from '@/server/tmdb/show'
 import { FilmColours } from './film-colours'
@@ -57,14 +58,16 @@ export function TitlePage({
             </h1>
             <p className="mt-7 max-w-[54ch] text-[clamp(1.125rem,1.6vw,1.375rem)] leading-[1.42] text-pretty">
               {title.overview ??
-                `TMDB has no description of this ${isFilm ? 'film' : 'show'} yet.`}
+                (isFilm
+                  ? m.title_no_overview_film()
+                  : m.title_no_overview_show())}
             </p>
             <button
               type="button"
               onClick={() => lightsDown.current?.showModal()}
               className="mt-7 min-h-14 rounded-button bg-film-ink px-7 font-bold text-film duration-150 hover:scale-103 active:scale-97 motion-safe:transition-transform"
             >
-              Watch this tonight
+              {m.title_watch_tonight()}
             </button>
           </div>
         </div>
@@ -72,7 +75,9 @@ export function TitlePage({
           <Runtime title={title} />
           {facts}
           {title.genres.length > 0 && (
-            <Fact label={title.genres.length > 1 ? 'Genres' : 'Genre'}>
+            <Fact
+              label={title.genres.length > 1 ? m.fact_genres() : m.fact_genre()}
+            >
               {title.genres.slice(0, 3).map((genre, i) => (
                 <span key={genre.id}>
                   {i > 0 && ', '}
@@ -81,22 +86,22 @@ export function TitlePage({
                     search={{ genre: genre.id }}
                     className={factLink}
                   >
-                    {genres[title.kind][genre.id] ?? genre.name}
+                    {genres[title.kind][genre.id]?.() ?? genre.name}
                   </Link>
                 </span>
               ))}
             </Fact>
           )}
           {title.rating && (
-            <Fact label={`Rated by ${title.votes.toLocaleString('en')} people`}>
-              {title.rating.toFixed(1)} of 10
+            <Fact label={m.fact_rated_by({ count: title.votes })}>
+              {m.fact_rating({ rating: formatRating(title.rating) })}
             </Fact>
           )}
           {title.certification && (
-            <Fact label="Age rating">{title.certification}</Fact>
+            <Fact label={m.fact_certification()}>{title.certification}</Fact>
           )}
           {title.crew.slice(0, 3).map((person) => (
-            <Fact key={person.id} label={person.role ?? 'Crew'}>
+            <Fact key={person.id} label={person.role ?? m.dept_crew()}>
               <Link
                 to="/person/$id"
                 params={{ id: person.id }}
@@ -115,7 +120,7 @@ export function TitlePage({
               <div>
                 <VideoTile
                   videoKey={title.trailerKey}
-                  title={`Trailer: ${title.title}`}
+                  title={m.title_trailer({ title: title.title })}
                   image={title.backdrop}
                 />
                 <MediaLink kind={title.kind} params={params} />
@@ -141,7 +146,7 @@ export function TitlePage({
                 params={params}
                 className={textLink}
               >
-                Full cast and crew
+                {m.title_full_credits()}
               </Link>
             }
           />
@@ -169,7 +174,7 @@ function MediaLink({
       params={params}
       className={`mt-3 ${textLink}`}
     >
-      All images and videos
+      {m.title_all_media()}
     </Link>
   )
 }
@@ -180,13 +185,13 @@ function Runtime({ title }: { title: AnyTitle }) {
   const isFilm = title.kind === 'film'
   return (
     <>
-      <Fact label={isFilm ? 'Start now, ends at' : 'One episode now, ends at'}>
+      <Fact label={isFilm ? m.fact_ends_film() : m.fact_ends_episode()}>
         {/* Filled in by the browser; the space is kept until then. */}
         <span className="inline-block min-w-[2.6em]">
           {now ? formatEnd(now, title.runtime) : '\u00a0'}
         </span>
       </Fact>
-      <Fact label={isFilm ? 'Length' : 'Episode length'}>
+      <Fact label={isFilm ? m.fact_length() : m.fact_episode_length()}>
         {formatRuntime(title.runtime)}
       </Fact>
     </>
@@ -220,7 +225,7 @@ export function TitlePending() {
       <SiteHeader />
       <main id="main" tabIndex={-1} className="gutter outline-none">
         <p role="status" className="sr-only">
-          Loading
+          {m.loading()}
         </p>
         <div
           aria-hidden="true"

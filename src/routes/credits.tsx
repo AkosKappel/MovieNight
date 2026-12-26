@@ -3,13 +3,16 @@ import { createFileRoute } from '@tanstack/react-router'
 import tmdbLogo from '@/assets/tmdb.svg'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { pageHead } from '@/lib/head'
+import { m } from '@/paraglide/messages.js'
 
 export const Route = createFileRoute('/credits')({
-  head: () => ({ meta: [{ title: 'Credits | Movie Night' }] }),
+  head: () => pageHead(m.about_title()),
   component: CreditsPage,
 })
 
-const link = 'underline underline-offset-4'
+const link =
+  'inline-flex min-h-11 items-center justify-self-start underline underline-offset-4'
 
 function CreditsPage() {
   return (
@@ -21,39 +24,30 @@ function CreditsPage() {
         className="grid flex-1 content-start gap-12 gutter pt-8 pb-16 outline-none"
       >
         <h1 className="text-[clamp(3rem,9vw,8rem)] leading-[0.88] tracking-[-0.055em]">
-          Credits
+          {m.about_title()}
         </h1>
         <div className="grid gap-x-12 gap-y-10 text-lg md:grid-cols-3">
           <section className="grid content-start gap-4">
             <img src={tmdbLogo} alt="" width={185} height={24} />
-            <h2 className="text-3xl">Film data and images</h2>
-            <p>
-              Titles, descriptions, people, posters and photographs come from{' '}
-              <a className={link} href="https://www.themoviedb.org">
-                The Movie Database (TMDB)
-              </a>
-              .
-            </p>
+            <h2 className="text-3xl">{m.about_data()}</h2>
+            <p>{m.about_data_text()}</p>
+            <a className={link} href="https://www.themoviedb.org">
+              themoviedb.org
+            </a>
           </section>
           <section className="grid content-start gap-4">
-            <h2 className="text-3xl">Where to watch</h2>
-            <p>
-              Streaming, rental and purchase options are provided by{' '}
-              <a className={link} href="https://www.justwatch.com">
-                JustWatch
-              </a>{' '}
-              through TMDB. They differ by country and change often.
-            </p>
+            <h2 className="text-3xl">{m.where_heading()}</h2>
+            <p>{m.about_where_text()}</p>
+            <a className={link} href="https://www.justwatch.com">
+              justwatch.com
+            </a>
           </section>
           <section className="grid content-start gap-4">
-            <h2 className="text-3xl">The app</h2>
-            <p>
-              Movie Night is a non-commercial project by{' '}
-              <a className={link} href="https://akoskappel.dev">
-                Ákos Kappel
-              </a>
-              . The typeface is Familjen Grotesk.
-            </p>
+            <h2 className="text-3xl">{m.about_app()}</h2>
+            <p>{m.about_app_text()}</p>
+            <a className={link} href="https://akoskappel.dev">
+              akoskappel.dev
+            </a>
           </section>
         </div>
       </main>

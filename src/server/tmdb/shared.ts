@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
 import type { Kind } from '@/lib/browse'
+import { m } from '@/paraglide/messages.js'
+import type { Session } from './client'
 
 export const DAY = 24 * 60 * 60
 export const HOUR = 60 * 60
@@ -52,6 +54,109 @@ export function toListed(
   }
 }
 
+/** TMDB answers with the original title when it has no translated one. */
+const isReadable = (title: string | undefined) =>
+  !title ||
+  !/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(title)
+
+type Entry = z.output<typeof listed>
+
+/** Replaces titles in other scripts with the English ones, which costs a second request. */
+export async function readable<T extends Entry>(
+  entries: T[],
+  session: Session,
+  load: (english: Session) => Promise<Entry[]>,
+): Promise<T[]> {
+  if (
+    session.locale === 'en' ||
+    entries.every((entry) => isReadable(entry.title ?? entry.name))
+  ) {
+    return entries
+  }
+  const key = (entry: Entry) => `${entry.media_type}${entry.id}`
+  const english = new Map(
+    (await load({ ...session, locale: 'en' })).map((entry) => [
+      key(entry),
+      entry,
+    ]),
+  )
+  return entries.map((entry) => {
+    const known = english.get(key(entry))
+    return !known || isReadable(entry.title ?? entry.name)
+      ? entry
+      : { ...entry, title: known.title, name: known.name }
+  })
+}
+
+/** Appended to a title's request when the visitor does not read English. */
+export const translations = z.object({
+  translations: z.array(
+    z.object({
+      iso_639_1: z.string(),
+      data: z.object({
+        title: z.string().nullish(),
+        name: z.string().nullish(),
+        overview: z.string().nullish(),
+        tagline: z.string().nullish(),
+        biography: z.string().nullish(),
+      }),
+    }),
+  ),
+})
+
+/** Title and texts of a film or show, in English where the translation is missing. */
+export function textsOf(
+  title: string,
+  { overview, tagline }: { overview?: string | null; tagline?: string | null },
+  translated: z.output<typeof translations> | undefined,
+) {
+  const english = translated?.translations.find(
+    (entry) => entry.iso_639_1 === 'en',
+  )?.data
+  return {
+    title: isReadable(title) ? title : english?.title || english?.name || title,
+    overview: overview || english?.overview || null,
+    tagline: tagline || english?.tagline || null,
+  }
+}
+
+export const appendFor = ({ locale }: Session, parts: string) =>
+  locale === 'en' ? parts : `${parts},translations`
+
+const departments: Record<string, () => string> = {
+  Acting: m.dept_acting,
+  Directing: m.dept_directing,
+  Writing: m.dept_writing,
+  Production: m.dept_production,
+  Camera: m.dept_camera,
+  Editing: m.dept_editing,
+  Sound: m.dept_sound,
+  Art: m.dept_art,
+  'Costume & Make-Up': m.dept_costume,
+  'Visual Effects': m.dept_effects,
+  Lighting: m.dept_lighting,
+  Crew: m.dept_crew,
+  Creator: m.dept_creator,
+}
+export const departmentName = (name: string) => departments[name]?.() ?? name
+
+const jobs: Record<string, () => string> = {
+  Director: m.job_director,
+  Screenplay: m.job_screenplay,
+  Writer: m.job_writer,
+  Creator: m.dept_creator,
+  Producer: m.job_producer,
+  'Executive Producer': m.job_executive_producer,
+  'Original Music Composer': m.job_composer,
+  'Director of Photography': m.job_camera,
+  Editor: m.job_editor,
+  Novel: m.job_novel,
+  Story: m.job_story,
+  Characters: m.job_characters,
+}
+/** The common jobs are translated; TMDB has hundreds, in English only. */
+export const jobName = (name: string) => jobs[name]?.() ?? name
+
 export const kindOf = (mediaType: string | undefined): Kind | null =>
   mediaType === 'movie' ? 'film' : mediaType === 'tv' ? 'tv' : null
 
@@ -66,18 +171,29 @@ export const videos = z.object({
       name: z.string(),
       site: z.string(),
       type: z.string(),
+      iso_639_1: z.string().nullish(),
       official: z.boolean(),
     }),
   ),
 })
 
-export function pickTrailer({
-  results,
-}: z.output<typeof videos>): string | null {
+/** Videos in the visitor's language, and those everybody shares. */
+export const videoLanguages = ({ locale }: Session) => ({
+  include_video_language: `${locale},en,null`,
+})
+
+export function pickTrailer(
+  { results }: z.output<typeof videos>,
+  { locale }: Session,
+): string | null {
   const trailers = results.filter(
     (video) => video.site === 'YouTube' && video.type === 'Trailer',
   )
-  return (trailers.find((video) => video.official) ?? trailers[0])?.key ?? null
+  const pick =
+    trailers.find((video) => video.official && video.iso_639_1 === locale) ??
+    trailers.find((video) => video.official) ??
+    trailers[0]
+  return pick?.key ?? null
 }
 
 export const provider = z.object({

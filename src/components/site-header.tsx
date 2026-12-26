@@ -1,6 +1,8 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
 
+import { m } from '@/paraglide/messages.js'
+
 const item =
   'flex min-h-11 items-center rounded-lg px-2 font-bold underline-offset-8 decoration-2 hover:underline aria-[current=page]:underline sm:px-3'
 
@@ -15,20 +17,20 @@ export function SiteHeader() {
       >
         Movie Night
       </Link>
-      <nav aria-label="Main" className="-mr-2 flex sm:-mr-3">
+      <nav aria-label={m.nav_main()} className="-mr-2 flex sm:-mr-3">
         <Link
           to="/films"
           className={item}
           activeOptions={{ exact: true, includeSearch: false }}
         >
-          Films
+          {m.nav_films()}
         </Link>
         <Link
           to="/tv"
           className={item}
           activeOptions={{ exact: true, includeSearch: false }}
         >
-          TV
+          {m.nav_tv()}
         </Link>
         <Link to="/search" className={item} aria-keyshortcuts="/">
           <svg
@@ -39,7 +41,7 @@ export function SiteHeader() {
             <circle cx="8.5" cy="8.5" r="6" />
             <path d="m13 13 5 5" strokeLinecap="round" />
           </svg>
-          Search
+          {m.nav_search()}
         </Link>
       </nav>
     </header>

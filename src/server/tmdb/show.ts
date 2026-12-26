@@ -1,16 +1,26 @@
 import { z } from 'zod'
 
-import { requestTmdb, TmdbError } from './client'
-import { CAST_SHOWN, SIMILAR_SHOWN } from './film'
+import { m } from '@/paraglide/messages.js'
+import { requestTmdb, type Session, TmdbError } from './client'
 import {
+  CAST_SHOWN,
+  fetchRecommendations,
+  results,
+  SIMILAR_SHOWN,
+} from './film'
+import {
+  appendFor,
   availabilityIn,
   DAY,
   genre,
   image,
-  listed,
   mergeJobs,
   pickTrailer,
+  readable,
+  textsOf,
   toListed,
+  translations,
+  videoLanguages,
   videos,
   watchProviders,
   yearOf,
@@ -80,30 +90,38 @@ const showResponse = z.object({
     results: z.array(z.object({ iso_3166_1: z.string(), rating: z.string() })),
   }),
   'watch/providers': watchProviders,
-  recommendations: z.object({ results: z.array(listed) }),
+  recommendations: results,
+  translations: translations.optional(),
 })
 
 export type Show = Awaited<ReturnType<typeof fetchShow>>
 
 /** Everything the page of a TV show shows, in one TMDB request. */
-export async function fetchShow(id: number, region: string, token: string) {
+export async function fetchShow(id: number, region: string, session: Session) {
   const show = await requestTmdb({
     path: `/tv/${id}`,
     params: {
-      append_to_response:
+      append_to_response: appendFor(
+        session,
         'aggregate_credits,videos,content_ratings,watch/providers,recommendations',
+      ),
+      ...videoLanguages(session),
     },
     schema: showResponse,
     cacheSeconds: DAY,
-    token,
+    session,
   })
   const next = show.next_episode_to_air
+  const similar = await readable(
+    show.recommendations.results.slice(0, SIMILAR_SHOWN),
+    session,
+    (english) => fetchRecommendations(`/tv/${id}`, english),
+  )
 
   return {
     kind: 'tv' as const,
     id: show.id,
-    title: show.name,
-    overview: show.overview || null,
+    ...textsOf(show.name, show, show.translations),
     year: yearOf(show.first_air_date),
     /** Null while the show is still being made. */
     endYear: show.in_production ? null : yearOf(show.last_air_date),
@@ -126,7 +144,7 @@ export async function fetchShow(id: number, region: string, token: string) {
     genres: show.genres,
     poster: show.poster_path,
     backdrop: show.backdrop_path,
-    trailerKey: pickTrailer(show.videos),
+    trailerKey: pickTrailer(show.videos, session),
     cast: show.aggregate_credits.cast
       .toSorted((a, b) => a.order - b.order)
       .slice(0, CAST_SHOWN)
@@ -135,15 +153,13 @@ export async function fetchShow(id: number, region: string, token: string) {
       show.created_by.map(({ id, name, profile_path }) => ({
         id,
         name,
-        job: 'Created by',
+        job: m.job_creator(),
         photo: profile_path,
       })),
     ),
     availability: availabilityIn(region, show['watch/providers']),
     seasons: show.seasons.map(toSeason),
-    similar: show.recommendations.results
-      .slice(0, SIMILAR_SHOWN)
-      .map((entry) => toListed('tv', entry)),
+    similar: similar.map((entry) => toListed('tv', entry)),
   }
 }
 
@@ -189,7 +205,34 @@ const seasonDetails = z.object({
 export type Season = Awaited<ReturnType<typeof fetchSeason>>
 
 /** A season with its episodes, and enough of the show for the page around it. */
-export async function fetchSeason(id: number, number: number, token: string) {
+export async function fetchSeason(
+  id: number,
+  number: number,
+  session: Session,
+) {
+  const answer = await requestSeason(id, number, session)
+  const untranslated =
+    session.locale !== 'en' &&
+    answer.episodes.some((episode) => !episode.overview)
+  if (!untranslated) return answer
+  const english = await requestSeason(id, number, { ...session, locale: 'en' })
+  return {
+    ...answer,
+    overview: answer.overview ?? english.overview,
+    // Without a translation the name is only a number, such as "1. epizóda".
+    episodes: answer.episodes.map((episode, i) =>
+      episode.overview || !english.episodes[i]?.overview
+        ? episode
+        : {
+            ...episode,
+            name: english.episodes[i].name,
+            overview: english.episodes[i].overview,
+          },
+    ),
+  }
+}
+
+async function requestSeason(id: number, number: number, session: Session) {
   const key = `season/${number}`
   const show = await requestTmdb({
     path: `/tv/${id}`,
@@ -207,7 +250,7 @@ export async function fetchSeason(id: number, number: number, token: string) {
         details: seasonDetails.optional().parse(answer[key]),
       })),
     cacheSeconds: DAY,
-    token,
+    session,
   })
   const { details } = show
   const summary = show.seasons.find((entry) => entry.season_number === number)

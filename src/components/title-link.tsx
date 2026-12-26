@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
 import type { Kind } from '@/lib/browse'
+import { formatRating } from '@/lib/format'
+import { m } from '@/paraglide/messages.js'
 import type { ListedTitle } from '@/server/tmdb/shared'
 import { FilmColours } from './film-colours'
 import { Poster } from './poster'
@@ -57,8 +59,8 @@ export function TitleCard({
             <span>{detail}</span>
             {title.rating && (
               <span className="font-bold">
-                <span className="sr-only">Rated </span>
-                {title.rating.toFixed(1)}
+                <span className="sr-only">{m.rated()} </span>
+                {formatRating(title.rating)}
               </span>
             )}
           </p>

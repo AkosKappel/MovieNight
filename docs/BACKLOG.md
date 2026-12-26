@@ -23,6 +23,9 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | F-09 | Production deployment | P1 | To do | Custom domain, production secret, deploy from CI. Update `~/projects/infra/apps/README.md` ("Hosted elsewhere"). |
 | F-10 | Credits page and footer notice | P1 | Done | Must be live with the first public deployment that shows TMDB data. 2026-12-26. |
 | F-11 | App shell | P1 | Done | Header, navigation, footer, 404 and error pages, skip link, light and dark theme if the direction calls for both. 2026-12-26. 2026-12-26: navigation to Films, TV and Search added. |
+| F-12 | Security headers and content security policy | P1 | To do | Nonce for the scripts in the page. |
+| F-13 | Settings page | P2 | Done | Language, theme, country and services in one place. 2026-12-26. Language and appearance added to the page for country and services. |
+| F-14 | Interface languages | P1 | Done | English, Slovak and Hungarian, with TMDB's titles and descriptions in the same language and English where a translation is missing. Was idea I-02. 2026-12-26. Paraglide, language from a cookie or the browser ([DEC-18](DECISIONS.md#dec-18-languages-without-language-addresses)). |
 
 ## Phase 2: Catalogue
 
@@ -46,6 +49,15 @@ Titles are films and TV shows.
 | S-14 | Filter by streaming service | P1 | Done | Needs the region and services of F-05. 2026-12-26. One service or all of the visitor's own. Not offered for in cinemas and upcoming. |
 | S-15 | Check the catalogue with real data | P1 | Done | Built and tested with invented titles only. Needs the TMDB token. Check every list, filter, season page (`append_to_response=season/N` is not in the reference), search, long names and missing data. 2026-12-26. Every page works, seasons included. Changed after seeing real data: rankings need more votes, Slovak cinema lists use Czech dates ([DEC-16](DECISIONS.md#dec-16-czech-release-dates-for-slovakia)), soaps left out of TV lists, long galleries start folded. |
 | S-16 | Poster colours sooner on the first visit | P1 | Done | 2026-12-26. A small script in the page reads them before the app has loaded ([DEC-17](DECISIONS.md#dec-17-poster-colours-from-a-script-in-the-page)). |
+| S-17 | More about a title | P1 | To do | Everything TMDB knows and people look for: tagline, original title, status, release dates in the visitor's country, budget and revenue, studios, networks, countries, languages, themes, links to IMDb and official sites. |
+| S-18 | Pages for studios, networks and themes | P2 | To do | The browse page narrowed to one of them. Was idea I-08. |
+| S-19 | Popular people | P2 | To do | Page of its own, and a row on the home page. |
+| S-20 | Episode pages | P2 | To do | Description, guest cast, crew and pictures of one episode. |
+| S-21 | More about a person | P2 | To do | Photographs, other names, age, links. |
+| S-22 | Fuller home page | P2 | To do | Popular on the visitor's services, coming soon, popular people. |
+| S-23 | Fuller search | P2 | To do | Film series, studios and themes too, one kind at a time, more than the first 20 results. |
+| S-24 | Sort order and country filter | P2 | To do | Popularity, rating, newest, oldest. Country of origin. |
+| S-25 | Reviews | P3 | To do | Reviews written at TMDB, folded, with their author and a link. |
 
 ## Phase 3: Library
 
@@ -59,6 +71,9 @@ Titles are films and TV shows.
 | L-06 | Refresh stored film data | P1 | To do | Keeps to the 6 month limit (DEC-07). |
 | L-07 | Tonight uses the library | P1 | To do | Skips watched films; option to pick only from the watchlist. |
 | L-08 | Viewing statistics | P3 | To do | Per month, genre, decade and person. |
+| L-09 | Episode tracking | P2 | To do | Mark episodes and seasons as watched, continue with the next one. Was idea I-07. |
+| L-10 | Suggestions from the library | P2 | To do | "Because you liked" on the home page, from TMDB's recommendations. |
+| L-11 | Watchlist button on every card | P1 | To do | Saves without opening the page; cards show what is saved and seen. |
 
 ## Phase 4: Tonight
 
@@ -95,16 +110,14 @@ Titles are films and TV shows.
 | X-04 | Installable app with an offline library | P3 | To do | |
 | X-05 | README screenshots and case study | P1 | To do | Lead with the problem. Lives in `~/projects/portfolio`. |
 | X-06 | Final accessibility and performance pass | P1 | To do | Against the quality bar in [SPEC.md](SPEC.md#quality-bar). |
+| X-07 | End-to-end tests | P1 | To do | Playwright with axe against a build with invented titles; tests never call TMDB. |
 
 ## Ideas
 
 | ID | Idea | Notes |
 | --- | --- | --- |
 | I-01 | TV in Tonight | TV shows are in the catalogue (DEC-13). "One episode or three?" would fit Tonight well. |
-| I-02 | More interface languages | TMDB has translated titles and descriptions. Sibling apps use Paraglide. Cheaper to decide before phase 2 adds much text. |
 | I-03 | Room shown on a TV | A large read-only view of the room for the shared screen. |
 | I-04 | Marathon planner | A film series over an evening or weekend, with breaks. |
 | I-05 | Browse by poster colour | Depends on F-07 and needs stored colours, which count as cached TMDB data. |
 | I-06 | "Not tonight" list | Hide a film for a month without marking it watched. |
-| I-07 | Episode tracking | Mark episodes as watched and show the next one. Depends on the library. |
-| I-08 | Pages for studios, networks and keywords | Discover accepts all three as filters. |

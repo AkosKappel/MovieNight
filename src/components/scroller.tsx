@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { m } from '@/paraglide/messages.js'
+
 /** A row that scrolls sideways, by touch, wheel, scrollbar or arrow keys. */
 export function Scroller({
   label,
@@ -10,7 +12,7 @@ export function Scroller({
 }) {
   return (
     <section
-      aria-label={`${label}, scrollable`}
+      aria-label={m.scrollable({ label })}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area must be reachable by keyboard
       tabIndex={0}
       // Positioned, so that hidden labels inside are clipped too.

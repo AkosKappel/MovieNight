@@ -9,6 +9,8 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { StripCard, TitleLink } from '@/components/title-link'
 import { sectionHeading, textLink } from '@/components/title-sections'
+import { formatRating } from '@/lib/format'
+import { m } from '@/paraglide/messages.js'
 import { getHome } from '@/server/titles.functions'
 import type { ListedTitle } from '@/server/tmdb/shared'
 
@@ -26,7 +28,7 @@ function HomePage() {
         {/* Leaves the next heading in sight, so the page does not look finished. */}
         <div className="flex h-[calc(100dvh-8rem)] max-h-[66rem] min-h-150 flex-col">
           <h1 className="gutter pt-1 pb-4 text-[clamp(1.75rem,3.4vw,3.25rem)]">
-            Trending this week
+            {m.home_trending()}
           </h1>
           <ul className="flex min-h-0 flex-1 snap-x snap-mandatory [scrollbar-width:none] gap-2.5 overflow-x-auto px-4 pb-3 lg:mx-auto lg:w-full lg:max-w-[112rem] lg:overflow-visible lg:px-2.5">
             {trending.map((title) => (
@@ -36,7 +38,7 @@ function HomePage() {
         </div>
         <div className="grid grid-cols-1 gap-[clamp(3.5rem,8vw,7rem)] pt-8 pb-16">
           <Section
-            heading="In cinemas"
+            heading={m.home_cinemas()}
             titles={cinemas}
             more={
               <Link
@@ -44,11 +46,11 @@ function HomePage() {
                 search={{ list: 'in-cinemas' }}
                 className={textLink}
               >
-                All films in cinemas
+                {m.home_cinemas_all()}
               </Link>
             }
           >
-            <Scroller label="In cinemas">
+            <Scroller label={m.home_cinemas()}>
               {cinemas.map((title) => (
                 <StripCard key={title.id} title={title} />
               ))}
@@ -56,27 +58,27 @@ function HomePage() {
           </Section>
           <section aria-labelledby="genres" className="grid gap-5 gutter">
             <h2 id="genres" className="sr-only">
-              Films by genre
+              {m.home_genres()}
             </h2>
             <GenreLinks kind="film" />
           </section>
           <Section
-            heading="On TV this week"
+            heading={m.home_tv()}
             titles={onAir}
             more={
               <Link to="/tv" search={{ list: 'on-air' }} className={textLink}>
-                All shows on air
+                {m.home_tv_all()}
               </Link>
             }
           >
-            <Scroller label="On TV this week">
+            <Scroller label={m.home_tv()}>
               {onAir.map((title) => (
                 <StripCard key={title.id} title={title} />
               ))}
             </Scroller>
           </Section>
           <Section
-            heading="Top rated films"
+            heading={m.home_top()}
             titles={topRated}
             more={
               <Link
@@ -84,7 +86,7 @@ function HomePage() {
                 search={{ list: 'top-rated' }}
                 className={textLink}
               >
-                The full ranking
+                {m.home_top_all()}
               </Link>
             }
           >
@@ -146,8 +148,8 @@ function Ranking({ titles }: { titles: ListedTitle[] }) {
               </span>
               {title.rating && (
                 <span className="text-2xl font-bold tracking-tight">
-                  <span className="sr-only">Rated </span>
-                  {title.rating.toFixed(1)}
+                  <span className="sr-only">{m.rated()} </span>
+                  {formatRating(title.rating)}
                 </span>
               )}
             </FilmColours>
@@ -194,7 +196,7 @@ function TrendingPanel({
               aria-hidden="true"
               className="flex min-h-12 items-center rounded-button bg-film-ink px-6 font-bold text-film duration-150 group-hover:scale-103 group-active:scale-97 motion-safe:transition-transform"
             >
-              {title.kind === 'film' ? 'See the film' : 'See the show'}
+              {title.kind === 'film' ? m.home_see_film() : m.home_see_show()}
             </span>
           </div>
         </div>

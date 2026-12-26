@@ -1,9 +1,19 @@
 import { z } from 'zod'
 
 import type { Kind } from '@/lib/browse'
-import { requestTmdb } from './client'
+import { requestTmdb, type Session } from './client'
 import { filmCredits, toCastCredit } from './film'
-import { type Credit, DAY, image, mergeJobs, videos, yearOf } from './shared'
+import {
+  type Credit,
+  DAY,
+  departmentName,
+  image,
+  jobName,
+  mergeJobs,
+  videoLanguages,
+  videos,
+  yearOf,
+} from './shared'
 import { showCredits, toShowCredit } from './show'
 
 const pathOf = (kind: Kind, id: number) =>
@@ -32,8 +42,8 @@ function toSummary(kind: Kind, title: z.output<typeof summary>) {
 export type Credits = Awaited<ReturnType<typeof fetchCredits>>
 
 /** The full cast, and the crew by department. */
-export async function fetchCredits(kind: Kind, id: number, token: string) {
-  const request = { path: pathOf(kind, id), cacheSeconds: DAY, token }
+export async function fetchCredits(kind: Kind, id: number, session: Session) {
+  const request = { path: pathOf(kind, id), cacheSeconds: DAY, session }
   if (kind === 'film') {
     const film = await requestTmdb({
       ...request,
@@ -82,12 +92,12 @@ function byDepartment(
   return [...departments]
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
     .map(([name, members]): { name: string; people: Credit[] } => ({
-      name,
+      name: departmentName(name),
       people: mergeJobs(
         members.map(({ id, name, job, profile_path }) => ({
           id,
           name,
-          job,
+          job: jobName(job),
           photo: profile_path,
         })),
       ),
@@ -104,12 +114,13 @@ const POSTERS_SHOWN = 24
 
 export type Media = Awaited<ReturnType<typeof fetchMedia>>
 
-export async function fetchMedia(kind: Kind, id: number, token: string) {
+export async function fetchMedia(kind: Kind, id: number, session: Session) {
   const title = await requestTmdb({
     path: pathOf(kind, id),
     params: {
       append_to_response: 'images,videos',
-      include_image_language: 'en,null',
+      include_image_language: `${session.locale},en,null`,
+      ...videoLanguages(session),
     },
     schema: summary.extend({
       videos,
@@ -119,7 +130,7 @@ export async function fetchMedia(kind: Kind, id: number, token: string) {
       }),
     }),
     cacheSeconds: DAY,
-    token,
+    session,
   })
   const pictures = (list: z.output<typeof picture>[], count: number) =>
     list

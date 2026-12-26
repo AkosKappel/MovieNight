@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { formatRegion } from '@/lib/format'
 import { imageUrl } from '@/lib/image'
+import { m } from '@/paraglide/messages.js'
 import type { Film } from '@/server/tmdb/film'
 import type { Credit, ListedTitle, Service } from '@/server/tmdb/shared'
 import { Portrait } from './portrait'
@@ -19,11 +20,11 @@ export function Cast({ cast, more }: { cast: Credit[]; more: ReactNode }) {
     <section aria-labelledby="cast" className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gutter">
         <h2 id="cast" className={sectionHeading}>
-          Cast
+          {m.cast()}
         </h2>
         {more}
       </div>
-      <Scroller label="Cast">
+      <Scroller label={m.cast()}>
         {cast.map((person) => (
           <li
             key={person.id}
@@ -73,28 +74,32 @@ export function WhereToWatch({
   return (
     <section aria-labelledby="where" className="grid content-start gap-6">
       <h2 id="where" className={sectionHeading}>
-        Where to watch
+        {m.where_heading()}
       </h2>
       <dl className="grid gap-5">
-        <Services label={`Stream in ${place}`} services={stream} mine={mine}>
-          Not available to stream in {place}.
+        <Services
+          label={m.where_stream({ place })}
+          services={stream}
+          mine={mine}
+        >
+          {m.where_none({ place })}
         </Services>
-        {rent.length > 0 && <Services label="Rent" services={rent} />}
-        {buy.length > 0 && <Services label="Buy" services={buy} />}
+        {rent.length > 0 && <Services label={m.where_rent()} services={rent} />}
+        {buy.length > 0 && <Services label={m.where_buy()} services={buy} />}
       </dl>
       <p className="text-sm text-white/80">
-        Availability from JustWatch.{' '}
+        {m.justwatch()}{' '}
         {availability && (
           <a
             href={availability.link}
             className="inline-block py-2 underline underline-offset-4"
           >
-            See the offers on TMDB
+            {m.where_offers()}
           </a>
         )}
       </p>
       <Link to="/settings" className={`justify-self-start ${textLink}`}>
-        Change country or services
+        {m.where_change()}
       </Link>
     </section>
   )
@@ -131,7 +136,7 @@ function Services({
               )}
               {service.name}
               {mine.includes(service.id) && (
-                <span className="font-medium">you have it</span>
+                <span className="font-medium">{m.where_yours()}</span>
               )}
             </span>
           ))}
@@ -148,7 +153,7 @@ export function SimilarTitles({ titles }: { titles: ListedTitle[] }) {
   return (
     <section aria-labelledby="similar" className="grid gap-6 gutter">
       <h2 id="similar" className={sectionHeading}>
-        If not this one
+        {m.similar_heading()}
       </h2>
       <ul className={cardGrid}>
         {titles.map((title) => (

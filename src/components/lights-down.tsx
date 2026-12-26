@@ -3,6 +3,7 @@ import type { RefObject } from 'react'
 import { formatEnd } from '@/lib/format'
 import { imageSet, imageUrl } from '@/lib/image'
 import { useNow } from '@/lib/use-now'
+import { m } from '@/paraglide/messages.js'
 import type { AnyTitle } from './title-page'
 
 /** The moment after choosing: everything but the title goes dark. */
@@ -31,11 +32,11 @@ export function LightsDown({
         </h2>
         {(service || film.runtime) && (
           <p className="text-xl leading-tight">
-            {service && `On ${service}`}
-            {service && film.runtime && ', '}
+            {service && m.lights_on_service({ service })}
             {film.runtime && now && (
               <>
-                {service ? 'ends at' : 'Ends at'}
+                {service && <br />}
+                {m.lights_ends()}
                 <strong className="block text-[3.4rem] leading-none tracking-[-0.05em]">
                   {formatEnd(now, film.runtime)}
                 </strong>
@@ -48,7 +49,7 @@ export function LightsDown({
           onClick={() => ref.current?.close()}
           className="min-h-14 rounded-button px-6 font-bold inset-ring-2 inset-ring-white hover:bg-white hover:text-black"
         >
-          Lights on
+          {m.lights_on()}
         </button>
       </div>
     </dialog>

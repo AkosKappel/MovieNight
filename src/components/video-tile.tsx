@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react'
 
 import { imageSet, imageUrl } from '@/lib/image'
+import { m } from '@/paraglide/messages.js'
 
 /** YouTube is contacted only after a click. */
 export function VideoTile({
   videoKey,
   title,
   image,
-  label = 'Play trailer',
+  label = m.play_trailer(),
 }: {
   videoKey: string
   title: string
@@ -55,7 +56,7 @@ export function VideoTile({
           onClick={() => dialog.current?.close()}
           className="mb-3 ml-auto block min-h-11 rounded-button bg-white px-5 font-bold text-black"
         >
-          Close
+          {m.close()}
         </button>
         <div className="aspect-video overflow-hidden rounded-art bg-black">
           {playing && (

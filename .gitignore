@@ -22,3 +22,7 @@ coverage
 test-results
 playwright-report
 .lighthouseci
+
+# Compiled from messages/
+src/paraglide
+project.inlang/cache

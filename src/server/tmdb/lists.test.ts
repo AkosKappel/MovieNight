@@ -101,7 +101,10 @@ test('lists streaming services once, without shops, well-known ones first', asyn
       ],
     }),
   )
-  const services = await fetchServices('SK', 'token')
+  const services = await fetchServices('SK', {
+    token: 'token',
+    locale: 'en',
+  })
   expect(services.map(({ name }) => name)).toEqual([
     'Well known',
     'First Screen',
