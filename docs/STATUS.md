@@ -6,7 +6,7 @@
 
 ## Next step
 
-S-06 (poster moves into the title page from every list) and S-07 (metadata, sitemap) in the [backlog](BACKLOG.md#phase-2-catalogue). They complete the features of the MVP. After that: CI (F-03), the CPU measurement (F-02) and the deployment (F-09).
+S-16 (poster colours sooner on the first visit), then S-06 (poster moves into the title page from every list) and S-07 (metadata, sitemap) in the [backlog](BACKLOG.md#phase-2-catalogue). They complete the features of the MVP. After that: CI (F-03), the CPU measurement (F-02) and the deployment (F-09).
 
 ## Waiting for the owner
 
