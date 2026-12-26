@@ -101,9 +101,9 @@ function TonightPage() {
           <fieldset
             disabled={!hydrated}
             aria-label={m.evening_plan()}
-            className="mt-7 grid gap-5"
+            className="mt-7 grid gap-5 lg:flex lg:flex-wrap lg:items-center lg:gap-x-8"
           >
-            <div className="flex flex-wrap items-center gap-2 text-[clamp(1.0625rem,2.4vw,2rem)] font-bold tracking-tight sm:gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-[clamp(1.0625rem,2.4vw,1.5rem)] font-bold tracking-tight sm:gap-3">
               <Time
                 label={m.evening_from()}
                 value={from}
@@ -146,22 +146,6 @@ function TonightPage() {
                 {m.room_title()}
               </Link>
             </div>
-            <div className="-mx-(--gutter) flex [scrollbar-width:none] gap-2 overflow-x-auto px-(--gutter) py-1 *:shrink-0 sm:flex-wrap">
-              <Toggle on={!mood} onClick={() => change({ mood: undefined })}>
-                {m.mood_any()}
-              </Toggle>
-              {moodNames.map((name) => (
-                <Toggle
-                  key={name}
-                  on={mood === name}
-                  onClick={() =>
-                    change({ mood: mood === name ? undefined : name })
-                  }
-                >
-                  {moods[name].label()}
-                </Toggle>
-              ))}
-            </div>
             <div className="flex flex-wrap items-center gap-2">
               {hasServices ? (
                 <Toggle
@@ -185,6 +169,22 @@ function TonightPage() {
                   {m.evening_from_watchlist()}
                 </Toggle>
               )}
+            </div>
+            <div className="-mx-(--gutter) flex [scrollbar-width:none] gap-2 overflow-x-auto px-(--gutter) py-1 *:shrink-0 sm:flex-wrap">
+              <Toggle on={!mood} onClick={() => change({ mood: undefined })}>
+                {m.mood_any()}
+              </Toggle>
+              {moodNames.map((name) => (
+                <Toggle
+                  key={name}
+                  on={mood === name}
+                  onClick={() =>
+                    change({ mood: mood === name ? undefined : name })
+                  }
+                >
+                  {moods[name].label()}
+                </Toggle>
+              ))}
             </div>
           </fieldset>
         </div>

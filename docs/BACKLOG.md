@@ -108,8 +108,8 @@ Titles are films and TV shows.
 | X-02 | Share images | P2 | Done | Film, double bill and match. Check the CPU limit first. 2026-12-26. Drawn in the browser, so no server CPU time. |
 | X-03 | Release calendar | P3 | Done | Watchlist release dates for the user's region as an `.ics` file. 2026-12-26. |
 | X-04 | Installable app with an offline library | P3 | Done | 2026-12-26. Hand-written service worker; the library and visited pages open without a connection. |
-| X-05 | README screenshots and case study | P1 | To do | Lead with the problem. Lives in `~/projects/portfolio`. |
-| X-06 | Final accessibility and performance pass | P1 | To do | Against the quality bar in [SPEC.md](SPEC.md#quality-bar). |
+| X-05 | README screenshots and case study | P1 | In progress | Lead with the problem. Lives in `~/projects/portfolio`. 2026-12-26: README done with invented titles; the case study follows the deployment. |
+| X-06 | Final accessibility and performance pass | P1 | Done | Against the quality bar in [SPEC.md](SPEC.md#quality-bar). 2026-12-26. Axe on every page in light and dark, keyboard, layout shift below 0.05. Lighthouse follows with the first CI run. |
 | X-07 | End-to-end tests | P1 | Done | Playwright with axe against a build with invented titles; tests never call TMDB. 2026-12-26. e2e/, on desktop and mobile. |
 
 ## Ideas

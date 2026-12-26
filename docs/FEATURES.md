@@ -2,17 +2,17 @@
 
 What each feature does and when it counts as working. Work items are in [BACKLOG.md](BACKLOG.md).
 
-**Status:** Planned | In progress | Shipped. Shipped means deployed.
+**Status:** Planned | In progress | Built | Shipped. Shipped means deployed.
 
 | Feature | Phase | Status | Backlog |
 | --- | --- | --- | --- |
-| [Film page](#film-page) | 1 | In progress | F-08 |
-| [Browse](#browse) | 2 | In progress | S-02, S-03, S-05, S-08, S-13, S-14 |
-| [Search](#search) | 2 | In progress | S-01 |
-| [TV shows](#tv-shows) | 2 | In progress | S-09 |
-| [Credits, images and videos](#credits-images-and-videos) | 2 | In progress | S-10, S-11 |
-| [Film series](#film-series) | 2 | In progress | S-12 |
-| [People](#people) | 2 | In progress | S-04 |
+| [Film page](#film-page) | 1 | Built | F-08 |
+| [Browse](#browse) | 2 | Built | S-02, S-03, S-05, S-08, S-13, S-14 |
+| [Search](#search) | 2 | Built | S-01 |
+| [TV shows](#tv-shows) | 2 | Built | S-09 |
+| [Credits, images and videos](#credits-images-and-videos) | 2 | Built | S-10, S-11 |
+| [Film series](#film-series) | 2 | Built | S-12 |
+| [People](#people) | 2 | Built | S-04 |
 | [Library](#library) | 3 | Built | L-01 to L-04, L-06 to L-11 |
 | [Letterboxd import](#letterboxd-import) | 3 | Built | L-05 |
 | [Tonight](#tonight) | 4 | Built | T-01 to T-05, T-07 |

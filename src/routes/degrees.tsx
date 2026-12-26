@@ -53,7 +53,8 @@ function DegreesPage() {
       <main
         id="main"
         tabIndex={-1}
-        className="grid flex-1 grid-cols-1 content-start gap-8 gutter pt-4 pb-16 outline-none"
+        // The footer would jump when the films arrive.
+        className="grid min-h-dvh grid-cols-1 content-start gap-8 gutter pt-4 pb-16 outline-none"
       >
         <h1 className="text-[clamp(2.75rem,8vw,7.5rem)] leading-[0.9] tracking-[-0.055em]">
           {m.degrees_title()}
