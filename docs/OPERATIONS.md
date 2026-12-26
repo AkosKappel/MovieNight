@@ -50,7 +50,7 @@ Checked 2026-12-26. Parts of Cloudflare's guides still describe the older setup.
 | `e2e` | Playwright with axe on desktop and mobile, against `pnpm build:test` |
 | `lighthouse` | Desktop, three runs per page, limits in `lighthouserc.json` |
 
-It needs no secrets. It has not run yet, because the repository has no remote.
+It needs no secrets.
 
 Lighthouse measures `scripts/preview-compressed.mjs`, because Cloudflare compresses its answers and `vite preview` does not. The check job builds before it checks types: the build writes the Cloudflare types.
 
