@@ -10,6 +10,7 @@ import type { Film } from '@/server/tmdb/film'
 import type { Show } from '@/server/tmdb/show'
 import { FilmColours } from './film-colours'
 import { LightsDown } from './lights-down'
+import { LikeLinks } from './like-page'
 import { Poster } from './poster'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
@@ -169,17 +170,28 @@ export function TitlePage({
           <SimilarTitles
             titles={title.similar}
             more={
-              isFilm && (
+              <div className="flex flex-wrap gap-x-6">
+                {isFilm && (
+                  <Link
+                    to="/tonight"
+                    search={{ plan: 'double', first: title.id }}
+                    className={textLink}
+                  >
+                    {m.double_with_this()}
+                  </Link>
+                )}
                 <Link
-                  to="/tonight"
-                  search={{ plan: 'double', first: title.id }}
+                  to="/compare"
+                  search={{ a: keyOf(title) }}
                   className={textLink}
                 >
-                  {m.double_with_this()}
+                  {m.compare_with()}
                 </Link>
-              )
+              </div>
             }
-          />
+          >
+            <LikeLinks title={title} />
+          </SimilarTitles>
         </div>
       </main>
       <div className="bg-film-deep text-white">

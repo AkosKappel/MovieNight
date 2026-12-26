@@ -1,8 +1,8 @@
 import { useState } from 'react'
-
+import type { Kind } from '@/lib/browse'
 import { type Pick, pickOne, pickThree, type Role } from '@/lib/picker'
 import { edit, today } from '@/library/library'
-import type { Library } from '@/library/types'
+import { type Library, refOf } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 import type { Candidate } from '@/server/tmdb/evening'
 import {
@@ -19,17 +19,22 @@ const reasons: Record<Role, () => string> = {
   gem: m.reason_gem,
 }
 
-/** Three films with three reasons, chosen from `pool` without what was seen. */
+/** Three films or shows with three reasons, chosen from `pool` without what was seen. */
 export function ThreePicks({
   pool,
+  kind,
   library,
   start,
+  minutes,
 }: {
   pool: Candidate[]
+  kind: Kind
   library: Library | null
   start: string
+  /** The length of the evening. */
+  minutes: number
 }) {
-  const [{ skip, wanted }] = useState(() => knownFilms(library))
+  const [{ skip, wanted }] = useState(() => knownTitles(library, kind))
   const options = (shown: number[], seed: number) => ({
     ...{ seed, wanted, thisYear: new Date().getFullYear() },
     skip: new Set([...skip, ...shown]),
@@ -39,7 +44,10 @@ export function ThreePicks({
     return deal(pickThree(pool, options([], seed)), [], seed)
   })
   const { picks, shown, seed } = state
-  const details = useDetails(picks.map(({ film }) => film.id))
+  const details = useDetails(
+    picks.map(({ film }) => film.id),
+    kind,
+  )
 
   function another(index: number) {
     const beside = picks.filter((_, i) => i !== index)
@@ -85,6 +93,7 @@ export function ThreePicks({
               film={film}
               details={details.get(film.id)}
               start={start}
+              minutes={minutes}
               reason={
                 wanted.has(film.id) ? m.reason_watchlist() : reasons[role]()
               }
@@ -135,18 +144,20 @@ const deal = (picks: Pick[], shown: number[], seed: number) => ({
 
 export const randomSeed = () => Math.floor(Math.random() * 2 ** 31)
 
-/** Films to leave out tonight, and films the user has been meaning to see. */
-export function knownFilms(library: Library | null) {
+/** What to leave out tonight, and what the user has been meaning to see. */
+export function knownTitles(library: Library | null, wantedKind: Kind) {
   const skip = new Set<number>()
   const wanted = new Set<number>()
+  if (!library) return { skip, wanted }
   const day = today()
-  for (const [title] of library?.viewings.values() ?? []) {
-    if (title.key.startsWith('film-')) skip.add(Number(title.key.slice(5)))
+  // A show that was begun is offered above, with its next episode.
+  for (const key of [...library.viewings.keys(), ...library.episodes.keys()]) {
+    const { kind, id } = refOf(key)
+    if (kind === wantedKind) skip.add(id)
   }
-  for (const { key, hiddenUntil, watchlistedAt } of library?.entries.values() ??
-    []) {
-    if (!key.startsWith('film-')) continue
-    const id = Number(key.slice(5))
+  for (const { key, hiddenUntil, watchlistedAt } of library.entries.values()) {
+    const { kind, id } = refOf(key)
+    if (kind !== wantedKind) continue
     if (hiddenUntil && hiddenUntil > day) skip.add(id)
     if (watchlistedAt) wanted.add(id)
   }

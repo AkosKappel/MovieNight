@@ -130,7 +130,14 @@ test('renews old copies of TMDB data', async () => {
   await setWatchlisted(film(1), true)
   await setWatchlisted(film(2), true)
   const facts = {
-    ...{ runtime: 100, genres: [], makers: [], cast: [], streams: [] },
+    ...{
+      runtime: 100,
+      genres: [],
+      countries: [],
+      makers: [],
+      cast: [],
+      streams: [],
+    },
     date: '2020-01-01',
   }
   await storeFacts(['film-1'], [{ ...film(1), ...facts }], 'en')

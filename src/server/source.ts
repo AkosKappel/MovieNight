@@ -1,11 +1,18 @@
 import type { Filters, Kind, Search, SubjectType } from '@/lib/browse'
+import type { Change } from '@/lib/like'
 import { getLocale } from '@/paraglide/runtime.js'
 import type { Session } from './tmdb/client'
 import { fetchStep, type StepRef } from './tmdb/degrees'
 import { type EveningFilters, fetchEvening, fetchSeconds } from './tmdb/evening'
 import { fetchCredits, fetchMedia, fetchReviews } from './tmdb/extras'
 import { fetchFacts, matchFilm } from './tmdb/facts'
-import { fetchCollection, fetchFilm, fetchNext } from './tmdb/film'
+import {
+  fetchCollection,
+  fetchFilm,
+  fetchNext,
+  fetchRuntime,
+} from './tmdb/film'
+import { fetchLike } from './tmdb/like'
 import {
   fetchSearch,
   fetchSubject,
@@ -21,6 +28,7 @@ const tmdb = (session: Session) => ({
   show: (id: number, region: string) => fetchShow(id, region, session),
   season: (id: number, number: number) => fetchSeason(id, number, session),
   collection: (id: number) => fetchCollection(id, session),
+  runtime: (id: number) => fetchRuntime(id, session),
   credits: (kind: Kind, id: number) => fetchCredits(kind, id, session),
   media: (kind: Kind, id: number) => fetchMedia(kind, id, session),
   person: (id: number) => fetchPerson(id, session),
@@ -41,6 +49,13 @@ const tmdb = (session: Session) => ({
   facts: (kind: Kind, id: number, region: string) =>
     fetchFacts(kind, id, region, session),
   next: (kind: Kind, id: number) => fetchNext(kind, id, session),
+  like: (
+    kind: Kind,
+    id: number,
+    changes: Change[],
+    services: number[],
+    region: string,
+  ) => fetchLike({ kind, id, changes, services, region }, session),
   /** The film of the daily puzzle. */
   riddle: (id: number, region: string) => fetchFilm(id, region, session),
   match: (film: { name: string; year: number | null }) =>

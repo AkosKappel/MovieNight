@@ -10,7 +10,7 @@ import { getSeconds } from '@/server/titles.functions'
 import type { Candidate, FilmLink } from '@/server/tmdb/evening'
 import { EveningFilm, useDetails } from './evening-film'
 import { plainButton } from './library-page'
-import { knownFilms, randomSeed } from './three-picks'
+import { knownTitles, randomSeed } from './three-picks'
 
 const links: Record<FilmLink['type'], (link: { name: string }) => string> = {
   director: m.link_director,
@@ -46,7 +46,7 @@ export function DoubleBill({
   anywhere?: true
 }) {
   const [seed, setSeed] = useState(randomSeed)
-  const [{ skip, wanted }] = useState(() => knownFilms(library))
+  const [{ skip, wanted }] = useState(() => knownTitles(library, 'film'))
   /** Null when no pair fits, undefined while looking. */
   const [pair, setPair] = useState<Pair | null>()
   const details = useDetails(pair ? [pair.first, pair.second.id] : [])

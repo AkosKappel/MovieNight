@@ -11,6 +11,8 @@ const PAGES = [
   '/library/seen',
   '/library/collections',
   '/library/statistics',
+  '/library/world',
+  '/library/year',
   '/library/data',
 ]
 /** The page's own requests go first. */

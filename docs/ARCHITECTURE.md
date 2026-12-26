@@ -41,7 +41,7 @@ src/
   routes/        pages and their loaders
   components/    shared interface parts
   lib/           rules and helpers without a server: filters, moods, picker, puzzles, seasons, poster colours, offline
-  library/       the library in the browser: database, import and export, statistics, calendar, suggestions
+  library/       the library in the browser: database, import and export, statistics, calendar, suggestions, countries, the year
   samples/       drawn artwork for the invented titles, never in production
   server/        server functions, TMDB client, room Durable Object
   server.ts      Worker entry
@@ -72,7 +72,7 @@ Dexie on IndexedDB, in `src/library/`. A key is the kind and TMDB ID, such as `f
 
 | Table | Key | Fields |
 | --- | --- | --- |
-| `titles` | key | What a card shows, plus runtime, genre IDs, makers, main cast, streaming services with the day they were first seen, next date and episode, seasons, language, `fetchedAt` |
+| `titles` | key | What a card shows, plus runtime, genre IDs, makers, main cast, streaming services with the day they were first seen, next date and episode, seasons, language, countries, `fetchedAt` |
 | `entries` | key | `watchlistedAt`, `rating` from 1 to 10, `hiddenUntil` |
 | `viewings` | UUID | key, date or none, note |
 | `episodes` | key | Episodes seen, by season |

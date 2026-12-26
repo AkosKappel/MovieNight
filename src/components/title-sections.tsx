@@ -168,9 +168,12 @@ function Services({
 export function SimilarTitles({
   titles,
   more,
+  children,
 }: {
   titles: ListedTitle[]
   more?: ReactNode
+  /** Between the heading and the titles. */
+  children?: ReactNode
 }) {
   if (titles.length === 0) return null
   return (
@@ -181,6 +184,7 @@ export function SimilarTitles({
         </h2>
         {more}
       </div>
+      {children}
       <ul className={cardGrid}>
         {titles.map((title) => (
           <li key={title.id} className="reveal">

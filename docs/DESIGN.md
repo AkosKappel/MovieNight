@@ -33,6 +33,8 @@ About two seconds, can be skipped, never blocks input. With reduced motion it is
 - On ultrawide screens the content stops growing; only the backdrop continues.
 - Text over an image always sits on a scrim that guarantees contrast.
 
+Text keeps its place while the font loads: the page asks for the font at once, and the fallback is Arial in the font's measures (`src/styles.css`).
+
 ## Motion
 
 - Motion explains where something came from or went. The picture that was clicked, a poster or a portrait, travels to the page it opens.
@@ -66,6 +68,10 @@ Pages without content are designed like the page of a film, each with a poster a
 ## Seasons
 
 A festival gets one panel on the home page with colours of its own, checked for contrast like a poster's, and a scene drawn like the pages without content: flat, one source of light. Signs of the season drift slowly behind the text; without motion they hang still. Outside the home page only the logo changes. The rest of the app stays as it is.
+
+## World map and year in review
+
+The two pages that show a whole library let its colours do the work. On the map, land not seen yet stays grey and each country seen takes the colour of its best film. A page of the year has one figure as large as the screen allows and up to three posters like a hand of cards; the first poster colours the page. The shared picture follows the same layout.
 
 ## Accessibility
 

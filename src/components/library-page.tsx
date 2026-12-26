@@ -7,6 +7,7 @@ import {
   DatabaseZap,
   Eye,
   Folder,
+  Globe,
   type LucideIcon,
   Sparkles,
 } from 'lucide-react'
@@ -27,6 +28,7 @@ const tabs = [
   { to: '/library/seen', label: m.seen, Icon: Eye },
   { to: '/library/collections', label: m.collections, Icon: Folder },
   { to: '/library/statistics', label: m.statistics, Icon: ChartColumn },
+  { to: '/library/world', label: m.world_title, Icon: Globe },
   { to: '/library/data', label: m.library_data, Icon: ArrowDownUp },
 ] as const
 

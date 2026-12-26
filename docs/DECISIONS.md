@@ -125,3 +125,11 @@ Long lists would fill the page with thousands of elements, so only the rows near
 ## DEC-21: Suggestions joined in the browser
 
 2026-12-26. The server only fetches TMDB's recommendations for up to eight titles; the browser chooses the titles, joins the answers and leaves out what is known. So ratings, notes and dates stay on the device: the server sees eight IDs and nothing about why. The rules are plain arithmetic in `src/library/suggest.ts`, which also keeps to TMDB's terms on AI, and every suggestion can say where it comes from.
+
+## DEC-22: Similar by rare themes
+
+2026-12-26. "Like this, but..." ranks by TMDB's keywords. A theme that thousands of titles have says little, one that a hundred have says much, so rare themes weigh more; genre, year and length only break ties. TMDB's own recommendations cannot be narrowed to shorter, newer or lighter, its discover endpoint can. The rules are plain arithmetic in `src/server/tmdb/like.ts`.
+
+## DEC-23: The world map
+
+2026-12-26. The shapes come from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain, simplified to one file of about 15 KB compressed that loads with the page. A map library or a tile service would cost far more and contact another company. TMDB still names countries that no longer exist: a film from Czechoslovakia lights up both Czechia and Slovakia.

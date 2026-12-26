@@ -1,5 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { MoonStar, ScanEye, ThumbsUp, Waypoints } from 'lucide-react'
+import {
+  AlarmClock,
+  Columns2,
+  MoonStar,
+  ScanEye,
+  ThumbsUp,
+  Waypoints,
+} from 'lucide-react'
 
 import { FestivalPanel } from '@/components/festival-panel'
 import { FilmColours } from '@/components/film-colours'
@@ -194,6 +201,18 @@ function Together() {
     },
     { to: '/room', Icon: ThumbsUp, name: m.room_title(), text: m.room_tile() },
     {
+      to: '/marathon',
+      Icon: AlarmClock,
+      name: m.marathon_title(),
+      text: m.marathon_tile(),
+    },
+    {
+      to: '/compare',
+      Icon: Columns2,
+      name: m.compare_title(),
+      text: m.compare_tile(),
+    },
+    {
       to: '/degrees',
       Icon: Waypoints,
       name: m.degrees_title(),
@@ -209,7 +228,7 @@ function Together() {
   return (
     <nav
       aria-label={m.home_together()}
-      className="grid gap-2.5 px-4 sm:grid-cols-2 lg:mx-auto lg:w-full lg:max-w-[112rem] lg:grid-cols-4 lg:px-2.5"
+      className="grid gap-2.5 px-4 sm:grid-cols-2 lg:mx-auto lg:w-full lg:max-w-[112rem] lg:grid-cols-3 lg:px-2.5"
     >
       {tiles.map(({ to, Icon, name, text }) => (
         <Link

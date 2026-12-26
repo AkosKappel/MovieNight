@@ -5,21 +5,53 @@ const MAX_BYTES = 74
 
 /** Release dates and next episodes as an iCalendar file (RFC 5545). */
 export function toCalendar(titles: StoredTitle[], now = new Date()) {
-  const stamp = `${now.toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`
-  const events = titles.flatMap(({ key, title, date, ...ref }) =>
-    date
-      ? [
-          'BEGIN:VEVENT',
-          `UID:${key}@movienight`,
-          `DTSTAMP:${stamp}`,
-          `DTSTART;VALUE=DATE:${date.replaceAll('-', '')}`,
-          `SUMMARY:${escaped(title)}`,
-          `URL:${new URL(titlePath(ref), SITE_URL).href}`,
-          'TRANSP:TRANSPARENT',
-          'END:VEVENT',
-        ]
-      : [],
+  return calendarOf(
+    titles.flatMap(({ key, title, date, ...ref }) =>
+      date
+        ? {
+            ...{ id: key, title, path: titlePath(ref) },
+            when: [
+              `DTSTART;VALUE=DATE:${date.replaceAll('-', '')}`,
+              'TRANSP:TRANSPARENT',
+            ],
+          }
+        : [],
+    ),
+    now,
   )
+}
+
+/** A marathon, at the time of whatever place the calendar is in. */
+export const showingsToCalendar = (
+  showings: { id: number; title: string; start: Date; end: Date }[],
+  now = new Date(),
+) =>
+  calendarOf(
+    showings.map(({ id, title, start, end }) => ({
+      ...{ id: `marathon-${id}`, title },
+      path: titlePath({ kind: 'film', id }),
+      when: [`DTSTART:${stampOf(start)}`, `DTEND:${stampOf(end)}`],
+    })),
+    now,
+  )
+
+/** Such as "20270108T201500". */
+const stampOf = (date: Date) =>
+  date.toISOString().replace(/[-:]/g, '').slice(0, 15)
+
+function calendarOf(
+  dates: { id: string; title: string; path: string; when: string[] }[],
+  now: Date,
+) {
+  const events = dates.flatMap(({ id, title, path, when }) => [
+    'BEGIN:VEVENT',
+    `UID:${id}@movienight`,
+    `DTSTAMP:${stampOf(now)}Z`,
+    ...when,
+    `SUMMARY:${escaped(title)}`,
+    `URL:${new URL(path, SITE_URL).href}`,
+    'END:VEVENT',
+  ])
   return [
     ...['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Movie Night//EN'],
     ...events,

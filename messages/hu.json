@@ -580,7 +580,7 @@
   "home_because": "Mert tetszett: {title}",
   "nav_tonight": "Ma este",
   "evening_title": "Ma este",
-  "evening_intro": "Három film, amely belefér az estéjébe, és illik a szolgáltatóihoz és a hangulatához.",
+  "evening_intro": "Filmek vagy epizódok, amelyek illenek az estéjéhez, a szolgáltatóihoz és a hangulatához.",
   "evening_plan": "Az Ön estéje",
   "evening_from": "Ettől",
   "evening_to": "eddig",
@@ -909,5 +909,250 @@
   "settings_festive": "Ünnepi díszítés",
   "settings_festive_text": "Karácsonykor, újévkor, Valentin-napon, húsvétkor és halloweenkor a kezdőlap és a logó ünneplőbe öltözik.",
   "settings_on": "Be",
-  "settings_off": "Ki"
+  "settings_off": "Ki",
+  "evening_show": "Epizódok",
+  "evening_count": "Hány epizód",
+  "evening_each": "epizódonként {length}",
+  "evening_fit": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "Ma este {number} epizód fér bele"
+      }
+    }
+  ],
+  "evening_too_short_show": "Ilyen rövid epizód alig akad. Szánjon rá legalább 20 percet.",
+  "like_open": "Ilyen, csak…",
+  "like_title": "Mint {title}, csak…",
+  "like_intro": "Ami ugyanarról szól, a leghasonlóbbal az élen.",
+  "like_wishes": "De legyen",
+  "like_shorter": "Rövidebb",
+  "like_newer": "Újabb",
+  "like_older": "Régebbi",
+  "like_lighter": "Könnyedebb",
+  "like_hidden": "Kevésbé ismert",
+  "like_mine": "Az én szolgáltatóimnál",
+  "like_none": "Hasonló témájú cím nem teljesíti mindezt. Engedjen el egy kívánságot.",
+  "compare_title": "Kettő egyszerre",
+  "compare_tile": "Két cím vagy két ember egymás mellett, és mindenki, aki mindkettőben dolgozott.",
+  "compare_any": "Cím vagy személy",
+  "compare_a_title": "Másik cím",
+  "compare_a_person": "Másik személy",
+  "compare_with": "Összehasonlítás mással",
+  "compare_change": "Másik választása helyette: {name}",
+  "compare_facts": "Tények",
+  "compare_rating": "Értékelés",
+  "compare_maker": "Alkotó",
+  "compare_stream": "Online",
+  "compare_first_credit": "Első cím",
+  "compare_people": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} ember dolgozott mindkettőben"
+      }
+    }
+  ],
+  "compare_people_none": "Senki sem dolgozott mindkettőben.",
+  "compare_titles": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} címben szerepelnek együtt"
+      }
+    }
+  ],
+  "compare_titles_none": "A nevük még egyetlen címben sem találkozott.",
+  "compare_nothing": "Nincs találat.",
+  "marathon_title": "Filmmaraton",
+  "marathon_tile": "Egy egész filmsorozat egy este vagy egy hétvége alatt, szünetekkel.",
+  "marathon_open": "Maraton tervezése",
+  "marathon_heading": "Maraton: {name}",
+  "marathon_search": "Filmsorozat keresése",
+  "marathon_popular": "Hosszú éjszakára valók",
+  "marathon_day": "Első nap",
+  "marathon_pause": "Szünetek",
+  "marathon_pause_none": "Szünetek nélkül",
+  "marathon_pause_length": "{length} a filmek között",
+  "marathon_unseen": "Csak amit még nem láttam",
+  "marathon_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} nap alatt"
+      }
+    }
+  ],
+  "marathon_plan": "A terv",
+  "marathon_break": "Szünet, {length}",
+  "marathon_leave": "{title} kihagyása",
+  "marathon_left": "Kihagyva",
+  "marathon_back": "{title} visszatétele",
+  "marathon_unknown": "A hosszuk még nem ismert",
+  "marathon_empty": "Nem maradt film. Tegyen vissza egyet.",
+  "marathon_calendar": "Hozzáadás a naptáramhoz",
+  "marathon_share": "A terv megosztása",
+  "world_title": "Világtérkép",
+  "world_countries": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "ország"
+      }
+    }
+  ],
+  "world_left": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "még {number} hiányzik"
+      }
+    }
+  ],
+  "world_empty": "Jelölje be a filmeket, amelyeket látott, és itt kigyúlnak az országok, ahonnan származnak.",
+  "world_seen": "Honnan jönnek a filmjei",
+  "world_missing": "Még sötét",
+  "world_missing_text": "Minden ország a legismertebb filmjeihez vezet.",
+  "world_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} film országa még úton van."
+      }
+    }
+  ],
+  "year_title": "Az Ön éve: {year}",
+  "year_play": "Az Ön évének lejátszása: {year}",
+  "year_card": "Az év számokban, nevekben és plakátokon. Minden oldal megosztható képként.",
+  "year_start": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "cím egyetlen év alatt"
+      }
+    }
+  ],
+  "year_hours": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "óra film"
+      }
+    }
+  ],
+  "year_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "Ez {number} nap alvás nélkül."
+      }
+    }
+  ],
+  "year_longest": "A leghosszabb: {title}, {length}",
+  "year_month": "A hónap, amikor alig kelt fel a kanapéról",
+  "year_weekday": "Kedvenc napja: {day}",
+  "year_genre": "Amihez visszatért",
+  "year_then": "Aztán {names}",
+  "year_maker": "Az éve neve",
+  "year_best": "Az éve legjobbjai",
+  "year_world": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "ország, otthonról"
+      }
+    }
+  ],
+  "year_span": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "év a legrégebbi és a legújabb között"
+      }
+    }
+  ],
+  "year_empty": "A naplójában semminek sincs {year}-es dátuma.",
+  "year_next": "Következő oldal",
+  "year_previous": "Előző oldal",
+  "year_page": "{number}. oldal, összesen {total}",
+  "year_again": "Az elejétől",
+  "country_czechoslovakia": "Csehszlovákia",
+  "country_east_germany": "Kelet-Németország",
+  "world_colours": "Minden ország annak a filmnek a színeit viseli, amelyik onnan a legjobban tetszett.",
+  "world_open": [
+    {
+      "declarations": [
+        "input count",
+        "input country",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{country}: {number} film"
+      }
+    }
+  ],
+  "world_more": "További filmek: {country}",
+  "world_map": "Térkép az országokról, ahonnan a filmjei származnak"
 }

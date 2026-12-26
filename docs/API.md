@@ -43,7 +43,7 @@ Cache times are starting points.
 | `/person/popular` | People | 1 day |
 | `/person/{id}` with `combined_credits` | People | 7 days |
 | `/search/multi` and the single searches | Search, Letterboxd import | 1 hour |
-| `/discover/movie`, `/discover/tv` | Browse, home; later Tonight and double bill | 6 hours |
+| `/discover/movie`, `/discover/tv` | Browse, home; Tonight, double bill, Like this but | 6 hours |
 | `/trending/all/week` | Home | 6 hours |
 | `/watch/providers/movie`, `/watch/providers/tv`, `/watch/providers/regions` | Service and region choice | 7 days |
 
@@ -85,8 +85,12 @@ Built, in `src/server/titles.functions.ts`. All read-only except `saveSettings`.
 | `getNext` | up to 8 titles | TMDB's recommendations for each |
 | `getRiddle` | film ID | Picture and clues for Guess the film |
 | `getFacts` | up to 10 titles | What the library stores of them, or null for one TMDB no longer has |
-| `getEvening` | minutes, mood, whether any service will do | Films to choose from, or which condition to give up |
+| `getEvening` | films or shows, minutes, mood, whether any service will do | Films to choose from, or which condition to give up |
 | `getSeconds` | the same, first film | Films that share a director, actor or theme with it and fit in after it |
+| `getLike` | kind, ID, wishes | Titles that share its themes, with the themes |
+| `getComparison` | one or two titles or people | Their facts, and whom or what they share |
+| `getMarathon` | film series ID | Its films with their length |
+| `getMarathonIdeas` | | Film series to choose from |
 | `getPicks` | up to 3 films | Length, services and picture |
 | `getStep` | person or film | Its name and picture, and the films or people it leads to |
 | `createRoom` | none | Code of a new room |

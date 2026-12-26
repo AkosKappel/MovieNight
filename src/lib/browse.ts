@@ -116,7 +116,8 @@ const id = optional(z.number().int().positive())
 const shared = {
   studio: id,
   keyword: id,
-  country: optional(z.enum(countryCodes)),
+  // The world map leads to countries the filter does not offer.
+  country: optional(z.string().regex(/^[A-Z]{2}$/)),
   services: optional(z.array(z.number().int().positive()).min(1).max(50)),
   decade: oneOf(decades),
   rating: oneOf(ratings),

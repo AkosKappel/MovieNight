@@ -324,8 +324,10 @@ export const showsToContinue = (library: Library) =>
 /** Goes straight to the next episode. */
 export function ContinueCard({
   show: { title, next },
+  note,
 }: {
   show: ReturnType<typeof showsToContinue>[number]
+  note?: string
 }) {
   return (
     <li className="w-[min(22rem,80vw)] snap-start">
@@ -355,6 +357,7 @@ export function ContinueCard({
           <p className="mt-1">
             {m.progress_next({ season: next.season, episode: next.number })}
           </p>
+          {note && <p className="font-bold">{note}</p>}
         </div>
         <button
           type="button"

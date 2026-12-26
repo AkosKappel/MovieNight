@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
+import type { Kind } from '@/lib/browse'
 import { BREAK_MINUTES } from '@/lib/evening'
-import { type MoodName, moods } from '@/lib/moods'
+import { type MoodName, ruleOf } from '@/lib/moods'
 import { requestTmdb, type Session } from './client'
 import {
   DAY,
@@ -16,6 +17,7 @@ export interface EveningFilters {
   /** From the start of the film to the end of the evening. */
   minutes: number
   mood?: MoodName
+  kind?: Kind
   /** Streaming services, any of which will do. */
   services: number[]
   /** Genres nobody wants to see. */
@@ -32,54 +34,74 @@ const SHORTEST_FILM = 60
 const RATING_NEEDED = 6.3
 const VOTES_NEEDED = 250
 const PAGES = [1, 2]
+/** Hardly any show has longer ones. */
+const LONG_EPISODE = 70
+/** News, reality, soaps, talk and what is made for small children. */
+const NO_EVENING = [10763, 10764, 10766, 10767, 10762]
 
-/** Good films that fit the evening. */
+/** Good films that fit the evening, or good shows. */
 export const eveningParams = (
-  { minutes, mood, services, vetoes = [] }: EveningFilters,
+  { minutes, mood, kind = 'film', services, vetoes = [] }: EveningFilters,
   region: string,
-) => ({
-  include_adult: 'false',
-  'vote_average.gte': String(RATING_NEEDED),
-  'vote_count.gte': String(VOTES_NEEDED),
-  'with_runtime.gte': String(SHORTEST_FILM),
-  'with_runtime.lte': String(minutes),
-  ...(mood && {
-    with_genres: moods[mood].genres.join('|'),
-  }),
-  ...((mood || vetoes.length > 0) && {
-    without_genres: [...(mood ? moods[mood].without : []), ...vetoes].join(),
-  }),
-  // At home, so nothing that is only in cinemas.
-  watch_region: region,
-  with_watch_monetization_types: 'flatrate|free|ads|rent|buy',
-  ...(services.length > 0 && {
-    with_watch_providers: services.join('|'),
-    with_watch_monetization_types: 'flatrate|free|ads',
-  }),
-})
+) => {
+  const rule = ruleOf(kind, mood)
+  const without = [
+    ...(rule?.without ?? []),
+    ...vetoes,
+    ...(kind === 'tv' ? NO_EVENING : []),
+  ]
+  return {
+    include_adult: 'false',
+    'vote_average.gte': String(RATING_NEEDED),
+    'vote_count.gte': String(VOTES_NEEDED),
+    // TMDB lacks the length of the episodes for half of the shows, so for them it
+    // counts only when time is short.
+    ...((kind === 'film' || minutes < LONG_EPISODE) && {
+      'with_runtime.gte': String(kind === 'film' ? SHORTEST_FILM : 10),
+      'with_runtime.lte': String(minutes),
+    }),
+    ...(rule && { with_genres: rule.genres.join('|') }),
+    ...(without.length > 0 && { without_genres: without.join() }),
+    // At home, so nothing that is only in cinemas.
+    watch_region: region,
+    with_watch_monetization_types: 'flatrate|free|ads|rent|buy',
+    ...(services.length > 0 && {
+      with_watch_providers: services.join('|'),
+      with_watch_monetization_types: 'flatrate|free|ads',
+    }),
+  }
+}
 
 const entry = listed.extend({ genre_ids: z.array(z.number()) })
 const page = z.object({ results: z.array(entry), total_results: z.number() })
 
-const discover = (params: Record<string, string>, session: Session) =>
+const discover = (
+  params: Record<string, string>,
+  session: Session,
+  kind: Kind = 'film',
+) =>
   requestTmdb({
-    path: '/discover/movie',
+    path: `/discover/${kind === 'film' ? 'movie' : 'tv'}`,
     params,
     schema: page,
     cacheSeconds: 6 * HOUR,
     session,
   })
 
-async function candidates(params: Record<string, string>, session: Session) {
-  const { results } = await discover(params, session)
+async function candidates(
+  params: Record<string, string>,
+  session: Session,
+  kind: Kind = 'film',
+) {
+  const { results } = await discover(params, session, kind)
   const named = await readable(
     results,
     session,
-    async (english) => (await discover(params, english)).results,
+    async (english) => (await discover(params, english, kind)).results,
   )
   return named.map((film): Candidate => {
     return {
-      ...toListed('film', film),
+      ...toListed(kind, film),
       genres: film.genre_ids,
       votes: film.vote_count ?? 0,
     }
@@ -99,7 +121,11 @@ export async function fetchEvening(
     // The most watched, and the best rated that fewer know.
     ['popularity.desc', 'vote_average.desc'].flatMap((sort_by) =>
       PAGES.map((page) =>
-        candidates({ ...params, sort_by, page: String(page) }, session),
+        candidates(
+          { ...params, sort_by, page: String(page) },
+          session,
+          filters.kind,
+        ),
       ),
     ),
   )
@@ -118,9 +144,8 @@ async function relax(
   region: string,
   session: Session,
 ) {
-  const without: [Drop, EveningFilters][] = [
-    ['time', { ...filters, minutes: 240 }],
-  ]
+  const without: [Drop, EveningFilters][] =
+    filters.kind === 'tv' ? [] : [['time', { ...filters, minutes: 240 }]]
   if (filters.mood) without.push(['mood', { ...filters, mood: undefined }])
   if (filters.services.length > 0) {
     without.push(['services', { ...filters, services: [] }])
@@ -128,8 +153,9 @@ async function relax(
   const counted = await Promise.all(
     without.map(async ([drop, rest]) => ({
       drop,
-      total: (await discover(eveningParams(rest, region), session))
-        .total_results,
+      total: (
+        await discover(eveningParams(rest, region), session, filters.kind)
+      ).total_results,
     })),
   )
   return counted

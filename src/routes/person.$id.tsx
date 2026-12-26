@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { EyeOff } from 'lucide-react'
 import { useState } from 'react'
 
@@ -106,6 +106,13 @@ function PersonPage() {
                 <Fact label={m.person_birthplace()}>{person.birthplace}</Fact>
               )}
             </dl>
+            <Link
+              to="/compare"
+              search={{ a: `person-${person.id}` }}
+              className={`mt-4 ${textLink}`}
+            >
+              {m.compare_with()}
+            </Link>
           </div>
         </div>
         <Biography text={person.biography} />

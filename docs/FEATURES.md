@@ -16,7 +16,7 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [People](#people) | 2 | Built | S-04 |
 | [Library](#library) | 3 | Built | L-01 to L-04, L-06 to L-11 |
 | [Letterboxd import](#letterboxd-import) | 3 | Built | L-05 |
-| [Tonight](#tonight) | 4 | Built | T-01 to T-05, T-07 |
+| [Tonight](#tonight) | 4 | Built | T-01 to T-05, T-07, N-01 |
 | [Double bill](#double-bill) | 4 | Built | T-06 |
 | [Rooms](#rooms) | 5 | Built | R-01 to R-08 |
 | [Six degrees](#six-degrees) | 6 | Built | X-01 |
@@ -28,6 +28,11 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [Coming up](#coming-up) | 8 | Built | X-03, P-06 |
 | [Guess the film](#guess-the-film) | 8 | Built | P-07 |
 | [Seasons](#seasons) | 8 | Built | P-02 |
+| [Like this, but...](#like-this-but) | 9 | Built | N-03 |
+| [Two at once](#two-at-once) | 9 | Built | N-04 |
+| [Marathon](#marathon) | 9 | Built | N-02 |
+| [World map](#world-map) | 9 | Built | N-05 |
+| [Year in review](#year-in-review) | 9 | Built | N-06 |
 
 ## Film page
 
@@ -89,6 +94,7 @@ The user gives a start time, the latest end time, their services and a mood. The
 - The three differ: one loved by many, one recent, one that few have seen; not all from one genre and time.
 - Films already seen are left out, films from the watchlist come first, and "not tonight" hides one for a month.
 - If nothing fits, the app names the condition to relax.
+- Asked for episodes, it answers with three shows, up to six episodes of each and when the last one ends. The length is that of a usual episode, not of a long finale. Shows being watched stand first, with how many episodes fit.
 - Choosing a film starts [lights down](DESIGN.md#lights-down).
 
 ## Double bill
@@ -131,7 +137,7 @@ Sixty pairs in `src/lib/degrees.ts`, each checked to have a way of the stated le
 
 ## Sharing
 
-A chosen film, a match and a double bill can be shared as a picture in the film's colours. The browser draws it.
+A chosen film, a match, a double bill and the pages of a year can be shared as a picture in the film's colours. The browser draws it.
 
 ## Statistics
 
@@ -170,3 +176,26 @@ The films are in `src/lib/guess.ts`, chosen by hand: well known, and with a pict
 ## Seasons
 
 At Christmas, New Year, Valentine's Day, Easter and Halloween the home page gets a drawn panel with films for the occasion, and the moon in the logo holds a small sign. The dates are in `src/lib/festival.ts`. The settings switch it off.
+
+## Like this, but...
+
+From any title to others with its themes: shorter, newer, older, lighter, less known or on the visitor's services, in any combination that makes sense. The wishes are in the URL. When nothing fits all of them, the page suggests letting go of one.
+
+## Two at once
+
+Two titles or two people side by side, each in its own colours, with their facts in the same order. Below stand the people who worked on both, or the titles that have both. Work together comes before talk shows and old footage. A title is compared with a title and a person with a person. The pair is in the URL.
+
+## Marathon
+
+A film series with the start and end of every film. The user gives the first day, the hours of each day and the length of the breaks; what does not fit moves to the next day.
+
+- Films can be left out one by one, or all that are already seen.
+- The plan can go into a calendar and be shared as a link.
+
+## World map
+
+The countries that the films seen come from, on a map and as a list. Each wears the colours of the film from there that the visitor rated best. The rest are listed too and lead to their best-known films.
+
+## Year in review
+
+What the library says about a year, one thing to a page: titles, hours, the busiest month, genre, director, the best rated, countries, the oldest and the newest. Pages with nothing to say are left out. It turns with buttons and arrow keys, never by itself, and each page can be shared as a picture. In December and January the home page offers it, from five titles on.

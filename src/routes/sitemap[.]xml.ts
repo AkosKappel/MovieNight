@@ -32,6 +32,8 @@ async function sitemap() {
     '/tv?list=on-air',
     ...byGenre('/tv', genres.tv),
     '/people',
+    '/marathon',
+    '/compare',
     '/degrees',
     '/guess',
     '/credits',

@@ -1,6 +1,7 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 
-import { addMinutes } from '@/lib/evening'
+import type { Kind } from '@/lib/browse'
+import { addMinutes, episodesThatFit } from '@/lib/evening'
 import { formatRuntime } from '@/lib/format'
 import { today } from '@/library/library'
 import { m } from '@/paraglide/messages.js'
@@ -14,15 +15,15 @@ import { TitleLink } from './title-link'
 
 export type EveningDetails = Awaited<ReturnType<typeof getPicks>>[number]
 
-/** Length, services and picture of the films shown, fetched once for each. */
-export function useDetails(ids: number[]) {
+/** Length, services and picture of what is shown, fetched once for each. */
+export function useDetails(ids: number[], kind: Kind = 'film') {
   const [details, setDetails] = useState(new Map<number, EveningDetails>())
   const missing = ids.filter((id) => !details.has(id))
   const wanted = missing.join()
   useEffect(() => {
     if (!wanted) return
     let current = true
-    getPicks({ data: wanted.split(',').map(Number) }).then(
+    getPicks({ data: { kind, ids: wanted.split(',').map(Number) } }).then(
       (films) => {
         if (!current) return
         setDetails(
@@ -36,7 +37,7 @@ export function useDetails(ids: number[]) {
     return () => {
       current = false
     }
-  }, [wanted])
+  }, [wanted, kind])
   return details
 }
 
@@ -44,11 +45,12 @@ export function useDetails(ids: number[]) {
 export const HIDDEN_DAYS = 30
 export const hiddenUntil = () => today(HIDDEN_DAYS)
 
-/** A film suggested for this evening, in its own colours. */
+/** A film or show suggested for this evening, in its own colours. */
 export function EveningFilm({
   film,
   details,
   start,
+  minutes = 0,
   reason,
   dim = false,
   wide = false,
@@ -57,6 +59,8 @@ export function EveningFilm({
   film: ListedTitle
   details: EveningDetails | undefined
   start: string
+  /** The length of the evening, for the number of episodes. */
+  minutes?: number
   reason: ReactNode
   /** Turns the lights down at once, without waiting for the button. */
   dim?: boolean
@@ -67,6 +71,14 @@ export function EveningFilm({
 }) {
   const lightsDown = useRef<HTMLDialogElement>(null)
   const ready = dim && details !== undefined
+  const runtime = details?.runtime ?? 0
+  const isShow = film.kind === 'tv'
+  // One always fits: whoever has an hour and likes a show of 70 minutes will manage.
+  const fitting =
+    isShow && runtime ? Math.max(episodesThatFit(minutes, runtime), 1) : 1
+  const [chosen, setChosen] = useState<number>()
+  const episodes = Math.min(chosen ?? fitting, fitting)
+  const length = runtime * episodes
   useEffect(() => {
     if (ready) lightsDown.current?.showModal()
   }, [ready])
@@ -99,17 +111,26 @@ export function EveningFilm({
           </TitleLink>
         </h2>
         <p className="min-h-14 text-lg leading-snug">
-          {[film.year, details?.runtime && formatRuntime(details.runtime)]
+          {[
+            film.year,
+            runtime > 0 &&
+              (isShow
+                ? m.evening_each({ length: formatRuntime(runtime) })
+                : formatRuntime(runtime)),
+          ]
             .filter(Boolean)
             .join(', ')}
           {details?.service &&
             `, ${m.evening_on({ service: details.service })}`}
-          {details?.runtime && (
+          {length > 0 && (
             <strong className="block">
-              {m.evening_ends({ time: addMinutes(start, details.runtime) })}
+              {m.evening_ends({ time: addMinutes(start, length) })}
             </strong>
           )}
         </p>
+        {isShow && runtime > 0 && (
+          <Episodes most={fitting} value={episodes} onChange={setChosen} />
+        )}
         <div
           className={`flex flex-wrap items-center gap-2 pt-2 ${wide ? '' : 'mt-auto'}`}
         >
@@ -124,8 +145,48 @@ export function EveningFilm({
           {children}
         </div>
       </div>
-      {details && <LightsDown film={details} ref={lightsDown} />}
+      {details && (
+        <LightsDown
+          film={{ ...details, runtime: length || null }}
+          ref={lightsDown}
+        />
+      )}
     </FilmColours>
+  )
+}
+
+/** One episode or three? As many as fit. */
+function Episodes({
+  most,
+  value,
+  onChange,
+}: {
+  most: number
+  value: number
+  onChange: (count: number) => void
+}) {
+  const name = useId()
+  return (
+    <fieldset>
+      <legend className="mb-2">{m.evening_count()}</legend>
+      <div className="flex gap-1.5">
+        {Array.from({ length: most }, (_, i) => i + 1).map((count) => (
+          <label
+            key={count}
+            className="grid h-12 max-w-16 flex-1 cursor-pointer place-items-center rounded-2xl text-lg font-bold inset-ring-2 inset-ring-current/45 hover:inset-ring-current has-checked:bg-film-ink has-checked:text-film has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+          >
+            <input
+              type="radio"
+              name={name}
+              checked={count === value}
+              onChange={() => onChange(count)}
+              className="sr-only"
+            />
+            {count}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }
 

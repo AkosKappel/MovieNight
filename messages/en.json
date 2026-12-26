@@ -587,7 +587,7 @@
   "home_because": "Because you liked {title}",
   "nav_tonight": "Tonight",
   "evening_title": "Tonight",
-  "evening_intro": "Three films that fit your evening, your services and your mood.",
+  "evening_intro": "Films or episodes that fit your evening, your services and your mood.",
   "evening_plan": "Your evening",
   "evening_from": "From",
   "evening_to": "to",
@@ -924,5 +924,263 @@
   "settings_festive": "Seasonal decorations",
   "settings_festive_text": "At Christmas, New Year, Valentine’s Day, Easter and Halloween the home page and the logo dress up.",
   "settings_on": "On",
-  "settings_off": "Off"
+  "settings_off": "Off",
+  "evening_show": "Episodes",
+  "evening_count": "How many episodes",
+  "evening_each": "{length} an episode",
+  "evening_fit": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} episode fits tonight",
+        "countPlural=*": "{number} episodes fit tonight"
+      }
+    }
+  ],
+  "evening_too_short_show": "Hardly any episode is that short. Give it at least 20 minutes.",
+  "like_open": "Like this, but…",
+  "like_title": "Like {title}, but…",
+  "like_intro": "What shares its themes, the closest first.",
+  "like_wishes": "But it should be",
+  "like_shorter": "Shorter",
+  "like_newer": "Newer",
+  "like_older": "Older",
+  "like_lighter": "Lighter",
+  "like_hidden": "Less known",
+  "like_mine": "On my services",
+  "like_none": "Nothing that shares its themes fits all of this. Let go of one wish.",
+  "compare_title": "Two at once",
+  "compare_tile": "Two titles or two people side by side, and everyone who worked on both.",
+  "compare_any": "Title or person",
+  "compare_a_title": "Another title",
+  "compare_a_person": "Another person",
+  "compare_with": "Compare with another",
+  "compare_change": "Choose another instead of {name}",
+  "compare_facts": "The facts",
+  "compare_rating": "Rating",
+  "compare_maker": "Made by",
+  "compare_stream": "Streaming",
+  "compare_first_credit": "First credit",
+  "compare_people": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} person worked on both",
+        "countPlural=*": "{number} people worked on both"
+      }
+    }
+  ],
+  "compare_people_none": "Nobody worked on both.",
+  "compare_titles": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} title has them both",
+        "countPlural=*": "{number} titles have them both"
+      }
+    }
+  ],
+  "compare_titles_none": "Their names have never met in one title.",
+  "compare_nothing": "Nothing found.",
+  "marathon_title": "Marathon",
+  "marathon_tile": "A whole film series over an evening or a weekend, with breaks.",
+  "marathon_open": "Plan a marathon",
+  "marathon_heading": "{name}: the marathon",
+  "marathon_search": "Find a film series",
+  "marathon_popular": "Made for a long night",
+  "marathon_day": "First day",
+  "marathon_pause": "Breaks",
+  "marathon_pause_none": "No breaks",
+  "marathon_pause_length": "{length} between films",
+  "marathon_unseen": "Only what I have not seen",
+  "marathon_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "in one day",
+        "countPlural=*": "over {number} days"
+      }
+    }
+  ],
+  "marathon_plan": "The plan",
+  "marathon_break": "Break, {length}",
+  "marathon_leave": "Leave out {title}",
+  "marathon_left": "Left out",
+  "marathon_back": "Put back {title}",
+  "marathon_unknown": "Their length is not known yet",
+  "marathon_empty": "No film is left. Put one of them back.",
+  "marathon_calendar": "Add to my calendar",
+  "marathon_share": "Share the plan",
+  "world_title": "World map",
+  "world_countries": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "country",
+        "countPlural=*": "countries"
+      }
+    }
+  ],
+  "world_left": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} to go",
+        "countPlural=*": "{number} to go"
+      }
+    }
+  ],
+  "world_empty": "Mark the films you have seen and the countries they come from will light up here.",
+  "world_seen": "Where your films come from",
+  "world_missing": "Still dark",
+  "world_missing_text": "Every country leads to its best-known films.",
+  "world_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "The country of {number} film is still on its way.",
+        "countPlural=*": "The countries of {number} films are still on their way."
+      }
+    }
+  ],
+  "year_title": "Your year {year}",
+  "year_play": "Play your year {year}",
+  "year_card": "The year in numbers, names and posters. Each page can be shared as a picture.",
+  "year_start": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "title in one year",
+        "countPlural=*": "titles in one year"
+      }
+    }
+  ],
+  "year_hours": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "hour of films",
+        "countPlural=*": "hours of films"
+      }
+    }
+  ],
+  "year_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "That is a whole day without sleep.",
+        "countPlural=*": "That is {number} days without sleep."
+      }
+    }
+  ],
+  "year_longest": "The longest: {title}, {length}",
+  "year_month": "The month you hardly left the sofa",
+  "year_weekday": "Your favourite day: {day}",
+  "year_genre": "What you came back to",
+  "year_then": "Then {names}",
+  "year_maker": "The name of your year",
+  "year_best": "The best of your year",
+  "year_world": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "country without leaving home",
+        "countPlural=*": "countries without leaving home"
+      }
+    }
+  ],
+  "year_span": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "year between the oldest and the newest",
+        "countPlural=*": "years between the oldest and the newest"
+      }
+    }
+  ],
+  "year_empty": "Nothing in your diary has a date in {year}.",
+  "year_next": "Next page",
+  "year_previous": "Previous page",
+  "year_page": "Page {number} of {total}",
+  "year_again": "From the start",
+  "country_czechoslovakia": "Czechoslovakia",
+  "country_east_germany": "East Germany",
+  "world_colours": "Each country wears the colours of the film from there that you liked best.",
+  "world_open": [
+    {
+      "declarations": [
+        "input count",
+        "input country",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{country}: {number} film",
+        "countPlural=*": "{country}: {number} films"
+      }
+    }
+  ],
+  "world_more": "More films: {country}",
+  "world_map": "Map of the countries your films come from"
 }

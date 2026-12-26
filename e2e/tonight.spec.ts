@@ -14,7 +14,7 @@ test('from three suggestions to lights down', async ({ page }) => {
 test('a double bill has a timetable', async ({ page }) => {
   await page.goto('/film/1')
   await page.getByRole('link', { name: 'Double bill with this film' }).click()
-  await expect(page.getByText('Break')).toBeVisible()
+  await expect(page.getByText('Break', { exact: true })).toBeVisible()
   await expectSound(page)
 })
 

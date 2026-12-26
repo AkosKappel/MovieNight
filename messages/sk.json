@@ -598,7 +598,7 @@
   "home_because": "Pretože sa vám páči {title}",
   "nav_tonight": "Dnes",
   "evening_title": "Dnes večer",
-  "evening_intro": "Tri filmy, ktoré sa hodia do vášho večera, na vaše služby a k vašej nálade.",
+  "evening_intro": "Filmy alebo epizódy, ktoré sa hodia k vášmu večeru, službám a nálade.",
   "evening_plan": "Váš večer",
   "evening_from": "Od",
   "evening_to": "do",
@@ -943,5 +943,273 @@
   "settings_festive": "Sviatočná výzdoba",
   "settings_festive_text": "Na Vianoce, Nový rok, Valentína, Veľkú noc a Halloween sa domovská stránka a logo vyzdobia.",
   "settings_on": "Zapnuté",
-  "settings_off": "Vypnuté"
+  "settings_off": "Vypnuté",
+  "evening_show": "Epizódy",
+  "evening_count": "Koľko epizód",
+  "evening_each": "epizóda {length}",
+  "evening_fit": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Dnes stihnete {number} epizódu",
+        "countPlural=few": "Dnes stihnete {number} epizódy",
+        "countPlural=*": "Dnes stihnete {number} epizód"
+      }
+    }
+  ],
+  "evening_too_short_show": "Takú krátku epizódu má málokto. Vyhraďte si aspoň 20 minút.",
+  "like_open": "Ako toto, ale…",
+  "like_title": "Ako {title}, ale…",
+  "like_intro": "Čo má rovnaké témy, najbližšie ako prvé.",
+  "like_wishes": "Ale nech je",
+  "like_shorter": "Kratšie",
+  "like_newer": "Novšie",
+  "like_older": "Staršie",
+  "like_lighter": "Veselšie",
+  "like_hidden": "Menej známe",
+  "like_mine": "Na mojich službách",
+  "like_none": "Nič s rovnakými témami nespĺňa všetko naraz. Uberte jedno želanie.",
+  "compare_title": "Dva naraz",
+  "compare_tile": "Dva tituly alebo dvaja ľudia vedľa seba a všetci, ktorí robili na oboch.",
+  "compare_any": "Titul alebo osoba",
+  "compare_a_title": "Ďalší titul",
+  "compare_a_person": "Ďalšia osoba",
+  "compare_with": "Porovnať s iným",
+  "compare_change": "Vybrať iné namiesto: {name}",
+  "compare_facts": "Fakty",
+  "compare_rating": "Hodnotenie",
+  "compare_maker": "Tvorca",
+  "compare_stream": "Online",
+  "compare_first_credit": "Prvý titul",
+  "compare_people": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Na oboch robil {number} človek",
+        "countPlural=few": "Na oboch robili {number} ľudia",
+        "countPlural=*": "Na oboch robilo {number} ľudí"
+      }
+    }
+  ],
+  "compare_people_none": "Na oboch nerobil nikto.",
+  "compare_titles": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Spolu sú v {number} titule",
+        "countPlural=*": "Spolu sú v {number} tituloch"
+      }
+    }
+  ],
+  "compare_titles_none": "Ich mená sa ešte nestretli v jednom titule.",
+  "compare_nothing": "Nič sa nenašlo.",
+  "marathon_title": "Filmový maratón",
+  "marathon_tile": "Celá filmová séria za večer alebo víkend, aj s prestávkami.",
+  "marathon_open": "Naplánovať maratón",
+  "marathon_heading": "Maratón: {name}",
+  "marathon_search": "Nájsť filmovú sériu",
+  "marathon_popular": "Stvorené na dlhú noc",
+  "marathon_day": "Prvý deň",
+  "marathon_pause": "Prestávky",
+  "marathon_pause_none": "Bez prestávok",
+  "marathon_pause_length": "{length} medzi filmami",
+  "marathon_unseen": "Len to, čo som nevidel(a)",
+  "marathon_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "za jeden deň",
+        "countPlural=*": "za {number} dni"
+      }
+    }
+  ],
+  "marathon_plan": "Plán",
+  "marathon_break": "Prestávka, {length}",
+  "marathon_leave": "Vynechať {title}",
+  "marathon_left": "Vynechané",
+  "marathon_back": "Vrátiť {title}",
+  "marathon_unknown": "Ich dĺžku zatiaľ nikto nepozná",
+  "marathon_empty": "Nezostal žiadny film. Vráťte niektorý späť.",
+  "marathon_calendar": "Pridať do môjho kalendára",
+  "marathon_share": "Zdieľať plán",
+  "world_title": "Mapa sveta",
+  "world_countries": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "krajina",
+        "countPlural=few": "krajiny",
+        "countPlural=*": "krajín"
+      }
+    }
+  ],
+  "world_left": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "chýba {number}",
+        "countPlural=few": "chýbajú {number}",
+        "countPlural=*": "chýba {number}"
+      }
+    }
+  ],
+  "world_empty": "Označte filmy, ktoré ste videli, a krajiny, z ktorých pochádzajú, sa tu rozsvietia.",
+  "world_seen": "Odkiaľ sú vaše filmy",
+  "world_missing": "Ešte zhasnuté",
+  "world_missing_text": "Každá krajina vedie k svojim najznámejším filmom.",
+  "world_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Krajina {number} filmu je ešte na ceste.",
+        "countPlural=*": "Krajiny {number} filmov sú ešte na ceste."
+      }
+    }
+  ],
+  "year_title": "Váš rok {year}",
+  "year_play": "Prehrať váš rok {year}",
+  "year_card": "Rok v číslach, menách a plagátoch. Každú stranu možno zdieľať ako obrázok.",
+  "year_start": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "titul za jeden rok",
+        "countPlural=few": "tituly za jeden rok",
+        "countPlural=*": "titulov za jeden rok"
+      }
+    }
+  ],
+  "year_hours": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "hodina filmov",
+        "countPlural=few": "hodiny filmov",
+        "countPlural=*": "hodín filmov"
+      }
+    }
+  ],
+  "year_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "To je celý deň bez spánku.",
+        "countPlural=few": "To sú {number} dni bez spánku.",
+        "countPlural=*": "To je {number} dní bez spánku."
+      }
+    }
+  ],
+  "year_longest": "Najdlhší: {title}, {length}",
+  "year_month": "Mesiac, keď ste takmer nevstali z gauča",
+  "year_weekday": "Váš obľúbený deň: {day}",
+  "year_genre": "K čomu ste sa vracali",
+  "year_then": "Potom {names}",
+  "year_maker": "Meno vášho roka",
+  "year_best": "To najlepšie z vášho roka",
+  "year_world": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "krajina bez opustenia domova",
+        "countPlural=few": "krajiny bez opustenia domova",
+        "countPlural=*": "krajín bez opustenia domova"
+      }
+    }
+  ],
+  "year_span": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "rok medzi najstarším a najnovším",
+        "countPlural=few": "roky medzi najstarším a najnovším",
+        "countPlural=*": "rokov medzi najstarším a najnovším"
+      }
+    }
+  ],
+  "year_empty": "Vo vašom denníku nie je nič s dátumom z roku {year}.",
+  "year_next": "Ďalšia strana",
+  "year_previous": "Predchádzajúca strana",
+  "year_page": "Strana {number} z {total}",
+  "year_again": "Od začiatku",
+  "country_czechoslovakia": "Československo",
+  "country_east_germany": "Východné Nemecko",
+  "world_colours": "Každá krajina má farby filmu, ktorý sa vám odtiaľ páčil najviac.",
+  "world_open": [
+    {
+      "declarations": [
+        "input count",
+        "input country",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{country}: {number} film",
+        "countPlural=few": "{country}: {number} filmy",
+        "countPlural=*": "{country}: {number} filmov"
+      }
+    }
+  ],
+  "world_more": "Ďalšie filmy: {country}",
+  "world_map": "Mapa krajín, z ktorých sú vaše filmy"
 }

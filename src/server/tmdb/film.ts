@@ -245,6 +245,17 @@ function certificationIn(
   )
 }
 
+/** The length of a film in minutes, for the series that TMDB lists without. */
+export async function fetchRuntime(id: number, session: Session) {
+  const film = await requestTmdb({
+    path: `/movie/${id}`,
+    schema: z.object({ runtime: z.number().nullish() }),
+    cacheSeconds: 7 * DAY,
+    session,
+  })
+  return film.runtime || null
+}
+
 const collectionResponse = z.object({
   id: z.number(),
   name: z.string(),

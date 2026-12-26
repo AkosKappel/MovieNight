@@ -7,23 +7,28 @@ import {
 import { type ComponentProps, type ReactNode, useEffect, useState } from 'react'
 
 import { DoubleBill, EveningPending } from '@/components/double-bill'
+import { Scroller } from '@/components/scroller'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { ThreePicks } from '@/components/three-picks'
 import { TimeSelect } from '@/components/time-select'
-import { textLink } from '@/components/title-sections'
+import { sectionHeading, textLink } from '@/components/title-sections'
 import { chip, Toggle } from '@/components/toggle'
+import { ContinueCard, showsToContinue } from '@/components/your-title'
+import type { Kind } from '@/lib/browse'
 import {
   BREAK_MINUTES,
   DEFAULT_LENGTH,
   defaultEvening,
+  episodesThatFit,
   eveningSearch,
   minutesBetween,
   SHORTEST,
+  SHORTEST_EPISODES,
 } from '@/lib/evening'
 import { formatRuntime } from '@/lib/format'
 import { pageHead } from '@/lib/head'
-import { fitsMood, type MoodName, moodNames, moods } from '@/lib/moods'
+import { fitsMood, type MoodName, moodNames, moods, ruleOf } from '@/lib/moods'
 import { useLibrary } from '@/library/library'
 import type { Library } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
@@ -48,6 +53,7 @@ export const Route = createFileRoute('/tonight')({
   loaderDeps: ({ search }) => ({
     mood: search.mood,
     anywhere: search.anywhere,
+    kind: search.plan === 'show' ? ('tv' as const) : undefined,
     minutes:
       search.plan === 'double'
         ? Math.max(lengthOf(search) - BREAK_MINUTES - SHORTEST_SECOND, 1)
@@ -79,14 +85,25 @@ function TonightPage() {
   const from = search.from ?? usual?.from ?? ''
   const to = search.to ?? usual?.to ?? ''
   const minutes = lengthOf(search)
+  const kind: Kind = plan === 'show' ? 'tv' : 'film'
   const change = (changes: Partial<EveningSearch>) =>
     navigate({
       search: (current) => ({ ...current, ...changes }),
       replace: true,
       resetScroll: false,
     })
+  // The usual length depends on the plan.
+  const planned = (next: EveningSearch['plan']) =>
+    change({
+      plan: next,
+      first: undefined,
+      from: undefined,
+      to: undefined,
+      mood: ruleOf(next === 'show' ? 'tv' : 'film', mood) && mood,
+    })
 
-  const films = saved && library ? fromWatchlist(library, minutes, mood) : pool
+  const films =
+    saved && library ? fromWatchlist(library, kind, minutes, mood) : pool
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
@@ -115,36 +132,25 @@ function TonightPage() {
                 value={to}
                 onChange={(value) => change({ from, to: value })}
               />
-              {from && (
-                <span className="text-lg font-medium">
-                  {formatRuntime(minutes)}
-                </span>
-              )}
+              <span className="text-lg font-medium">
+                {formatRuntime(minutes)}
+              </span>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Toggle
-                on={plan !== 'double'}
-                onClick={() =>
-                  change({
-                    plan: undefined,
-                    first: undefined,
-                    from: undefined,
-                    to: undefined,
-                  })
-                }
-              >
+              <Toggle on={!plan} onClick={() => planned(undefined)}>
                 {m.evening_one()}
               </Toggle>
-              <Toggle
-                on={plan === 'double'}
-                onClick={() =>
-                  change({ plan: 'double', from: undefined, to: undefined })
-                }
-              >
+              <Toggle on={plan === 'double'} onClick={() => planned('double')}>
                 {m.double_title()}
+              </Toggle>
+              <Toggle on={plan === 'show'} onClick={() => planned('show')}>
+                {m.evening_show()}
               </Toggle>
               <Link to="/room" className={chip}>
                 {m.room_title()}
+              </Link>
+              <Link to="/marathon" className={chip}>
+                {m.marathon_title()}
               </Link>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -175,23 +181,30 @@ function TonightPage() {
               <Toggle on={!mood} onClick={() => change({ mood: undefined })}>
                 {m.mood_any()}
               </Toggle>
-              {moodNames.map((name) => (
-                <Toggle
-                  key={name}
-                  on={mood === name}
-                  onClick={() =>
-                    change({ mood: mood === name ? undefined : name })
-                  }
-                >
-                  {moods[name].label()}
-                </Toggle>
-              ))}
+              {moodNames
+                .filter((name) => ruleOf(kind, name))
+                .map((name) => (
+                  <Toggle
+                    key={name}
+                    on={mood === name}
+                    onClick={() =>
+                      change({ mood: mood === name ? undefined : name })
+                    }
+                  >
+                    {moods[name].label()}
+                  </Toggle>
+                ))}
             </div>
           </fieldset>
         </div>
+        {library && kind === 'tv' && (
+          <GoOn library={library} minutes={minutes} />
+        )}
         {library === undefined || !from ? (
           <EveningPending count={plan === 'double' ? 2 : 3} />
-        ) : minutes < SHORTEST ? (
+        ) : kind === 'tv' && minutes < SHORTEST_EPISODES ? (
+          <Message>{m.evening_too_short_show()}</Message>
+        ) : kind === 'film' && minutes < SHORTEST ? (
           <Message>{m.evening_too_short()}</Message>
         ) : plan === 'double' ? (
           <DoubleBill
@@ -222,7 +235,9 @@ function TonightPage() {
           )
         ) : (
           <ThreePicks
-            key={[mood, anywhere, saved, minutes].join()}
+            key={[kind, mood, anywhere, saved, minutes].join()}
+            kind={kind}
+            minutes={minutes}
             pool={films}
             library={library}
             start={from}
@@ -248,9 +263,36 @@ const dropNames: Record<Drop, (input: { count: number }) => string> = {
   time: m.relax_time,
 }
 
-/** Films from the watchlist that fit; their votes are not known, so they count as many. */
+/** Shows the user has begun, with as many episodes as fit. */
+function GoOn({ library, minutes }: { library: Library; minutes: number }) {
+  const shows = showsToContinue(library).flatMap((show) => {
+    const { runtime } = show.title
+    const count = runtime ? episodesThatFit(minutes, runtime) : 0
+    return count > 0 ? { ...show, count } : []
+  })
+  if (shows.length === 0) return null
+  return (
+    <section aria-labelledby="go-on" className="grid grid-cols-1 gap-5">
+      <h2 id="go-on" className={`gutter ${sectionHeading}`}>
+        {m.library_continue()}
+      </h2>
+      <Scroller label={m.library_continue()}>
+        {shows.map((show) => (
+          <ContinueCard
+            key={show.title.key}
+            show={show}
+            note={m.evening_fit({ count: show.count })}
+          />
+        ))}
+      </Scroller>
+    </section>
+  )
+}
+
+/** What fits of the watchlist; the votes are not known, so they count as many. */
 const fromWatchlist = (
   library: Library,
+  kind: Kind,
   minutes: number,
   mood: MoodName | undefined,
 ) =>
@@ -258,10 +300,10 @@ const fromWatchlist = (
     ({ key, watchlistedAt }): Candidate | Candidate[] => {
       const film = library.titles.get(key)
       return watchlistedAt &&
-        film?.kind === 'film' &&
+        film?.kind === kind &&
         film.runtime &&
         film.runtime <= minutes &&
-        fitsMood(film.genres ?? [], mood)
+        fitsMood(film.genres ?? [], mood, kind)
         ? { ...film, genres: film.genres ?? [], votes: 10_000 }
         : []
     },

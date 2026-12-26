@@ -18,6 +18,7 @@ import {
 const film = listed.extend({
   runtime: z.number().nullish(),
   genres: z.array(genre),
+  origin_country: z.array(z.string()).nullish(),
   'watch/providers': watchProviders,
   credits: z.object({
     cast: z.array(z.object({ id: z.number(), order: z.number() })),
@@ -46,6 +47,7 @@ const show = listed.extend({
   credits: z.object({
     cast: z.array(z.object({ id: z.number(), order: z.number() })),
   }),
+  origin_country: z.array(z.string()).nullish(),
   episode_run_time: z.array(z.number()),
   genres: z.array(genre),
   created_by: z.array(z.object({ id: z.number(), name: z.string() })),
@@ -97,6 +99,8 @@ export interface Stream {
 export interface Facts extends ListedTitle {
   runtime: number | null
   genres: number[]
+  /** Codes of the countries it comes from. */
+  countries: string[]
   /** Directors, or the creators of a show. */
   makers: { id: number; name: string }[]
   /** Numbers of the people with the largest parts. */
@@ -147,6 +151,7 @@ async function filmFacts(id: number, region: string, session: Session) {
     ...toListed('film', named),
     runtime: answer.runtime || null,
     genres: answer.genres.map(({ id }) => id),
+    countries: answer.origin_country ?? [],
     makers: answer.credits.crew
       .filter(({ job }) => job === 'Director')
       .map(({ id, name }) => ({ id, name })),
@@ -175,6 +180,7 @@ async function showFacts(id: number, region: string, session: Session) {
     ...toListed('tv', named),
     runtime: answer.episode_run_time[0] || last?.runtime || null,
     genres: answer.genres.map(({ id }) => id),
+    countries: answer.origin_country ?? [],
     makers: answer.created_by.map(({ id, name }) => ({ id, name })),
     cast: castOf(answer.credits.cast),
     streams: streamsIn(region, answer['watch/providers']),

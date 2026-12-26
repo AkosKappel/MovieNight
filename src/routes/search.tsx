@@ -22,6 +22,7 @@ import { Poster } from '@/components/poster'
 import { useRefreshing } from '@/components/progress'
 import { CardMarks } from '@/components/save-button'
 import { Scroller } from '@/components/scroller'
+import { SeriesCard } from '@/components/series-card'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { pageTitle, tab, tabRow } from '@/components/tabs'
@@ -368,31 +369,6 @@ function Result({ entry }: { entry: Entry }) {
         <Building2 />
       )}
       {name}
-    </Link>
-  )
-}
-
-function SeriesCard({ series }: { series: SearchResults['series'][number] }) {
-  return (
-    <Link
-      to="/collection/$id"
-      params={{ id: series.id }}
-      className="group block h-full rounded-3xl"
-    >
-      <FilmColours
-        poster={series.poster}
-        className="h-full rounded-3xl p-2 duration-200 ease-settle group-hover:-translate-y-1 motion-safe:transition-transform"
-      >
-        <Poster
-          poster={series.poster}
-          sizes={cardSizes}
-          className="aspect-2/3 w-full rounded-2xl"
-        />
-        <h3 className="flex gap-2 px-2 pt-3 pb-2 text-[1.2rem] [overflow-wrap:anywhere]">
-          <Layers />
-          {series.name}
-        </h3>
-      </FilmColours>
     </Link>
   )
 }

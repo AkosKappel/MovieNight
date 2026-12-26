@@ -13,8 +13,10 @@ import {
 } from '@/lib/browse'
 import { eveningFilters } from '@/lib/evening'
 import { festivalFilters, festivalOn } from '@/lib/festival'
+import { changeNames } from '@/lib/like'
 import { FILMS_PER_ROUND } from '@/lib/room'
 import { SEEDS } from '@/library/suggest'
+import { compare } from './compare'
 import { readSettings, settings, writeSettings } from './settings'
 import { getSource, type Source } from './source'
 import { TmdbError } from './tmdb/client'
@@ -134,6 +136,8 @@ export const searchAll = createServerFn({ method: 'GET' })
     (await getSource()).search(search, page),
   )
 
+const side = z.object({ kind: z.enum(['film', 'tv', 'person']), id })
+
 export const getHome = createServerFn({ method: 'GET' }).handler(async () => {
   const source = await getSource()
   const { region, services } = readSettings()
@@ -167,12 +171,14 @@ export const getHome = createServerFn({ method: 'GET' }).handler(async () => {
 })
 
 const evening = eveningFilters.extend({
+  kind: z.enum(['film', 'tv']).optional(),
   minutes: z.number().int().min(1).max(1440),
 })
 const toFilters = (data: z.output<typeof evening>, services: number[]) => ({
   // Fewer different questions to TMDB, so more of them are answered from the cache.
   minutes: Math.floor(data.minutes / 5) * 5,
   mood: data.mood,
+  kind: data.kind,
   services: data.anywhere ? [] : services,
 })
 
@@ -203,16 +209,40 @@ export const getSeconds = createServerFn({ method: 'GET' })
     )
   })
 
+/** The middle one of the lengths in the first season. */
+async function usualLength(source: Source, show: number) {
+  try {
+    const { episodes } = await source.season(show, 1)
+    const lengths = episodes
+      .flatMap(({ runtime }) => runtime ?? [])
+      .sort((a, b) => a - b)
+    return lengths.at(lengths.length >> 1)
+  } catch {
+    return undefined
+  }
+}
+
 /** What the evening shows of the films it suggests. */
 export const getPicks = createServerFn({ method: 'GET' })
-  .validator(z.array(id).min(1).max(FILMS_PER_ROUND))
-  .handler(async ({ data }) => {
+  .validator(
+    z.object({
+      kind: z.enum(['film', 'tv']),
+      ids: z.array(id).min(1).max(FILMS_PER_ROUND),
+    }),
+  )
+  .handler(async ({ data: { kind, ids } }) => {
     const source = await getSource()
     const { region, services } = readSettings()
     const films = await Promise.all(
-      data.map((film) => source.film(film, region)),
+      ids.map((id) =>
+        kind === 'film' ? source.film(id, region) : source.show(id, region),
+      ),
     )
-    return films.map((film) => ({
+    // TMDB names only the length of the latest episode, often a long finale.
+    const episodes = await Promise.all(
+      kind === 'tv' ? ids.map((id) => usualLength(source, id)) : [],
+    )
+    return films.map((film, i) => ({
       id: film.id,
       kind: film.kind,
       title: film.title,
@@ -221,7 +251,8 @@ export const getPicks = createServerFn({ method: 'GET' })
       poster: film.poster,
       backdrop: film.backdrop,
       overview: film.overview,
-      runtime: film.runtime,
+      /** Of a show, the length of one episode. */
+      runtime: episodes[i] ?? film.runtime,
       availability: film.availability,
       /** The visitor's own service, if it is on one. */
       service:
@@ -266,6 +297,64 @@ export const getNext = createServerFn({ method: 'GET' })
     const source = await getSource()
     return Promise.all(data.map(({ kind, id }) => source.next(kind, id)))
   })
+
+/** Titles like this one, but shorter, newer and so on. */
+export const getLike = createServerFn({ method: 'GET' })
+  .validator(title.extend({ changes: z.array(z.enum(changeNames)) }))
+  .handler(async ({ data: { kind, id, changes } }) => {
+    const { region, services } = readSettings()
+    const answer = await find((source) =>
+      source.like(kind, id, changes, services, region),
+    )
+    return { ...answer, hasServices: services.length > 0 }
+  })
+
+/** Two titles or two people, and what they have in common. */
+export const getComparison = createServerFn({ method: 'GET' })
+  .validator(z.object({ a: side, b: side.optional() }))
+  .handler(({ data: { a, b } }) =>
+    find((source) => compare(source, a, b, readSettings().region)),
+  )
+
+/** The films of a series with their lengths. */
+export const getMarathon = createServerFn({ method: 'GET' })
+  .validator(id)
+  .handler(async ({ data }) => {
+    const source = await getSource()
+    const series = await find((source) => source.collection(data))
+    const films = series.films.slice(0, MARATHON_FILMS)
+    const runtimes = await Promise.all(
+      films.map(({ id }) => source.runtime(id)),
+    )
+    return {
+      ...{ id: series.id, name: series.name, poster: series.poster },
+      films: films.map(({ overview, ...film }, i) => ({
+        ...film,
+        runtime: runtimes[i],
+      })),
+    }
+  })
+/** One page may ask TMDB 50 questions. */
+const MARATHON_FILMS = 45
+
+/** Series that ask for a long night, by TMDB's numbers. */
+export const getMarathonIdeas = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    const source = await getSource()
+    const found = await Promise.allSettled(
+      MARATHON_IDEAS.map((id) => source.collection(id)),
+    )
+    return found.flatMap((answer) => {
+      if (answer.status === 'rejected') return []
+      const { id, name, poster, films } = answer.value
+      return { id, name, poster, count: films.length }
+    })
+  },
+)
+const MARATHON_IDEAS = [
+  ...[119, 1241, 10, 263, 264, 84, 8091, 2344, 230, 123800],
+  ...[131, 404609, 10194, 304, 328],
+]
 
 /** The film of the daily puzzle, with what its clues say. */
 export const getRiddle = createServerFn({ method: 'GET' })

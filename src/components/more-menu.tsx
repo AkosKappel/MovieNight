@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import {
+  AlarmClock,
+  Columns2,
   Monitor,
   Moon,
   ScanEye,
@@ -15,6 +17,18 @@ import { m } from '@/paraglide/messages.js'
 
 const links = [
   { to: '/room', label: m.room_title, text: m.room_tile, Icon: ThumbsUp },
+  {
+    to: '/marathon',
+    label: m.marathon_title,
+    text: m.marathon_tile,
+    Icon: AlarmClock,
+  },
+  {
+    to: '/compare',
+    label: m.compare_title,
+    text: m.compare_tile,
+    Icon: Columns2,
+  },
   {
     to: '/degrees',
     label: m.degrees_title,

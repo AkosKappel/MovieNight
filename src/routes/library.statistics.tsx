@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { CalendarDays, ChartColumn } from 'lucide-react'
+import { CalendarDays, ChartColumn, Play } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { z } from 'zod'
 
@@ -83,6 +83,16 @@ function Statistics({ library }: { library: Library }) {
               })
             }
           />
+        )}
+        {(year ?? years[0]) && (
+          <Link
+            to="/library/year"
+            search={{ year: Number(year ?? years[0]) }}
+            className={mainButton}
+          >
+            <Play />
+            {m.year_play({ year: String(year ?? years[0]) })}
+          </Link>
         )}
         <dl className="flex flex-wrap gap-x-14 gap-y-7">
           {figures.map(([figure, name]) => (

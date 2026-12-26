@@ -19,7 +19,7 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | F-00 | Repository and documentation | 🔴 P1 | ✅ Done | 2026-12-26. Local repository, docs tracked in Git (DEC-08). |
 | F-01 | Create the app | 🔴 P1 | ✅ Done | 2026-12-26. TanStack Start on the Cloudflare Vite plugin, strict TypeScript, Tailwind CSS 4, Biome, Vitest, pnpm, with a placeholder page. Set up by hand because `create-cloudflare` is retired; see [OPERATIONS.md](OPERATIONS.md#cloudflare-tooling). |
 | F-02 | Measure server rendering CPU time on Workers | 🔴 P1 | ⛔ Blocked | Settles RISK-1. Deploy a hard-coded film page (about 20 cast cards) to a `workers.dev` address and read the CPU time from Workers Logs over at least 50 requests, cold and warm. Deploying is public, so ask the owner first. Record the outcome in `DECISIONS.md`. Prepared 2026-12-26, waits for permission to deploy: [steps and local results](OPERATIONS.md#measuring-cpu-time-f-02). 2026-12-26: the owner postponed the deployment until the MVP is finished (DEC-10). |
-| F-03 | CI | 🔴 P1 | 🚧 In progress | GitHub Actions: check, typecheck, unit tests, build, end-to-end tests with axe. Needs the GitHub repository (owner). 2026-12-26: `.github/workflows/ci.yml` written; runs with the first push. |
+| F-03 | CI | 🔴 P1 | ✅ Done | GitHub Actions: check, typecheck, unit tests, build, end-to-end tests with axe. Needs the GitHub repository (owner). 2026-12-26: `.github/workflows/ci.yml` written. 2026-12-26: runs on GitHub. The first run found text that moved when the font arrived, a policy violation by Zod and a type check that needed a build first; all fixed. |
 | F-04 | TMDB client on the server | 🔴 P1 | 🚧 In progress | Bearer token from a secret, Zod for the responses we use, caching, 429 handling, typed errors. Unit tests on small invented fixtures. See [API.md](API.md#tmdb-endpoints). 2026-12-26: client and film request written and tested with an invented film. Left: check against the real API and that Cloudflare caches the answers, which need the token and a deployment. 2026-12-26: works with the real API. Left: that Cloudflare caches the answers, which needs a deployment. |
 | F-05 | Region and services settings | 🟠 P2 | ✅ Done | Region guessed from the request's country (Cloudflare provides it), changeable. Saved in the browser. 2026-12-26. "Where you watch" page, kept in cookies ([DEC-15](DECISIONS.md#dec-15-region-and-services-in-cookies)). |
 | F-06 | Choose the visual direction | 🔴 P1 | ✅ Done | Two or three throwaway prototypes of the film page; the owner picks. Record tokens in [DESIGN.md](DESIGN.md). 2026-12-26: three clickable prototypes (Film colour, Velvet, Marquee) shown to the owner, each with Tonight, a film page and lights down. The owner chose Film colour ([DEC-11](DECISIONS.md#dec-11-film-colour)). |
@@ -148,18 +148,25 @@ The owner's ideas after the second look, with five from the list below.
 | P-06 | Coming up | 🟠 P2 | ✅ Done | Was idea I-12. 2026-12-26. Episodes and releases by month, with the calendar file. |
 | P-07 | Guess the film | 🟠 P2 | ✅ Done | Was idea I-14. 2026-12-26. Six tries, a clearer picture and a clue after each. 78 films chosen by hand; none of their pictures shows the title. |
 
+## Phase 9: Longer evenings and looking back
+
+Six ideas the owner chose from the list below.
+
+| ID | Task | Priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| N-01 | TV in Tonight | 🟠 P2 | ✅ Done | Was idea I-01. 2026-12-26. Tonight can be asked for episodes: three shows, how many episodes fit and when the last one ends, and the shows being watched first. |
+| N-02 | Marathon planner | 🟠 P2 | ✅ Done | Was idea I-04. 2026-12-26. Any film series over an evening or several days, with breaks, for the calendar. |
+| N-03 | Like this, but... | 🟠 P2 | ✅ Done | Was idea I-13. 2026-12-26. Ranked by the rare themes two titles share ([DEC-22](DECISIONS.md#dec-22-similar-by-rare-themes)). |
+| N-04 | Two at once | 🟠 P2 | ✅ Done | Was idea I-18. 2026-12-26. Two titles or two people, their facts and everyone or everything they have in common. |
+| N-05 | World map | 🟠 P2 | ✅ Done | Was idea I-17. 2026-12-26. Each country in the colours of its film the visitor liked best ([DEC-23](DECISIONS.md#dec-23-the-world-map)). |
+| N-06 | Year in review | 🟠 P2 | ✅ Done | Was idea I-15. 2026-12-26. Up to nine pages, each shared as a picture. Offered on the home page in December and January. |
+
 ## Ideas
 
 Undecided. The first ones fit the app best.
 
 | ID | Status | Idea | Notes |
 | --- | --- | --- | --- |
-| I-01 | 💡 Idea | TV in Tonight | TV shows are in the catalogue (DEC-13). "One episode or three?" would fit Tonight well. |
 | I-03 | 💡 Idea | Room shown on a TV | A large read-only view of the room for the shared screen. |
-| I-04 | 💡 Idea | Marathon planner | A film series over an evening or weekend, with breaks. |
 | I-05 | 💡 Idea | Browse by poster colour | Depends on F-07 and needs stored colours, which count as cached TMDB data. |
-| I-13 | 💡 Idea | Like this, but... | From a title to others with its themes, narrowed to shorter, newer, lighter or on the visitor's services. TMDB's keywords and discover endpoint. |
-| I-15 | 💡 Idea | Year in review | The statistics of a year as a story to page through and share as pictures. |
 | I-16 | 💡 Idea | Move the library by QR code | From one device to another through a room that lives for a minute, encrypted between the two browsers. No account. |
-| I-17 | 💡 Idea | World map | Films seen by country of origin, leading to the lists of countries still missing. |
-| I-18 | 💡 Idea | Two at once | Compare two titles or two people side by side, with everyone who worked on both. |

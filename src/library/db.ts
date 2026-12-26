@@ -248,6 +248,13 @@ function changeCollection(
   })
 }
 
+// The same for the countries of the world map.
+db.version(3)
+  .stores({})
+  .upgrade((change) =>
+    change.table('titles').toCollection().modify({ fetchedAt: 0 }),
+  )
+
 /** Services and dates belong to a country, so another one needs them again. */
 export const forgetCountry = () =>
   db.titles.toCollection().modify((title) => {

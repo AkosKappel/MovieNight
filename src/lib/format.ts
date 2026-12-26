@@ -40,6 +40,13 @@ export const formatRating = (rating: number) =>
     maximumFractionDigits: 1,
   })
 
+export const formatMoney = (dollars: number) =>
+  dollars.toLocaleString(intlLocale(), {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  })
+
 // Names that need an article in an English sentence. Rare ones may be missing.
 const withArticle = new Set(['AE', 'BS', 'DO', 'GB', 'MV', 'NL', 'PH', 'US'])
 
@@ -51,7 +58,13 @@ const displayName = (type: 'region' | 'language', code: string) => {
     return code
   }
 }
-export const regionName = (region: string) => displayName('region', region)
+/** Codes of TMDB for countries that are gone and that no standard has. */
+const formerCountries: Record<string, () => string> = {
+  XC: m.country_czechoslovakia,
+  XG: m.country_east_germany,
+}
+export const regionName = (region: string) =>
+  formerCountries[region]?.() ?? displayName('region', region)
 export const languageName = (code: string) => displayName('language', code)
 
 /** For use in a sentence. */

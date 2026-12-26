@@ -1,16 +1,16 @@
 import { type Filters, genres, type Kind, type SubjectType } from '@/lib/browse'
 import { fitsMood } from '@/lib/moods'
 import { drawPoster, drawStill } from '@/samples/art'
-import below from '@/samples/deep.svg?url'
-import daylight from '@/samples/desert.svg?url'
-import glasshouse from '@/samples/glasshouse.svg?url'
-import lighthouse from '@/samples/lighthouse.svg?url'
-import person1 from '@/samples/person-1.svg?url'
-import person2 from '@/samples/person-2.svg?url'
-import person3 from '@/samples/person-3.svg?url'
-import person4 from '@/samples/person-4.svg?url'
-import person5 from '@/samples/person-5.svg?url'
-import person6 from '@/samples/person-6.svg?url'
+import below from '@/samples/deep.svg?no-inline'
+import daylight from '@/samples/desert.svg?no-inline'
+import glasshouse from '@/samples/glasshouse.svg?no-inline'
+import lighthouse from '@/samples/lighthouse.svg?no-inline'
+import person1 from '@/samples/person-1.svg?no-inline'
+import person2 from '@/samples/person-2.svg?no-inline'
+import person3 from '@/samples/person-3.svg?no-inline'
+import person4 from '@/samples/person-4.svg?no-inline'
+import person5 from '@/samples/person-5.svg?no-inline'
+import person6 from '@/samples/person-6.svg?no-inline'
 import type { Source } from './source'
 import { TmdbError } from './tmdb/client'
 import type { Film } from './tmdb/film'
@@ -365,7 +365,10 @@ export const samples: Source = {
   },
 
   async collection(id) {
-    if (id !== trilogy.id) throw new TmdbError('not_found', 'No such series')
+    // One of the ideas for a marathon stands for the sample.
+    if (id !== trilogy.id && id !== 119) {
+      throw new TmdbError('not_found', 'No such series')
+    }
     return {
       ...trilogy,
       overview:
@@ -376,6 +379,10 @@ export const samples: Source = {
         overview: find('film', film).overview,
       })),
     }
+  },
+
+  async runtime(id) {
+    return find('film', id).runtime ?? null
   },
 
   async credits(kind, id) {
@@ -588,6 +595,9 @@ export const samples: Source = {
       ...toListed(title),
       runtime: bare ? null : 105,
       genres: title.genre ? [title.genre] : [],
+      countries: bare
+        ? []
+        : [['SK', 'GB'], ['US'], ['JP'], ['FR', 'BR']][id % 4],
       cast: bare ? [] : cast.map((person) => person.id),
       streams:
         bare || id === 4 ? [] : streaming.map(({ id, name }) => ({ id, name })),
@@ -613,6 +623,27 @@ export const samples: Source = {
       .filter((other) => other.id !== id)
       .slice(id, id + 8)
       .map(toListed)
+  },
+
+  async like(kind, id, changes, services) {
+    const title = find(kind, id)
+    const { year, runtime } = title
+    return {
+      title: { ...toListed(title), runtime: runtime ?? null },
+      titles: catalogue[kind]
+        .filter(
+          (other) =>
+            other.id !== id &&
+            !isBare(other) &&
+            (!changes.includes('shorter') ||
+              (other.runtime ?? 0) < (runtime ?? 0)) &&
+            (!changes.includes('newer') || (other.year ?? 0) > (year ?? 0)) &&
+            (!changes.includes('older') || (other.year ?? 0) < (year ?? 0)) &&
+            (!changes.includes('mine') ||
+              matches(other, { services: services })),
+        )
+        .map((other) => ({ ...toListed(other), shared: ['night train'] })),
+    }
   },
 
   async riddle() {
@@ -652,11 +683,11 @@ export const samples: Source = {
     }
   },
 
-  async evening({ minutes, mood, services, vetoes = [] }) {
-    const pool = catalogue.film.filter(
+  async evening({ minutes, mood, kind = 'film', services, vetoes = [] }) {
+    const pool = catalogue[kind].filter(
       (film) =>
         (film.runtime ?? 999) <= minutes &&
-        fitsMood(film.genre ? [film.genre] : [], mood) &&
+        fitsMood(film.genre ? [film.genre] : [], mood, kind) &&
         !vetoes.includes(film.genre ?? 0) &&
         (services.length === 0 ||
           streaming.some(({ id }) => services.includes(id))),

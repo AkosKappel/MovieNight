@@ -5,8 +5,8 @@ import type { SubjectType } from '@/lib/browse'
 import {
   capitalize,
   formatDate,
+  formatMoney,
   formatRuntime,
-  intlLocale,
   languageName,
   regionName,
 } from '@/lib/format'
@@ -34,13 +34,6 @@ const releaseNames: Record<ReleaseType, () => string> = {
   physical: m.release_physical,
   tv: m.release_tv,
 }
-
-const formatMoney = (dollars: number) =>
-  dollars.toLocaleString(intlLocale(), {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  })
 
 const STUDIOS_SHOWN = 6
 

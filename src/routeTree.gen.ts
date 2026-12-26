@@ -10,10 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CompareRouteImport } from './routes/compare'
 import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as DegreesRouteImport } from './routes/degrees'
 import { Route as FilmsRouteImport } from './routes/films'
 import { Route as GuessRouteImport } from './routes/guess'
+import { Route as MarathonRouteImport } from './routes/marathon'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as PeopleRouteImport } from './routes/people'
 import { Route as SearchRouteImport } from './routes/search'
@@ -28,20 +30,26 @@ import { Route as LibraryDataRouteImport } from './routes/library.data'
 import { Route as LibraryForYouRouteImport } from './routes/library.for-you'
 import { Route as LibrarySeenRouteImport } from './routes/library.seen'
 import { Route as LibraryStatisticsRouteImport } from './routes/library.statistics'
+import { Route as LibraryWorldRouteImport } from './routes/library.world'
+import { Route as LibraryYearRouteImport } from './routes/library.year'
 import { Route as PersonIdRouteImport } from './routes/person.$id'
 import { Route as RoomIndexRouteImport } from './routes/room.index'
 import { Route as RoomCodeRouteImport } from './routes/room.$code'
 import { Route as TvIndexRouteImport } from './routes/tv.index'
 import { Route as TvIdRouteImport } from './routes/tv.$id'
+import { Route as CollectionIdIndexRouteImport } from './routes/collection.$id.index'
+import { Route as CollectionIdMarathonRouteImport } from './routes/collection.$id.marathon'
 import { Route as FilmIdIndexRouteImport } from './routes/film.$id.index'
 import { Route as FilmIdCreditsRouteImport } from './routes/film.$id.credits'
 import { Route as FilmIdImagesRouteImport } from './routes/film.$id.images'
+import { Route as FilmIdLikeRouteImport } from './routes/film.$id.like'
 import { Route as FilmIdReviewsRouteImport } from './routes/film.$id.reviews'
 import { Route as LibraryCollectionsIndexRouteImport } from './routes/library.collections.index'
 import { Route as LibraryCollectionsIdRouteImport } from './routes/library.collections.$id'
 import { Route as TvIdIndexRouteImport } from './routes/tv.$id.index'
 import { Route as TvIdCreditsRouteImport } from './routes/tv.$id.credits'
 import { Route as TvIdImagesRouteImport } from './routes/tv.$id.images'
+import { Route as TvIdLikeRouteImport } from './routes/tv.$id.like'
 import { Route as TvIdReviewsRouteImport } from './routes/tv.$id.reviews'
 import { Route as TvIdSeasonNumberRouteImport } from './routes/tv.$id.season.$number'
 import { Route as TvIdSeasonNumberIndexRouteImport } from './routes/tv.$id.season.$number.index'
@@ -50,6 +58,11 @@ import { Route as TvIdSeasonNumberEpisodeEpisodeRouteImport } from './routes/tv.
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreditsRoute = CreditsRouteImport.update({
@@ -70,6 +83,11 @@ const FilmsRoute = FilmsRouteImport.update({
 const GuessRoute = GuessRouteImport.update({
   id: '/guess',
   path: '/guess',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarathonRoute = MarathonRouteImport.update({
+  id: '/marathon',
+  path: '/marathon',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OfflineRoute = OfflineRouteImport.update({
@@ -142,6 +160,16 @@ const LibraryStatisticsRoute = LibraryStatisticsRouteImport.update({
   path: '/library/statistics',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LibraryWorldRoute = LibraryWorldRouteImport.update({
+  id: '/library/world',
+  path: '/library/world',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryYearRoute = LibraryYearRouteImport.update({
+  id: '/library/year',
+  path: '/library/year',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PersonIdRoute = PersonIdRouteImport.update({
   id: '/person/$id',
   path: '/person/$id',
@@ -167,6 +195,16 @@ const TvIdRoute = TvIdRouteImport.update({
   path: '/tv/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CollectionIdIndexRoute = CollectionIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CollectionIdRoute,
+} as any)
+const CollectionIdMarathonRoute = CollectionIdMarathonRouteImport.update({
+  id: '/marathon',
+  path: '/marathon',
+  getParentRoute: () => CollectionIdRoute,
+} as any)
 const FilmIdIndexRoute = FilmIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -180,6 +218,11 @@ const FilmIdCreditsRoute = FilmIdCreditsRouteImport.update({
 const FilmIdImagesRoute = FilmIdImagesRouteImport.update({
   id: '/images',
   path: '/images',
+  getParentRoute: () => FilmIdRoute,
+} as any)
+const FilmIdLikeRoute = FilmIdLikeRouteImport.update({
+  id: '/like',
+  path: '/like',
   getParentRoute: () => FilmIdRoute,
 } as any)
 const FilmIdReviewsRoute = FilmIdReviewsRouteImport.update({
@@ -212,6 +255,11 @@ const TvIdImagesRoute = TvIdImagesRouteImport.update({
   path: '/images',
   getParentRoute: () => TvIdRoute,
 } as any)
+const TvIdLikeRoute = TvIdLikeRouteImport.update({
+  id: '/like',
+  path: '/like',
+  getParentRoute: () => TvIdRoute,
+} as any)
 const TvIdReviewsRoute = TvIdReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
@@ -236,36 +284,44 @@ const TvIdSeasonNumberEpisodeEpisodeRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/compare': typeof CompareRoute
   '/credits': typeof CreditsRoute
   '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
   '/guess': typeof GuessRoute
+  '/marathon': typeof MarathonRoute
   '/offline': typeof OfflineRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tonight': typeof TonightRoute
-  '/collection/$id': typeof CollectionIdRoute
+  '/collection/$id': typeof CollectionIdRouteWithChildren
   '/film/$id': typeof FilmIdRouteWithChildren
   '/library/coming': typeof LibraryComingRoute
   '/library/data': typeof LibraryDataRoute
   '/library/for-you': typeof LibraryForYouRoute
   '/library/seen': typeof LibrarySeenRoute
   '/library/statistics': typeof LibraryStatisticsRoute
+  '/library/world': typeof LibraryWorldRoute
+  '/library/year': typeof LibraryYearRoute
   '/person/$id': typeof PersonIdRoute
   '/room/$code': typeof RoomCodeRoute
   '/tv/$id': typeof TvIdRouteWithChildren
   '/library/': typeof LibraryIndexRoute
   '/room/': typeof RoomIndexRoute
   '/tv/': typeof TvIndexRoute
+  '/collection/$id/marathon': typeof CollectionIdMarathonRoute
   '/film/$id/credits': typeof FilmIdCreditsRoute
   '/film/$id/images': typeof FilmIdImagesRoute
+  '/film/$id/like': typeof FilmIdLikeRoute
   '/film/$id/reviews': typeof FilmIdReviewsRoute
   '/library/collections/$id': typeof LibraryCollectionsIdRoute
   '/tv/$id/credits': typeof TvIdCreditsRoute
   '/tv/$id/images': typeof TvIdImagesRoute
+  '/tv/$id/like': typeof TvIdLikeRoute
   '/tv/$id/reviews': typeof TvIdReviewsRoute
+  '/collection/$id/': typeof CollectionIdIndexRoute
   '/film/$id/': typeof FilmIdIndexRoute
   '/library/collections/': typeof LibraryCollectionsIndexRoute
   '/tv/$id/': typeof TvIdIndexRoute
@@ -275,34 +331,41 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/compare': typeof CompareRoute
   '/credits': typeof CreditsRoute
   '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
   '/guess': typeof GuessRoute
+  '/marathon': typeof MarathonRoute
   '/offline': typeof OfflineRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tonight': typeof TonightRoute
-  '/collection/$id': typeof CollectionIdRoute
   '/library/coming': typeof LibraryComingRoute
   '/library/data': typeof LibraryDataRoute
   '/library/for-you': typeof LibraryForYouRoute
   '/library/seen': typeof LibrarySeenRoute
   '/library/statistics': typeof LibraryStatisticsRoute
+  '/library/world': typeof LibraryWorldRoute
+  '/library/year': typeof LibraryYearRoute
   '/person/$id': typeof PersonIdRoute
   '/room/$code': typeof RoomCodeRoute
   '/library': typeof LibraryIndexRoute
   '/room': typeof RoomIndexRoute
   '/tv': typeof TvIndexRoute
+  '/collection/$id/marathon': typeof CollectionIdMarathonRoute
   '/film/$id/credits': typeof FilmIdCreditsRoute
   '/film/$id/images': typeof FilmIdImagesRoute
+  '/film/$id/like': typeof FilmIdLikeRoute
   '/film/$id/reviews': typeof FilmIdReviewsRoute
   '/library/collections/$id': typeof LibraryCollectionsIdRoute
   '/tv/$id/credits': typeof TvIdCreditsRoute
   '/tv/$id/images': typeof TvIdImagesRoute
+  '/tv/$id/like': typeof TvIdLikeRoute
   '/tv/$id/reviews': typeof TvIdReviewsRoute
+  '/collection/$id': typeof CollectionIdIndexRoute
   '/film/$id': typeof FilmIdIndexRoute
   '/library/collections': typeof LibraryCollectionsIndexRoute
   '/tv/$id': typeof TvIdIndexRoute
@@ -312,36 +375,44 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/compare': typeof CompareRoute
   '/credits': typeof CreditsRoute
   '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
   '/guess': typeof GuessRoute
+  '/marathon': typeof MarathonRoute
   '/offline': typeof OfflineRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tonight': typeof TonightRoute
-  '/collection/$id': typeof CollectionIdRoute
+  '/collection/$id': typeof CollectionIdRouteWithChildren
   '/film/$id': typeof FilmIdRouteWithChildren
   '/library/coming': typeof LibraryComingRoute
   '/library/data': typeof LibraryDataRoute
   '/library/for-you': typeof LibraryForYouRoute
   '/library/seen': typeof LibrarySeenRoute
   '/library/statistics': typeof LibraryStatisticsRoute
+  '/library/world': typeof LibraryWorldRoute
+  '/library/year': typeof LibraryYearRoute
   '/person/$id': typeof PersonIdRoute
   '/room/$code': typeof RoomCodeRoute
   '/tv/$id': typeof TvIdRouteWithChildren
   '/library/': typeof LibraryIndexRoute
   '/room/': typeof RoomIndexRoute
   '/tv/': typeof TvIndexRoute
+  '/collection/$id/marathon': typeof CollectionIdMarathonRoute
   '/film/$id/credits': typeof FilmIdCreditsRoute
   '/film/$id/images': typeof FilmIdImagesRoute
+  '/film/$id/like': typeof FilmIdLikeRoute
   '/film/$id/reviews': typeof FilmIdReviewsRoute
   '/library/collections/$id': typeof LibraryCollectionsIdRoute
   '/tv/$id/credits': typeof TvIdCreditsRoute
   '/tv/$id/images': typeof TvIdImagesRoute
+  '/tv/$id/like': typeof TvIdLikeRoute
   '/tv/$id/reviews': typeof TvIdReviewsRoute
+  '/collection/$id/': typeof CollectionIdIndexRoute
   '/film/$id/': typeof FilmIdIndexRoute
   '/library/collections/': typeof LibraryCollectionsIndexRoute
   '/tv/$id/': typeof TvIdIndexRoute
@@ -353,10 +424,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/compare'
     | '/credits'
     | '/degrees'
     | '/films'
     | '/guess'
+    | '/marathon'
     | '/offline'
     | '/people'
     | '/search'
@@ -370,19 +443,25 @@ export interface FileRouteTypes {
     | '/library/for-you'
     | '/library/seen'
     | '/library/statistics'
+    | '/library/world'
+    | '/library/year'
     | '/person/$id'
     | '/room/$code'
     | '/tv/$id'
     | '/library/'
     | '/room/'
     | '/tv/'
+    | '/collection/$id/marathon'
     | '/film/$id/credits'
     | '/film/$id/images'
+    | '/film/$id/like'
     | '/film/$id/reviews'
     | '/library/collections/$id'
     | '/tv/$id/credits'
     | '/tv/$id/images'
+    | '/tv/$id/like'
     | '/tv/$id/reviews'
+    | '/collection/$id/'
     | '/film/$id/'
     | '/library/collections/'
     | '/tv/$id/'
@@ -392,34 +471,41 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/compare'
     | '/credits'
     | '/degrees'
     | '/films'
     | '/guess'
+    | '/marathon'
     | '/offline'
     | '/people'
     | '/search'
     | '/settings'
     | '/sitemap.xml'
     | '/tonight'
-    | '/collection/$id'
     | '/library/coming'
     | '/library/data'
     | '/library/for-you'
     | '/library/seen'
     | '/library/statistics'
+    | '/library/world'
+    | '/library/year'
     | '/person/$id'
     | '/room/$code'
     | '/library'
     | '/room'
     | '/tv'
+    | '/collection/$id/marathon'
     | '/film/$id/credits'
     | '/film/$id/images'
+    | '/film/$id/like'
     | '/film/$id/reviews'
     | '/library/collections/$id'
     | '/tv/$id/credits'
     | '/tv/$id/images'
+    | '/tv/$id/like'
     | '/tv/$id/reviews'
+    | '/collection/$id'
     | '/film/$id'
     | '/library/collections'
     | '/tv/$id'
@@ -428,10 +514,12 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/compare'
     | '/credits'
     | '/degrees'
     | '/films'
     | '/guess'
+    | '/marathon'
     | '/offline'
     | '/people'
     | '/search'
@@ -445,19 +533,25 @@ export interface FileRouteTypes {
     | '/library/for-you'
     | '/library/seen'
     | '/library/statistics'
+    | '/library/world'
+    | '/library/year'
     | '/person/$id'
     | '/room/$code'
     | '/tv/$id'
     | '/library/'
     | '/room/'
     | '/tv/'
+    | '/collection/$id/marathon'
     | '/film/$id/credits'
     | '/film/$id/images'
+    | '/film/$id/like'
     | '/film/$id/reviews'
     | '/library/collections/$id'
     | '/tv/$id/credits'
     | '/tv/$id/images'
+    | '/tv/$id/like'
     | '/tv/$id/reviews'
+    | '/collection/$id/'
     | '/film/$id/'
     | '/library/collections/'
     | '/tv/$id/'
@@ -468,23 +562,27 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CompareRoute: typeof CompareRoute
   CreditsRoute: typeof CreditsRoute
   DegreesRoute: typeof DegreesRoute
   FilmsRoute: typeof FilmsRoute
   GuessRoute: typeof GuessRoute
+  MarathonRoute: typeof MarathonRoute
   OfflineRoute: typeof OfflineRoute
   PeopleRoute: typeof PeopleRoute
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TonightRoute: typeof TonightRoute
-  CollectionIdRoute: typeof CollectionIdRoute
+  CollectionIdRoute: typeof CollectionIdRouteWithChildren
   FilmIdRoute: typeof FilmIdRouteWithChildren
   LibraryComingRoute: typeof LibraryComingRoute
   LibraryDataRoute: typeof LibraryDataRoute
   LibraryForYouRoute: typeof LibraryForYouRoute
   LibrarySeenRoute: typeof LibrarySeenRoute
   LibraryStatisticsRoute: typeof LibraryStatisticsRoute
+  LibraryWorldRoute: typeof LibraryWorldRoute
+  LibraryYearRoute: typeof LibraryYearRoute
   PersonIdRoute: typeof PersonIdRoute
   RoomCodeRoute: typeof RoomCodeRoute
   TvIdRoute: typeof TvIdRouteWithChildren
@@ -502,6 +600,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/credits': {
@@ -530,6 +635,13 @@ declare module '@tanstack/react-router' {
       path: '/guess'
       fullPath: '/guess'
       preLoaderRoute: typeof GuessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marathon': {
+      id: '/marathon'
+      path: '/marathon'
+      fullPath: '/marathon'
+      preLoaderRoute: typeof MarathonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offline': {
@@ -630,6 +742,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibraryStatisticsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/library/world': {
+      id: '/library/world'
+      path: '/library/world'
+      fullPath: '/library/world'
+      preLoaderRoute: typeof LibraryWorldRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library/year': {
+      id: '/library/year'
+      path: '/library/year'
+      fullPath: '/library/year'
+      preLoaderRoute: typeof LibraryYearRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/person/$id': {
       id: '/person/$id'
       path: '/person/$id'
@@ -665,6 +791,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TvIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/collection/$id/': {
+      id: '/collection/$id/'
+      path: '/'
+      fullPath: '/collection/$id/'
+      preLoaderRoute: typeof CollectionIdIndexRouteImport
+      parentRoute: typeof CollectionIdRoute
+    }
+    '/collection/$id/marathon': {
+      id: '/collection/$id/marathon'
+      path: '/marathon'
+      fullPath: '/collection/$id/marathon'
+      preLoaderRoute: typeof CollectionIdMarathonRouteImport
+      parentRoute: typeof CollectionIdRoute
+    }
     '/film/$id/': {
       id: '/film/$id/'
       path: '/'
@@ -684,6 +824,13 @@ declare module '@tanstack/react-router' {
       path: '/images'
       fullPath: '/film/$id/images'
       preLoaderRoute: typeof FilmIdImagesRouteImport
+      parentRoute: typeof FilmIdRoute
+    }
+    '/film/$id/like': {
+      id: '/film/$id/like'
+      path: '/like'
+      fullPath: '/film/$id/like'
+      preLoaderRoute: typeof FilmIdLikeRouteImport
       parentRoute: typeof FilmIdRoute
     }
     '/film/$id/reviews': {
@@ -728,6 +875,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TvIdImagesRouteImport
       parentRoute: typeof TvIdRoute
     }
+    '/tv/$id/like': {
+      id: '/tv/$id/like'
+      path: '/like'
+      fullPath: '/tv/$id/like'
+      preLoaderRoute: typeof TvIdLikeRouteImport
+      parentRoute: typeof TvIdRoute
+    }
     '/tv/$id/reviews': {
       id: '/tv/$id/reviews'
       path: '/reviews'
@@ -759,9 +913,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface CollectionIdRouteChildren {
+  CollectionIdMarathonRoute: typeof CollectionIdMarathonRoute
+  CollectionIdIndexRoute: typeof CollectionIdIndexRoute
+}
+
+const CollectionIdRouteChildren: CollectionIdRouteChildren = {
+  CollectionIdMarathonRoute: CollectionIdMarathonRoute,
+  CollectionIdIndexRoute: CollectionIdIndexRoute,
+}
+
+const CollectionIdRouteWithChildren = CollectionIdRoute._addFileChildren(
+  CollectionIdRouteChildren,
+)
+
 interface FilmIdRouteChildren {
   FilmIdCreditsRoute: typeof FilmIdCreditsRoute
   FilmIdImagesRoute: typeof FilmIdImagesRoute
+  FilmIdLikeRoute: typeof FilmIdLikeRoute
   FilmIdReviewsRoute: typeof FilmIdReviewsRoute
   FilmIdIndexRoute: typeof FilmIdIndexRoute
 }
@@ -769,6 +938,7 @@ interface FilmIdRouteChildren {
 const FilmIdRouteChildren: FilmIdRouteChildren = {
   FilmIdCreditsRoute: FilmIdCreditsRoute,
   FilmIdImagesRoute: FilmIdImagesRoute,
+  FilmIdLikeRoute: FilmIdLikeRoute,
   FilmIdReviewsRoute: FilmIdReviewsRoute,
   FilmIdIndexRoute: FilmIdIndexRoute,
 }
@@ -792,6 +962,7 @@ const TvIdSeasonNumberRouteWithChildren =
 interface TvIdRouteChildren {
   TvIdCreditsRoute: typeof TvIdCreditsRoute
   TvIdImagesRoute: typeof TvIdImagesRoute
+  TvIdLikeRoute: typeof TvIdLikeRoute
   TvIdReviewsRoute: typeof TvIdReviewsRoute
   TvIdIndexRoute: typeof TvIdIndexRoute
   TvIdSeasonNumberRoute: typeof TvIdSeasonNumberRouteWithChildren
@@ -800,6 +971,7 @@ interface TvIdRouteChildren {
 const TvIdRouteChildren: TvIdRouteChildren = {
   TvIdCreditsRoute: TvIdCreditsRoute,
   TvIdImagesRoute: TvIdImagesRoute,
+  TvIdLikeRoute: TvIdLikeRoute,
   TvIdReviewsRoute: TvIdReviewsRoute,
   TvIdIndexRoute: TvIdIndexRoute,
   TvIdSeasonNumberRoute: TvIdSeasonNumberRouteWithChildren,
@@ -809,23 +981,27 @@ const TvIdRouteWithChildren = TvIdRoute._addFileChildren(TvIdRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CompareRoute: CompareRoute,
   CreditsRoute: CreditsRoute,
   DegreesRoute: DegreesRoute,
   FilmsRoute: FilmsRoute,
   GuessRoute: GuessRoute,
+  MarathonRoute: MarathonRoute,
   OfflineRoute: OfflineRoute,
   PeopleRoute: PeopleRoute,
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TonightRoute: TonightRoute,
-  CollectionIdRoute: CollectionIdRoute,
+  CollectionIdRoute: CollectionIdRouteWithChildren,
   FilmIdRoute: FilmIdRouteWithChildren,
   LibraryComingRoute: LibraryComingRoute,
   LibraryDataRoute: LibraryDataRoute,
   LibraryForYouRoute: LibraryForYouRoute,
   LibrarySeenRoute: LibrarySeenRoute,
   LibraryStatisticsRoute: LibraryStatisticsRoute,
+  LibraryWorldRoute: LibraryWorldRoute,
+  LibraryYearRoute: LibraryYearRoute,
   PersonIdRoute: PersonIdRoute,
   RoomCodeRoute: RoomCodeRoute,
   TvIdRoute: TvIdRouteWithChildren,

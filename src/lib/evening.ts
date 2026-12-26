@@ -6,6 +6,7 @@ const DAY_MINUTES = 24 * 60
 export const BREAK_MINUTES = 15
 /** Shorter evenings have no film to offer. */
 export const SHORTEST = 45
+export const SHORTEST_EPISODES = 20
 export const DEFAULT_LENGTH = 150
 
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
@@ -18,7 +19,8 @@ export const eveningFilters = z.object({
 export const eveningSearch = eveningFilters.extend({
   from: clock.optional().catch(undefined),
   to: clock.optional().catch(undefined),
-  plan: z.literal('double').optional().catch(undefined),
+  /** Two films, or episodes of a show, instead of one film. */
+  plan: z.enum(['double', 'show']).optional().catch(undefined),
   /** Only what is on the watchlist. */
   saved: z.literal(true).optional().catch(undefined),
   /** The film a double bill starts with. */
@@ -48,6 +50,11 @@ export function defaultEvening(now: Date, length = DEFAULT_LENGTH) {
 
 export const addMinutes = (time: string, minutes: number) =>
   toClock(toMinutes(time) + minutes)
+
+/** Nobody plans more than this for one evening. */
+const MOST_EPISODES = 6
+export const episodesThatFit = (minutes: number, runtime: number) =>
+  Math.min(Math.floor(minutes / runtime), MOST_EPISODES)
 
 /** When each part of a double bill begins, and when it is over. */
 export function timetable(from: string, first: number, second: number) {
