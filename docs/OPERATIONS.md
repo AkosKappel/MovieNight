@@ -21,9 +21,7 @@ pnpm install
 pnpm dev
 ```
 
-It also runs [without a token](#without-a-tmdb-token). All commands: [AGENTS.md](../AGENTS.md#commands).
-
-The owner works remotely and cannot open localhost links: show results as screenshots.
+It also runs [without a token](#without-a-tmdb-token). All commands: [README](../README.md#run-it).
 
 ### Cloudflare tooling
 
@@ -31,7 +29,7 @@ Checked 2026-12-26. Parts of Cloudflare's guides still describe the older setup.
 
 - `cloudflare.config.ts` configures the Worker. Version 2 of the Vite plugin refuses to start with a `wrangler.jsonc`.
 - The `cf` CLI replaces Wrangler. `pnpm exec cf deploy --dry-run` checks a deployment without contacting Cloudflare.
-- `create-cloudflare` is retired, so the app was set up by hand from the guides for [Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/) and [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/build-from-scratch), with the conventions of `~/projects/BudgetMaster`.
+- `create-cloudflare` is retired, so the app was set up by hand from the guides for [Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/) and [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/build-from-scratch).
 - Biome skips Markdown, because it would pad every table in the docs.
 
 ## Hosting
@@ -41,7 +39,6 @@ Checked 2026-12-26. Parts of Cloudflare's guides still describe the older setup.
 | Platform | Cloudflare Workers, free plan |
 | Address | `https://movienight.akoskappel.dev` (planned; the zone is already at Cloudflare) |
 | Deploys | From GitHub Actions on `main` (planned) |
-| Documentation | Row in `~/projects/infra/apps/README.md` under "Hosted elsewhere", to add with F-09 |
 
 ## CI
 
@@ -63,7 +60,7 @@ It needs no secrets. It has not run yet, because the repository has no remote.
 
 ## Free plan limits
 
-Checked 2026-12-26 ([Workers](https://developers.cloudflare.com/workers/platform/limits/), [Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/)). The daily ones apply to the whole account, which also runs `portfolio-assistant`.
+Checked 2026-12-26 ([Workers](https://developers.cloudflare.com/workers/platform/limits/), [Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/)). The daily ones apply to the whole account.
 
 | Limit | Value |
 | --- | --- |
@@ -109,4 +106,3 @@ To measure on Cloudflare, after the owner agrees:
 - [x] Security headers and content security policy set
 - [ ] Rate limits on room creation and search
 - [ ] CPU time and error rate checked in Workers Logs
-- [ ] Infrastructure documentation updated

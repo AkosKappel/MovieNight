@@ -21,13 +21,15 @@ One Worker serves the app, the server functions and the room class. The entry fi
 
 | State | Place |
 | --- | --- |
-| Lists, filters, search, number of loaded pages, the Tonight question | URL |
+| Lists, filters, search, the Tonight question | URL |
 | Film data from the server | Route loaders |
 | Library | Dexie |
 | Language | Cookie, else the browser's ([DEC-18](DECISIONS.md#dec-18-languages-without-language-addresses)) |
 | Appearance (light, dark) | `localStorage`, applied by a script in the page |
 | Region, streaming services | Cookies, read by the server ([DEC-15](DECISIONS.md#dec-15-region-and-services-in-cookies)) |
 | Room | Its Durable Object; the browser only shows the last snapshot |
+| Loaded pages of a list, and where the reader was | Memory, for as long as the tab is open ([DEC-19](DECISIONS.md#dec-19-endless-lists)) |
+| Last searches | `localStorage` |
 | Open dialogs and the like | React state |
 
 This covers everything, so there is no separate state library.
@@ -59,6 +61,10 @@ Rules that decide something (mood rules, picker, double bill, combining preferen
 4. The browser adds what the library knows about the film.
 
 The film data is the same for everyone in a region. The page also marks the visitor's own services, so a cache of whole pages would have to leave those out.
+
+## Lists
+
+The route loader answers with the first page, rendered on the server. `EndlessGrid` asks `getMoreTitles`, `searchAll` or `getPeople` for the next one while the end is still some way off, and `VirtualGrid` keeps only the rows near the screen in the document. Pages stay in memory by address, so "back" shows the same list at the same place.
 
 ## Library in the browser
 

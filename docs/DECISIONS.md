@@ -77,7 +77,7 @@ What follows from it (proposed to the owner):
 
 2026-12-26. TMDB documents its lists (popular, top rated, now playing, upcoming, on the air) as presets of its discover endpoint. The app therefore has one browse page each for films and TV, where a list and the filters combine: top rated Korean dramas are one address. A genre page is the browse page with a genre chosen.
 
-"Load more" is a page count in the address, so returning to a list or sharing it restores the same length. The limit is 10 pages (200 titles), one TMDB request each; past that, filters are the better tool.
+**The next paragraph is replaced by [DEC-19](#dec-19-endless-lists).** "Load more" is a page count in the address, so returning to a list or sharing it restores the same length. The limit is 10 pages (200 titles), one TMDB request each; past that, filters are the better tool.
 
 ## DEC-15: Region and services in cookies
 
@@ -107,3 +107,17 @@ Tried without a measurable gain, so left out: an early connection to the image s
 2026-12-26. The interface speaks English, Slovak and Hungarian through Paraglide, as in the owner's other apps. The language comes from a cookie, then from the browser, then English. Addresses carry no language: a shared link opens in the reader's own language. The price is that search engines index only the English pages; language prefixes can be added later if that matters.
 
 TMDB is asked in the same language. Missing descriptions, and titles in a script the reader may not know, come from English, which costs a second request only where a gap exists.
+
+## DEC-19: Endless lists
+
+2026-12-26, owner. Lists load the next page by themselves instead of with a "Load more" button. The two reasons against it are answered: the footer stays reachable, because after ten pages a button takes over, and "back" returns to the same place, because loaded pages and row heights stay in memory. The number of pages is no longer in the address, so a shared link opens at the top of the list.
+
+Long lists would fill the page with thousands of elements, so only the rows near the screen exist in the document.
+
+## DEC-20: Base UI, TanStack Virtual and Lucide
+
+2026-12-26. Three dependencies came with the owner's request for better lists, pickers and icons:
+
+- **Base UI** for the dropdowns and the command palette. A list that can be filtered, typed into and read by screen readers takes far more code than it seems. It has no styles of its own. Dialogs and menus use the browser's `<dialog>` and popovers.
+- **TanStack Virtual** for lists that keep only the visible rows. It fits a window that scrolls and restores its place.
+- **Lucide** for icons. Only the ones used are shipped.

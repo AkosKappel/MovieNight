@@ -73,9 +73,10 @@ Built, in `src/server/titles.functions.ts`. All read-only except `saveSettings`.
 | Function | Input | Returns |
 | --- | --- | --- |
 | `getHome` | | Everything on the home page |
-| `getTitles` | kind, filters, pages | Title cards, the total, whether there are more, services to filter by |
-| `searchAll` | text, type, pages | Titles, people, film series, studios or themes |
-| `getPeople` | pages | Popular people |
+| `getTitles` | kind, filters | First page of title cards, the total, services to filter by |
+| `getMoreTitles` | kind, filters, page | A further page of the same list, up to TMDB's limit of 500 |
+| `searchAll` | text, type, page | Titles, people, film series, studios or themes |
+| `getPeople` | page | Popular people |
 | `getFilm`, `getShow` | ID | Page data and the region it is for |
 | `getSeason` | show ID, season number | Season with its episodes |
 | `getCollection`, `getPerson` | ID | Page data |

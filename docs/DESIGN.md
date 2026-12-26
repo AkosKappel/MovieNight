@@ -35,13 +35,33 @@ About two seconds, can be skipped, never blocks input. With reduced motion it is
 
 ## Motion
 
-- Motion explains where something came from or went. No decoration on scroll.
-- 150 to 250 ms for interface feedback; only lights down takes longer.
+- Motion explains where something came from or went. The picture that was clicked, a poster or a portrait, travels to the page it opens.
+- Scrolling moves things into place: cards rise as they enter, cards at the edge of a row step back, the name closes the page. This only moves and scales, never hides text, and is bound to the scrollbar, so it stops when the reader stops. Pictures themselves are not cut or uncovered.
+- What appears by an action (rating and diary after "Seen") unfolds below the button. Nothing the reader is looking at may jump.
+- 150 to 250 ms for interface feedback, and faster out than in; only lights down takes longer.
 - CSS and View Transitions first, a library only if they fall short.
+
+## Components
+
+One of each, in `src/components`, used everywhere:
+
+| Part | Notes |
+| --- | --- |
+| Header | Stays on top from 640 px and takes the colours of the page. On a phone the links are at the bottom, within reach of the thumb. |
+| Command palette | Ctrl K, Cmd K or `/`. Pages, settings, the own library and everything TMDB finds. |
+| `Select`, `TimeSelect`, `DatePicker` | Our own lists instead of the browser's. More than 12 options get a field to filter them. |
+| `SearchField`, `field` | Every place to type looks the same. |
+| `Modal` | A dialog in the middle of the screen, a sheet from the bottom on a phone. |
+| `Scroller` | A row that goes off the screen: arrows and dragging with a mouse, swiping with a finger, arrow keys on the keyboard. |
+| `EndlessGrid` | Loads the next page before the end is reached, holds only the rows near the screen and returns to its place. A button takes over after ten pages and after a failure. |
+
+Icons are Lucide, always beside a word unless the button has a name for screen readers. Scrollbars take the colours of what they scroll.
 
 ## States
 
 Every view has a loading, empty, partial and error state, designed with the view. Skeletons have the shape of the content. Empty states offer the next action.
+
+Pages without content are designed like the page of a film, each with a poster and colours of its own (`message-art.tsx`): a countdown stuck on 404, a burned frame for an error, a test card without a connection, a closed curtain for a room that is over.
 
 ## Accessibility
 

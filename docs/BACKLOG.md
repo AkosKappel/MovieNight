@@ -20,7 +20,7 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | F-06 | Choose the visual direction | P1 | Done | Two or three throwaway prototypes of the film page; the owner picks. Record tokens in [DESIGN.md](DESIGN.md). 2026-12-26: three clickable prototypes (Film colour, Velvet, Marquee) shown to the owner, each with Tonight, a film page and lights down. The owner chose Film colour ([DEC-11](DECISIONS.md#dec-11-film-colour)). |
 | F-07 | Colours from the poster | P2 | Done | First check that `image.tmdb.org` sends CORS headers. If not, fall back to a fixed palette before considering an image proxy. Contrast must hold for any poster. 2026-12-26: the image server sends CORS headers, seen on a missing image; confirm with a real poster. 2026-12-26: colours are read in the browser and always pass 4.5:1 (unit test). Remaining: confirm with real posters. 2026-12-26: confirmed with real posters. |
 | F-08 | Film page | P1 | Done | Details, trailer on click, cast and crew, availability with JustWatch credit, collection, similar films. Loading, empty and error states. 2026-12-26: the page is built and checked with invented films, one of them with everything missing. 2026-12-26: its series is linked. Remaining: check with real films. 2026-12-26: checked with real films. |
-| F-09 | Production deployment | P1 | To do | Custom domain, production secret, deploy from CI. Update `~/projects/infra/apps/README.md` ("Hosted elsewhere"). |
+| F-09 | Production deployment | P1 | To do | Custom domain, production secret, deploy from CI. |
 | F-10 | Credits page and footer notice | P1 | Done | Must be live with the first public deployment that shows TMDB data. 2026-12-26. |
 | F-11 | App shell | P1 | Done | Header, navigation, footer, 404 and error pages, skip link, light and dark theme if the direction calls for both. 2026-12-26. 2026-12-26: navigation to Films, TV and Search added. |
 | F-12 | Security headers and content security policy | P1 | Done | Nonce for the scripts in the page. 2026-12-26. Set in src/lib/security-headers.ts and public/_headers. |
@@ -108,11 +108,30 @@ Titles are films and TV shows.
 | X-02 | Share images | P2 | Done | Film, double bill and match. Check the CPU limit first. 2026-12-26. Drawn in the browser, so no server CPU time. |
 | X-03 | Release calendar | P3 | Done | Watchlist release dates for the user's region as an `.ics` file. 2026-12-26. |
 | X-04 | Installable app with an offline library | P3 | Done | 2026-12-26. Hand-written service worker; the library and visited pages open without a connection. |
-| X-05 | README screenshots and case study | P1 | In progress | Lead with the problem. Lives in `~/projects/portfolio`. 2026-12-26: README done with invented titles; the case study follows the deployment. |
+| X-05 | README screenshots and case study | P1 | In progress | Lead with the problem. 2026-12-26: README done with invented titles; the case study follows the deployment. |
 | X-06 | Final accessibility and performance pass | P1 | Done | Against the quality bar in [SPEC.md](SPEC.md#quality-bar). 2026-12-26. Axe on every page in light and dark, keyboard, layout shift below 0.05. Lighthouse follows with the first CI run. |
 | X-07 | End-to-end tests | P1 | Done | Playwright with axe against a build with invented titles; tests never call TMDB. 2026-12-26. e2e/, on desktop and mobile. |
 
+## Phase 7: Owner's review
+
+Notes from the first look at the finished app.
+
+| ID | Task | Priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| U-01 | Header, footer and navigation | P1 | Done | 2026-12-26. Header on every page with a bar at the bottom on phones, footer with the main links. The invisible box of the large name lay over the last links of the footer and caught their clicks; it no longer does. |
+| U-02 | Dropdowns, inputs, pickers and dialogs | P1 | Done | 2026-12-26. One look for all of them, see [DESIGN.md](DESIGN.md#components). Base UI for lists ([DEC-20](DECISIONS.md#dec-20-base-ui-tanstack-virtual-and-lucide)). |
+| U-03 | Endless lists | P1 | Done | 2026-12-26. Films, TV, search and people. Only visible rows are in the document ([DEC-19](DECISIONS.md#dec-19-endless-lists)). |
+| U-04 | Search page and command palette | P1 | Done | 2026-12-26. Best match, last searches, Ctrl K. |
+| U-05 | Loading, empty and error states | P1 | Done | 2026-12-26. Skeletons, a line at the top while a page loads, and drawn pages for 404, error, offline and a closed room. |
+| U-06 | Motion | P2 | Done | 2026-12-26. Scroll-bound motion, portraits travel to the person's page. The trailer picture is no longer uncovered while scrolling. |
+| U-07 | Rows that go off the screen | P2 | Done | 2026-12-26. Arrows and dragging with a mouse. |
+| U-08 | Nothing jumps after "Seen" | P2 | Done | 2026-12-26. Rating and diary unfold in a row of their own below the poster. |
+| U-09 | Logo and icons | P2 | Done | 2026-12-26. A moon between the perforations of a film. Lucide icons. |
+| U-10 | Documentation that stands alone | P2 | Done | 2026-12-26. README with pictures of the main features, AGENTS.md without references to other folders. |
+
 ## Ideas
+
+Undecided. The first ones fit the app best.
 
 | ID | Idea | Notes |
 | --- | --- | --- |
@@ -120,3 +139,13 @@ Titles are films and TV shows.
 | I-03 | Room shown on a TV | A large read-only view of the room for the shared screen. |
 | I-04 | Marathon planner | A film series over an evening or weekend, with breaks. |
 | I-05 | Browse by poster colour | Depends on F-07 and needs stored colours, which count as cached TMDB data. |
+| I-09 | "Where do I know them from?" | On a cast list, the titles the visitor has seen with the same person. Needs the cast of seen titles in the library. |
+| I-10 | Now on your services | The library already renews its titles every week; when one from the watchlist becomes available on a chosen service, say so on the home page. |
+| I-11 | Seen 9 of 12 | Progress on the pages of a series, a director or an actor, with what is missing. Only the browser's own data. |
+| I-12 | Coming up | A calendar page with the next episodes of shows being watched and releases from the watchlist. The dates are already stored for the `.ics` file. |
+| I-13 | Like this, but... | From a title to others with its themes, narrowed to shorter, newer, lighter or on the visitor's services. TMDB's keywords and discover endpoint. |
+| I-14 | Guess the film | A second daily puzzle: first only the poster's colours, then a blurred picture, then clearer ones. |
+| I-15 | Year in review | The statistics of a year as a story to page through and share as pictures. |
+| I-16 | Move the library by QR code | From one device to another through a room that lives for a minute, encrypted between the two browsers. No account. |
+| I-17 | World map | Films seen by country of origin, leading to the lists of countries still missing. |
+| I-18 | Two at once | Compare two titles or two people side by side, with everyone who worked on both. |

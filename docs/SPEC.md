@@ -34,7 +34,6 @@ Films and TV shows, equally. The features are listed in [FEATURES.md](FEATURES.m
 | AI recommendations or chat | Forbidden by TMDB's terms |
 | Public reviews, comments, followers | No community behind them; they would be empty or fake |
 | Accounts and cloud sync | The library works without them; export and import move it between devices |
-| Infinite scrolling | Hides the footer and loses your place; lists have a "Load more" button |
 | Drag and drop for collections | A lot of work, accessibility included, for little use |
 | Playing films | We link to where a film can be watched |
 

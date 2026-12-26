@@ -2,11 +2,11 @@
 
 *Updated 2026-12-26*
 
-**Phase:** 6, Extras and launch ([roadmap](ROADMAP.md)). Every planned feature is built and tested locally with real TMDB data. Nothing is deployed or pushed.
+**Phase:** 7, Owner's review ([roadmap](ROADMAP.md)). Every planned feature is built and tested locally with real TMDB data, and the owner's first two rounds of notes are worked in. Nothing is deployed or pushed.
 
 ## Next step
 
-The owner reviews the app. Then F-03 (first push, CI), F-02 (CPU time on Cloudflare), F-09 (deployment) and the case study (X-05), in this order.
+The owner looks at the app again and picks from the [ideas](BACKLOG.md#ideas). Then F-03 (first push, CI), F-02 (CPU time on Cloudflare), F-09 (deployment) and the case study (X-05), in this order.
 
 ## Waiting for the owner
 
@@ -18,6 +18,7 @@ The owner reviews the app. Then F-03 (first push, CI), F-02 (CPU time on Cloudfl
 
 ## Done so far
 
+- 2026-12-26: phase 7: navigation, command palette, endless lists, pickers, dialogs, motion, drawn pages for errors, documentation that stands alone.
 - 2026-12-26: phases 2 to 6: catalogue, library, Tonight, rooms, six degrees, statistics, sharing, calendar, offline use, security headers, end-to-end tests. Details in the [backlog](BACKLOG.md).
 - 2026-12-26: phase 1: concept, visual direction, the app with its checks, the film page.
 

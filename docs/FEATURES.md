@@ -9,6 +9,7 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [Film page](#film-page) | 1 | Built | F-08 |
 | [Browse](#browse) | 2 | Built | S-02, S-03, S-05, S-08, S-13, S-14 |
 | [Search](#search) | 2 | Built | S-01 |
+| [Command palette](#command-palette) | 2 | Built | U-04 |
 | [TV shows](#tv-shows) | 2 | Built | S-09 |
 | [Credits, images and videos](#credits-images-and-videos) | 2 | Built | S-10, S-11 |
 | [Film series](#film-series) | 2 | Built | S-12 |
@@ -35,7 +36,8 @@ Backdrop, poster, length, genres, age rating for the region, overview, trailer, 
 
 One page for films and one for TV. A list (popular, top rated, in cinemas, upcoming, on air this week) combines with filters for streaming service, genre, decade, length, rating and language.
 
-- List, filters and length live in the URL; opening the link shows the same view.
+- List and filters live in the URL; opening the link shows the same view.
+- The list goes on by itself, and coming back from a title returns to the same place. If a page does not arrive, the list says so and offers to try again.
 - The heading says what is shown: "Top rated thriller films".
 - A minimum number of votes keeps obscure titles with one perfect rating off the top.
 - In cinemas and upcoming use release dates of the visitor's region.
@@ -47,7 +49,12 @@ One page for films and one for TV. A list (popular, top rated, in cinemas, upcom
 Films, shows and people in one search, from any page.
 
 - Results follow the typing; an old answer never replaces a newer one.
-- `/` opens the search. The query is in the URL.
+- The query is in the URL. The last searches are kept in the browser and can be forgotten.
+- The best match stands first, in its colours.
+
+## Command palette
+
+Ctrl K, Cmd K or `/` opens it on any page. It finds pages, settings (theme, language), titles in the library and everything TMDB knows, and works with the keyboard alone.
 
 ## TV shows
 

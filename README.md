@@ -12,41 +12,66 @@ A catalogue of films and TV shows that lets the pictures speak: every title fill
 
 ## Features
 
-- **Browse:** popular, top rated, in cinemas, upcoming and on air, combined with filters that live in the URL.
-- **Films and TV shows:** trailers, cast and crew, images, seasons and episodes, series, and where to watch.
-- **Search and people:** films, shows and people in one search, with biographies and complete credits.
-- **Tonight:** three films that fit your evening, services and mood, each with its reason and the time it ends. Or a double bill with a timetable.
-- **Rooms:** share a link, vote in secret on your own phones, see the match together. No accounts.
-- **Library:** watchlist, diary, ratings, episodes, collections and statistics, kept in your browser. It imports from Letterboxd and opens without a connection.
-- **Six degrees:** a daily puzzle from one actor to another through their films.
-- English, Slovak and Hungarian, light and dark, installable, usable with a keyboard and a screen reader.
+**Browse without end.** Popular, top rated, in cinemas, upcoming and on air, combined with filters for service, genre, year, length, rating, language and country. The view lives in the address, and coming back returns to the same place.
+
+![List of popular films, each card in its poster's colours, with filters above](docs/images/films.webp)
+
+**Everything about a title.** Trailers, cast and crew, images, seasons and episodes, series, reviews, and where to watch it in your country.
+
+![Film page in the colours of the poster](docs/images/film.webp)
+
+**One key to everywhere.** Ctrl K opens films, shows, people, your own library, pages and settings.
+
+![Command palette with search results](docs/images/palette.webp)
+
+**Decide together.** Share a link, vote in secret on your own phones, and see the match at the same moment. No accounts.
 
 ![A film, a vote in a room and the film that was chosen, on a phone](docs/images/phone.webp)
+
+And also:
+
+- **Tonight:** three films that fit your evening, services and mood, each with its reason and the time it ends. Or a double bill with a timetable.
+- **Library:** watchlist, diary, ratings, episodes, collections and statistics, kept in your browser. It imports from Letterboxd and opens without a connection.
+- **Six degrees:** a daily puzzle from one actor to another through their films.
+- **For everyone:** English, Slovak and Hungarian, light and dark, installable, usable with a keyboard and a screen reader.
 
 The pictures show the invented titles that development and tests use.
 
 ## How it works
 
 - **Poster colours** are computed in the browser from a tiny version of the poster, by a script that runs before the app has loaded. Text always reaches the contrast that WCAG AA asks for.
+- **Endless lists** hold only the rows near the screen in the page. The first page is rendered on the server, so lists work before the app has loaded and can be read by search engines.
 - **Each room is a Durable Object.** It decides the phase and the result, stores only film IDs and names, and deletes itself after a day. Phones get snapshots that never contain the votes of others.
 - **The library never leaves the browser.** The server only knows TMDB, so there is no account and nothing to leak.
 
+More in [Architecture](docs/ARCHITECTURE.md) and [Design](docs/DESIGN.md).
+
 ## Run it
+
+Needs Node.js 24 and pnpm.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-This works without a TMDB token, with invented titles. [Operations](docs/OPERATIONS.md) explains the token, CI and hosting; all commands are in [AGENTS.md](AGENTS.md#commands).
+The app opens on port 3000 with invented titles. For real ones, put a TMDB token into `.dev.vars` ([how](docs/OPERATIONS.md#settings)).
+
+| Command | Does |
+| --- | --- |
+| `pnpm check:fix` | Format, lint and import order (Biome) |
+| `pnpm typecheck` | TypeScript |
+| `pnpm test` | Unit tests (Vitest) |
+| `pnpm build:test`, then `pnpm test:e2e` | End-to-end and accessibility tests (Playwright, axe) |
+| `pnpm build`, then `pnpm preview` | Production build, served locally |
 
 ## Stack
 
-TypeScript, React and TanStack Start on Cloudflare Workers, Durable Objects for the rooms, Dexie (IndexedDB) for the library, Tailwind CSS. Tested with Vitest, Playwright and axe.
+TypeScript, React and TanStack Start on Cloudflare Workers, Durable Objects for the rooms, Dexie (IndexedDB) for the library, Tailwind CSS with Base UI for lists and dialogs that open.
 
 ## Documentation
 
-Everything about the project lives in [docs/](docs/README.md).
+[docs/](docs/README.md) holds the specification, design, architecture, decisions and backlog. [AGENTS.md](AGENTS.md) has the working rules of the repository.
 
 ## Data and credits
 
