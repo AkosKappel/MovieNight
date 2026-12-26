@@ -1,14 +1,18 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { z } from 'zod'
 
+import { FilmColours } from '@/components/film-colours'
 import { GenreLinks } from '@/components/genre-links'
+import { LoadMore } from '@/components/load-more'
+import { Poster } from '@/components/poster'
 import { Scroller } from '@/components/scroller'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { cardGrid, cardSizes, TitleCard } from '@/components/title-link'
 import { PersonLink, sectionHeading } from '@/components/title-sections'
+import { MAX_PAGES, searchFilters, searchTypes } from '@/lib/browse'
 import { pageHead } from '@/lib/head'
+import { imageUrl } from '@/lib/image'
 import { m } from '@/paraglide/messages.js'
 import { searchAll } from '@/server/titles.functions'
 import type { SearchResults } from '@/server/tmdb/lists'
@@ -16,12 +20,10 @@ import type { SearchResults } from '@/server/tmdb/lists'
 const TYPING_PAUSE_MS = 250
 
 export const Route = createFileRoute('/search')({
-  // A film can be called 1917, which the router reads as a number.
-  validateSearch: z.object({
-    q: z.coerce.string().trim().max(100).optional().catch(undefined),
-  }),
+  validateSearch: searchFilters,
   loaderDeps: ({ search }) => search,
-  loader: ({ deps: { q } }) => (q ? searchAll({ data: q }) : null),
+  loader: ({ deps: { q, ...rest } }) =>
+    q ? searchAll({ data: { q, ...rest } }) : null,
   head: ({ match }) =>
     pageHead(
       match.search.q
@@ -31,8 +33,18 @@ export const Route = createFileRoute('/search')({
   component: SearchPage,
 })
 
+const typeNames = {
+  all: m.search_all,
+  film: m.nav_films,
+  tv: m.nav_tv,
+  person: m.people,
+  series: m.search_series,
+  studio: m.search_studios,
+  keyword: m.search_themes,
+}
+
 function SearchPage() {
-  const { q = '' } = Route.useLoaderDeps()
+  const { q = '', type, pages = 1 } = Route.useLoaderDeps()
   const results = Route.useLoaderData()
   const navigate = useNavigate({ from: Route.fullPath })
   const [text, setText] = useState(q)
@@ -43,9 +55,11 @@ function SearchPage() {
     const timer = setTimeout(
       () =>
         navigate({
-          search: { q: text.trim() || undefined },
+          search: (current) => ({
+            type: current.type,
+            q: text.trim() || undefined,
+          }),
           replace: true,
-          viewTransition: false,
           resetScroll: false,
         }),
       TYPING_PAUSE_MS,
@@ -73,7 +87,40 @@ function SearchPage() {
           />
         </search>
         {results ? (
-          <Results query={q} results={results} />
+          <>
+            <nav
+              aria-label={m.search_kinds()}
+              className="-mt-3 flex [scrollbar-width:none] gap-x-6 overflow-x-auto gutter pb-7"
+            >
+              {([undefined, ...searchTypes] as const).map((value) => (
+                <Link
+                  key={value ?? 'all'}
+                  to="/search"
+                  search={{ q, type: value }}
+                  replace
+                  activeOptions={{
+                    includeSearch: true,
+                    explicitUndefined: true,
+                  }}
+                  className="flex min-h-11 shrink-0 items-center text-lg font-bold decoration-3 underline-offset-8 hover:underline aria-[current=page]:underline"
+                >
+                  {typeNames[value ?? 'all']()}
+                </Link>
+              ))}
+            </nav>
+            <Results query={q} results={results} />
+            {results.hasMore && pages < MAX_PAGES && (
+              <LoadMore
+                onClick={() =>
+                  navigate({
+                    search: { q, type, pages: pages + 1 },
+                    replace: true,
+                    resetScroll: false,
+                  })
+                }
+              />
+            )}
+          </>
         ) : (
           <div className="grid gap-10 gutter">
             <section aria-labelledby="film-genres" className="grid gap-4">
@@ -98,12 +145,12 @@ function SearchPage() {
 
 function Results({
   query,
-  results: { titles, people },
+  results: { titles, people, series, subjects },
 }: {
   query: string
   results: SearchResults
 }) {
-  const count = titles.length + people.length
+  const count = titles.length + people.length + series.length + subjects.length
   return (
     <div className="grid grid-cols-1 gap-12">
       <p role="status" className="sr-only">
@@ -156,6 +203,64 @@ function Results({
             ))}
           </Scroller>
         </section>
+      )}
+      {series.length > 0 && (
+        <section aria-labelledby="series" className="grid gap-5 gutter">
+          <h2 id="series" className={sectionHeading}>
+            {m.search_series()}
+          </h2>
+          <ul className={cardGrid}>
+            {series.map(({ id, name, poster }) => (
+              <li key={id}>
+                <Link
+                  to="/collection/$id"
+                  params={{ id }}
+                  className="group block h-full rounded-3xl"
+                >
+                  <FilmColours
+                    poster={poster}
+                    className="h-full rounded-3xl p-2 duration-200 ease-settle group-hover:-translate-y-1 motion-safe:transition-transform"
+                  >
+                    <Poster
+                      poster={poster}
+                      sizes={cardSizes}
+                      className="aspect-2/3 w-full rounded-2xl"
+                    />
+                    <h3 className="px-2 pt-3 pb-2 text-[1.2rem] [overflow-wrap:anywhere]">
+                      {name}
+                    </h3>
+                  </FilmColours>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {subjects.length > 0 && (
+        <ul
+          lang={subjects[0].type === 'keyword' ? 'en' : undefined}
+          className="flex flex-wrap gap-2 gutter"
+        >
+          {subjects.map(({ type, id, name, logo }) => (
+            <li key={id}>
+              <Link
+                to="/films"
+                search={{ [type]: id }}
+                className="flex min-h-14 items-center gap-4 rounded-art bg-chip px-5 text-xl font-bold hover:bg-ground-ink hover:text-ground"
+              >
+                {logo && (
+                  <img
+                    src={imageUrl(logo, 'w185')}
+                    alt=""
+                    loading="lazy"
+                    className="-ml-2 h-10 w-20 rounded-lg bg-white object-contain p-1.5"
+                  />
+                )}
+                {name}
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )

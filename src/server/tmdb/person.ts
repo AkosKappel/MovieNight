@@ -5,11 +5,15 @@ import {
   appendFor,
   DAY,
   departmentName,
+  externalIds,
   image,
   jobName,
   kindOf,
   type ListedTitle,
+  linksOf,
   listed,
+  picture,
+  pictures,
   readable,
   toListed,
   translations,
@@ -29,11 +33,16 @@ const personResponse = z.object({
   place_of_birth: z.string().nullish(),
   known_for_department: z.string().nullish(),
   profile_path: image,
+  also_known_as: z.array(z.string()),
+  homepage: z.string().nullish(),
+  external_ids: externalIds,
+  images: z.object({ profiles: z.array(picture) }),
   combined_credits: credits,
   translations: translations.optional(),
 })
 
 const KNOWN_FOR_SHOWN = 5
+const PHOTOS_SHOWN = 24
 
 export type Person = Awaited<ReturnType<typeof fetchPerson>>
 type PersonCredit = ListedTitle & { role: string | null }
@@ -41,7 +50,12 @@ type PersonCredit = ListedTitle & { role: string | null }
 export async function fetchPerson(id: number, session: Session) {
   const person = await requestTmdb({
     path: `/person/${id}`,
-    params: { append_to_response: appendFor(session, 'combined_credits') },
+    params: {
+      append_to_response: appendFor(
+        session,
+        'combined_credits,external_ids,images',
+      ),
+    },
     schema: personResponse,
     cacheSeconds: 7 * DAY,
     session,
@@ -104,6 +118,9 @@ export async function fetchPerson(id: number, session: Session) {
       person.known_for_department &&
       departmentName(person.known_for_department),
     photo: person.profile_path,
+    otherNames: person.also_known_as,
+    links: linksOf('name', person.homepage, person.external_ids),
+    photos: pictures(person.images.profiles, PHOTOS_SHOWN),
     knownFor,
     credits: [...Map.groupBy(all, (entry) => entry.department)]
       .sort(
@@ -133,4 +150,51 @@ function mergeRoles(credits: PersonCredit[]) {
     }
   }
   return [...titles.values()]
+}
+
+/** People looked up most right now, or those who match a name. */
+export async function fetchPeople(
+  query: string | undefined,
+  page: number,
+  session: Session,
+) {
+  const answer = await requestTmdb({
+    path: query ? '/search/person' : '/person/popular',
+    params: { page: String(page), ...(query && { query }) },
+    schema: z.object({
+      total_pages: z.number(),
+      results: z.array(
+        z.object({
+          id: z.number(),
+          name: z.string(),
+          known_for_department: z.string().nullish(),
+          profile_path: image,
+          known_for: z
+            .array(
+              z.object({
+                title: z.string().optional(),
+                name: z.string().optional(),
+              }),
+            )
+            .optional(),
+        }),
+      ),
+    }),
+    cacheSeconds: DAY,
+    session,
+  })
+  return {
+    people: answer.results.map((person) => ({
+      id: person.id,
+      name: person.name,
+      photo: person.profile_path,
+      role:
+        person.known_for?.[0]?.title ??
+        person.known_for?.[0]?.name ??
+        (person.known_for_department
+          ? departmentName(person.known_for_department)
+          : null),
+    })),
+    hasMore: page < answer.total_pages,
+  }
 }

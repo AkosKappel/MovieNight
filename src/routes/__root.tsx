@@ -22,6 +22,8 @@ export const Route = createRootRoute({
         name: 'description',
         content: m.site_description(),
       },
+      { property: 'og:site_name', content: 'Movie Night' },
+      { property: 'og:type', content: 'website' },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),

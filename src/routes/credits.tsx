@@ -7,7 +7,7 @@ import { pageHead } from '@/lib/head'
 import { m } from '@/paraglide/messages.js'
 
 export const Route = createFileRoute('/credits')({
-  head: () => pageHead(m.about_title()),
+  head: () => pageHead(m.about_title(), { path: '/credits' }),
   component: CreditsPage,
 })
 

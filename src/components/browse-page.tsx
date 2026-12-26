@@ -1,10 +1,11 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { useEffect, useRef } from 'react'
 import type { z } from 'zod'
 
 import {
   allowsDecade,
   allowsServices,
+  allowsSort,
+  countryList,
   decades,
   type Filters,
   type filmFilters,
@@ -16,10 +17,16 @@ import {
   lists,
   MAX_PAGES,
   ratings,
+  subjectOf,
   type tvFilters,
 } from '@/lib/browse'
+import { capitalize } from '@/lib/format'
+import { pageHead } from '@/lib/head'
+import { imageUrl } from '@/lib/image'
 import { m } from '@/paraglide/messages.js'
+import type { Subject } from '@/server/tmdb/lists'
 import type { ListedTitle, Service } from '@/server/tmdb/shared'
+import { LoadMore, useLoadMore } from './load-more'
 import { Select } from './select'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
@@ -30,7 +37,14 @@ const searchOf = (filters: Filters) =>
   filters as z.infer<typeof filmFilters> & z.infer<typeof tvFilters>
 
 interface Choice {
-  key: 'genre' | 'decade' | 'length' | 'rating' | 'language' | 'services'
+  key:
+    | 'genre'
+    | 'decade'
+    | 'length'
+    | 'rating'
+    | 'language'
+    | 'country'
+    | 'services'
   /** Name of the filter, and its first entry. */
   label: string
   any: string
@@ -137,23 +151,69 @@ function choicesFor(
         label: name,
       })),
     },
+    {
+      key: 'country',
+      label: m.filter_country(),
+      any: m.filter_country_any(),
+      options: countryList().map(({ code, name }) => ({
+        value: code,
+        label: name,
+      })),
+    },
   ]
+}
+
+const sorts = {
+  popular: m.sort_popular,
+  newest: m.sort_newest,
+  oldest: m.sort_oldest,
+  revenue: m.sort_revenue,
+}
+const subjectNames = {
+  studio: m.subject_studio,
+  network: m.subject_network,
+  keyword: m.subject_keyword,
+}
+
+/** Lists, genres and subjects are pages worth finding; other filters are not. */
+export function browseHead(
+  kind: Kind,
+  filters: Filters,
+  subject: Subject | null | undefined,
+) {
+  const about = subjectOf(filters)
+  const plain = Object.entries(filters).every(
+    ([key, value]) =>
+      value === undefined || ['list', 'genre', about?.type].includes(key),
+  )
+  const query = new URLSearchParams()
+  if (filters.list) query.set('list', filters.list)
+  if (filters.genre) query.set('genre', String(filters.genre))
+  if (about) query.set(about.type, String(about.id))
+  const path = kind === 'film' ? '/films' : '/tv'
+  const heading = headingFor(kind, filters)
+  return pageHead(subject ? `${subject.name}: ${heading}` : heading, {
+    path: plain ? `${path}${query.size ? `?${query}` : ''}` : undefined,
+  })
 }
 
 export function BrowsePage({
   kind,
   filters,
-  result: { titles, total, hasMore, ...services },
+  result: { titles, total, hasMore, subject, ...services },
 }: {
   kind: Kind
   filters: Filters
-  result: { titles: ListedTitle[]; total: number; hasMore: boolean } & Services
+  result: {
+    titles: ListedTitle[]
+    total: number
+    hasMore: boolean
+    subject: Subject | null
+  } & Services
 }) {
   const navigate = useNavigate()
   const loading = useRouterState({ select: (state) => state.isLoading })
-  const grid = useRef<HTMLUListElement>(null)
-  /** Where the keyboard continues after "Load more". */
-  const firstNew = useRef<number>(null)
+  const { list, remember } = useLoadMore(titles.length)
   const to = kind === 'film' ? '/films' : '/tv'
   const { pages = 1, ...withoutPages } = filters
   const choices = choicesFor(kind, filters, services)
@@ -161,13 +221,6 @@ export function BrowsePage({
     const option = options.find(({ value }) => `${value}` === `${filters[key]}`)
     return option ? [{ key, label: option.label }] : []
   })
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when titles were added
-  useEffect(() => {
-    if (firstNew.current === null) return
-    grid.current?.children[firstNew.current]?.querySelector('a')?.focus()
-    firstNew.current = null
-  }, [titles.length])
 
   // A changed filter starts from the first page again.
   const change = (changed: Filters) =>
@@ -182,8 +235,40 @@ export function BrowsePage({
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex-1 pb-12 outline-none">
         <h1 className="gutter pt-4 pb-6 text-[clamp(2.75rem,8vw,7.5rem)] leading-[0.9] tracking-[-0.055em]">
-          {headingFor(kind, filters)}
+          {subject ? (
+            <span lang={subject.type === 'keyword' ? 'en' : undefined}>
+              {subject.type === 'keyword'
+                ? capitalize(subject.name)
+                : subject.name}
+            </span>
+          ) : (
+            headingFor(kind, filters)
+          )}
         </h1>
+        {subject && (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 gutter pb-4">
+            {subject.logo && (
+              // On white, because most logos are made for it.
+              <img
+                src={imageUrl(subject.logo, 'w185')}
+                alt=""
+                className="h-14 max-w-44 rounded-xl bg-white object-contain p-2 ring-1 ring-black/10"
+              />
+            )}
+            <p className="text-lg">{subjectNames[subject.type]()}</p>
+            {subject.type !== 'network' &&
+              (['film', 'tv'] as const).map((other) => (
+                <Link
+                  key={other}
+                  to={other === 'film' ? '/films' : '/tv'}
+                  search={searchOf({ [subject.type]: subject.id })}
+                  className={`flex min-h-11 items-center rounded-button px-5 font-bold ${other === kind ? 'bg-ground-ink text-ground' : 'bg-chip'}`}
+                >
+                  {other === 'film' ? m.nav_films() : m.nav_tv()}
+                </Link>
+              ))}
+          </div>
+        )}
         <nav
           aria-label={m.browse_lists()}
           className="flex [scrollbar-width:none] gap-x-6 overflow-x-auto gutter py-1"
@@ -240,18 +325,43 @@ export function BrowsePage({
               </Link>
             )}
           </section>
-          <p role="status" className="gutter">
-            {loading ? m.loading() : countOf(total, kind)}
-            {filters.services &&
-              allowsServices(filters) &&
-              `. ${m.justwatch()}`}
-          </p>
+          <div className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 gutter">
+            <p role="status">
+              {loading ? m.loading() : countOf(total, kind)}
+              {filters.services &&
+                allowsServices(filters) &&
+                `. ${m.justwatch()}`}
+            </p>
+            {allowsSort(filters) && (
+              <Select
+                label={m.sort()}
+                value={filters.sort ?? 'popular'}
+                chosen={filters.sort !== undefined}
+                onChange={(value) =>
+                  change({
+                    sort:
+                      value === 'popular'
+                        ? undefined
+                        : (value as Filters['sort']),
+                  })
+                }
+              >
+                {Object.entries(sorts)
+                  .filter(([value]) => kind === 'film' || value !== 'revenue')
+                  .map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label()}
+                    </option>
+                  ))}
+              </Select>
+            )}
+          </div>
         </div>
         {titles.length > 0 ? (
           <>
             <h2 className="sr-only">{m.browse_results()}</h2>
             <ul
-              ref={grid}
+              ref={list}
               className={`gutter duration-200 motion-safe:transition-opacity ${cardGrid} ${loading ? 'opacity-50' : ''}`}
             >
               {titles.map((title) => (
@@ -281,28 +391,17 @@ export function BrowsePage({
           </div>
         )}
         {hasMore ? (
-          <div className="mt-8 grid justify-items-center gutter">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => {
-                firstNew.current = titles.length
-                navigate({
-                  to,
-                  search: searchOf({
-                    ...filters,
-                    pages: pages + 1,
-                  }),
-                  replace: true,
-                  resetScroll: false,
-                  viewTransition: false,
-                })
-              }}
-              className="min-h-14 rounded-button bg-ground-ink px-8 font-bold text-ground disabled:opacity-60"
-            >
-              {loading ? m.loading() : m.browse_more()}
-            </button>
-          </div>
+          <LoadMore
+            onClick={() => {
+              remember()
+              navigate({
+                to,
+                search: searchOf({ ...filters, pages: pages + 1 }),
+                replace: true,
+                resetScroll: false,
+              })
+            }}
+          />
         ) : (
           pages === MAX_PAGES && (
             <p className="mt-8 gutter text-center">{m.browse_end()}</p>

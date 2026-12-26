@@ -1,12 +1,17 @@
-import type { Filters, Kind } from '@/lib/browse'
+import type { Filters, Kind, Search, SubjectType } from '@/lib/browse'
 import { getLocale } from '@/paraglide/runtime.js'
 import type { Session } from './tmdb/client'
-import { fetchCredits, fetchMedia } from './tmdb/extras'
+import { fetchCredits, fetchMedia, fetchReviews } from './tmdb/extras'
 import { fetchCollection, fetchFilm } from './tmdb/film'
-import { fetchSearch, fetchTitles, fetchTrending } from './tmdb/lists'
-import { fetchPerson } from './tmdb/person'
+import {
+  fetchSearch,
+  fetchSubject,
+  fetchTitles,
+  fetchTrending,
+} from './tmdb/lists'
+import { fetchPeople, fetchPerson } from './tmdb/person'
 import { fetchRegions, fetchServices } from './tmdb/services'
-import { fetchSeason, fetchShow } from './tmdb/show'
+import { fetchEpisode, fetchSeason, fetchShow } from './tmdb/show'
 
 const tmdb = (session: Session) => ({
   film: (id: number, region: string) => fetchFilm(id, region, session),
@@ -21,7 +26,12 @@ const tmdb = (session: Session) => ({
   trending: () => fetchTrending(session),
   services: (region: string) => fetchServices(region, session),
   regions: () => fetchRegions(session),
-  search: (query: string) => fetchSearch(query, session),
+  search: (search: Search) => fetchSearch(search, session),
+  people: (page: number) => fetchPeople(undefined, page, session),
+  episode: (id: number, season: number, number: number) =>
+    fetchEpisode(id, season, number, session),
+  reviews: (kind: Kind, id: number) => fetchReviews(kind, id, session),
+  subject: (type: SubjectType, id: number) => fetchSubject(type, id, session),
 })
 
 export type Source = ReturnType<typeof tmdb>

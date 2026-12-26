@@ -6,20 +6,14 @@ import { cardGrid, cardSizes } from '@/components/title-link'
 import { Fact, TitlePage, TitlePending } from '@/components/title-page'
 import { sectionHeading } from '@/components/title-sections'
 import { formatDate } from '@/lib/format'
-import { pageHead, withYear } from '@/lib/head'
+import { titleHead } from '@/lib/title-head'
 import { m } from '@/paraglide/messages.js'
 import { getShow } from '@/server/titles.functions'
 import type { Show } from '@/server/tmdb/show'
 
 export const Route = createFileRoute('/tv/$id/')({
   loader: ({ params: { id } }) => getShow({ data: id }),
-  head: ({ loaderData }) =>
-    loaderData
-      ? pageHead(withYear(loaderData.title), {
-          text: loaderData.title.overview,
-          image: loaderData.title.backdrop,
-        })
-      : {},
+  head: ({ loaderData }) => (loaderData ? titleHead(loaderData.title) : {}),
   component: ShowPage,
   pendingComponent: TitlePending,
 })

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://movienight.akoskappel.dev/sitemap.xml

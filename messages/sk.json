@@ -311,5 +311,109 @@
   "no_date": "Zatiaľ bez dátumu",
   "rated_value": "hodnotenie {rating}",
   "unit_hours": "{count} h",
-  "unit_minutes": "{count} min"
+  "unit_minutes": "{count} min",
+  "details": "Podrobnosti",
+  "detail_original_title": "Pôvodný názov",
+  "detail_status": "Stav",
+  "detail_language": "Pôvodný jazyk",
+  "detail_countries": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Krajina",
+        "countPlural=*": "Krajiny"
+      }
+    }
+  ],
+  "detail_studios": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Štúdio",
+        "countPlural=*": "Štúdiá"
+      }
+    }
+  ],
+  "detail_networks": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Stanica",
+        "countPlural=*": "Stanice"
+      }
+    }
+  ],
+  "detail_budget": "Rozpočet",
+  "detail_revenue": "Tržby",
+  "detail_first_release": "Svetová premiéra",
+  "release_cinema": "V kinách od",
+  "release_digital": "Digitálne od",
+  "release_physical": "Na disku od",
+  "release_tv": "V televízii od",
+  "detail_whole_show": "Celý seriál",
+  "detail_elsewhere": "Inde na webe",
+  "detail_official_site": "Oficiálna stránka",
+  "detail_themes": "Témy",
+  "status_released": "Uvedený",
+  "status_planned": "Plánuje sa",
+  "status_rumored": "Hovorí sa o ňom",
+  "status_in_production": "Nakrúca sa",
+  "status_post_production": "V postprodukcii",
+  "status_canceled": "Zrušený",
+  "status_returning": "Vráti sa s ďalšou sériou",
+  "status_ended": "Ukončený",
+  "status_pilot": "Pilotná epizóda",
+  "reviews": "Recenzie",
+  "reviews_read": "Čítať recenzie",
+  "reviews_empty": "Na TMDB zatiaľ nikto nenapísal recenziu.",
+  "reviews_source": "Od používateľov TMDB, v angličtine.",
+  "reviews_original": "Čítať na TMDB",
+  "sort": "Poradie",
+  "sort_popular": "Najpopulárnejšie",
+  "sort_newest": "Od najnovších",
+  "sort_oldest": "Od najstarších",
+  "sort_revenue": "Najvyššie tržby",
+  "filter_country": "Krajina",
+  "filter_country_any": "Všetky krajiny",
+  "subject_studio": "Štúdio",
+  "subject_network": "Stanica",
+  "subject_keyword": "Téma",
+  "search_kinds": "Druh výsledku",
+  "search_all": "Všetko",
+  "search_series": "Filmové série",
+  "search_studios": "Štúdiá",
+  "search_themes": "Témy",
+  "people_popular": "Populárni ľudia",
+  "people_intro": "Herci a tvorcovia, ktorých si ľudia práve najčastejšie vyhľadávajú.",
+  "person_age_born": "{date}, vek {count}",
+  "person_age_died": "{date}, vek {count}",
+  "person_other_names": "Známy aj ako",
+  "person_photos": "Fotografie",
+  "person_photo_alt": "Fotografia {number}",
+  "home_upcoming": "Čoskoro v kinách",
+  "home_upcoming_all": "Všetky pripravované filmy",
+  "home_mine": "Na vašich službách",
+  "home_mine_all": "Všetko, čo môžete streamovať",
+  "home_people_all": "Ďalší ľudia",
+  "episode_heading": "{season}. séria, {episode}. epizóda",
+  "episode_guests": "Hostia",
+  "episode_previous": "Predchádzajúca epizóda",
+  "episode_next": "Ďalšia epizóda",
+  "episode_date": "Premiéra",
+  "episode_no_overview": "TMDB zatiaľ nemá popis tejto epizódy."
 }

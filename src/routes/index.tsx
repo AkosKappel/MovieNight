@@ -8,19 +8,37 @@ import { Scroller } from '@/components/scroller'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { StripCard, TitleLink } from '@/components/title-link'
-import { sectionHeading, textLink } from '@/components/title-sections'
+import {
+  PersonLink,
+  sectionHeading,
+  textLink,
+} from '@/components/title-sections'
 import { formatRating } from '@/lib/format'
+import { SITE_URL } from '@/lib/head'
 import { m } from '@/paraglide/messages.js'
 import { getHome } from '@/server/titles.functions'
 import type { ListedTitle } from '@/server/tmdb/shared'
 
 export const Route = createFileRoute('/')({
   loader: () => getHome(),
+  head: () => ({
+    links: [{ rel: 'canonical', href: SITE_URL }],
+    meta: [{ property: 'og:url', content: SITE_URL }],
+  }),
   component: HomePage,
 })
 
 function HomePage() {
-  const { trending, cinemas, onAir, topRated } = Route.useLoaderData()
+  const {
+    trending,
+    cinemas,
+    onAir,
+    topRated,
+    upcoming,
+    people,
+    mine,
+    services,
+  } = Route.useLoaderData()
   return (
     <>
       <SiteHeader />
@@ -55,6 +73,22 @@ function HomePage() {
                 <StripCard key={title.id} title={title} />
               ))}
             </Scroller>
+          </Section>
+          <Section
+            heading={m.home_mine()}
+            titles={mine}
+            more={
+              <Link to="/films" search={{ services }} className={textLink}>
+                {m.home_mine_all()}
+              </Link>
+            }
+          >
+            <Scroller label={m.home_mine()}>
+              {mine.map((title) => (
+                <StripCard key={title.id} title={title} />
+              ))}
+            </Scroller>
+            <p className="gutter text-sm">{m.justwatch()}</p>
           </Section>
           <section aria-labelledby="genres" className="grid gap-5 gutter">
             <h2 id="genres" className="sr-only">
@@ -92,6 +126,45 @@ function HomePage() {
           >
             <Ranking titles={topRated} />
           </Section>
+          <Section
+            heading={m.home_upcoming()}
+            titles={upcoming}
+            more={
+              <Link
+                to="/films"
+                search={{ list: 'upcoming' }}
+                className={textLink}
+              >
+                {m.home_upcoming_all()}
+              </Link>
+            }
+          >
+            <Scroller label={m.home_upcoming()}>
+              {upcoming.map((title) => (
+                <StripCard key={title.id} title={title} />
+              ))}
+            </Scroller>
+          </Section>
+          <Section
+            heading={m.people_popular()}
+            titles={people}
+            more={
+              <Link to="/people" className={textLink}>
+                {m.home_people_all()}
+              </Link>
+            }
+          >
+            <Scroller label={m.people_popular()}>
+              {people.map((person) => (
+                <li
+                  key={person.id}
+                  className="w-[clamp(8.25rem,13vw,11.5rem)] snap-start leading-tight"
+                >
+                  <PersonLink person={person} />
+                </li>
+              ))}
+            </Scroller>
+          </Section>
         </div>
       </main>
       <SiteFooter />
@@ -106,7 +179,8 @@ function Section({
   children,
 }: {
   heading: string
-  titles: ListedTitle[]
+  /** Without any, the section is left out. */
+  titles: unknown[]
   more: ReactNode
   children: ReactNode
 }) {
@@ -175,7 +249,6 @@ function TrendingPanel({
           poster={title.poster}
           sizes="(min-width: 1024px) 45vw, (min-width: 640px) 24rem, 90vw"
           eager
-          transitionId={`${title.kind}-${title.id}`}
           className="m-3 mb-0 min-h-0 w-[calc(100%-1.5rem)] flex-1 rounded-art"
         />
         <div className="grid gap-2.5 p-5 sm:p-6">

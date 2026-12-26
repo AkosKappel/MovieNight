@@ -2,10 +2,12 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { FilmColours } from '@/components/film-colours'
+import { Galleries } from '@/components/gallery'
 import { Portrait } from '@/components/portrait'
 import { useShowAll } from '@/components/show-all'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { ExternalLinks } from '@/components/title-details'
 import {
   cardGrid,
   cardSizes,
@@ -13,10 +15,12 @@ import {
   TitleLink,
 } from '@/components/title-link'
 import { Fact } from '@/components/title-page'
-import { sectionHeading } from '@/components/title-sections'
+import { sectionHeading, textLink } from '@/components/title-sections'
 import { formatDate } from '@/lib/format'
 import { pageHead } from '@/lib/head'
+import { imageUrl } from '@/lib/image'
 import { idParams, requireId } from '@/lib/params'
+import { useNow } from '@/lib/use-now'
 import { m } from '@/paraglide/messages.js'
 import { getPerson } from '@/server/titles.functions'
 import type { Person } from '@/server/tmdb/person'
@@ -30,7 +34,21 @@ export const Route = createFileRoute('/person/$id')({
   beforeLoad: requireId,
   loader: ({ params: { id } }) => getPerson({ data: id }),
   head: ({ loaderData }) =>
-    loaderData ? pageHead(loaderData.name, { text: loaderData.biography }) : {},
+    loaderData
+      ? pageHead(loaderData.name, {
+          path: `/person/${loaderData.id}`,
+          text: loaderData.biography,
+          data: {
+            '@type': 'Person',
+            name: loaderData.name,
+            birthDate: loaderData.born ?? undefined,
+            deathDate: loaderData.died ?? undefined,
+            image: loaderData.photo
+              ? imageUrl(loaderData.photo, 'h632')
+              : undefined,
+          },
+        })
+      : {},
   component: PersonPage,
 })
 
@@ -63,10 +81,19 @@ function PersonPage() {
                 <Fact label={m.person_known_for()}>{person.department}</Fact>
               )}
               {person.born && (
-                <Fact label={m.person_born()}>{formatDate(person.born)}</Fact>
+                <Fact label={m.person_born()}>
+                  <Born born={person.born} died={person.died} />
+                </Fact>
               )}
               {person.died && (
-                <Fact label={m.person_died()}>{formatDate(person.died)}</Fact>
+                <Fact label={m.person_died()}>
+                  {person.born
+                    ? m.person_age_died({
+                        date: formatDate(person.died),
+                        count: ageAt(person.born, new Date(person.died)),
+                      })
+                    : formatDate(person.died)}
+                </Fact>
               )}
               {person.birthplace && (
                 <Fact label={m.person_birthplace()}>{person.birthplace}</Fact>
@@ -97,12 +124,68 @@ function PersonPage() {
           {person.credits.map((group) => (
             <CreditList key={group.department} group={group} />
           ))}
+          {person.photos.length > 1 && (
+            <Galleries
+              label={m.media_viewer({ title: person.name })}
+              groups={[
+                {
+                  heading: m.person_photos(),
+                  alt: (number) => m.person_photo_alt({ number }),
+                  pictures: person.photos,
+                },
+              ]}
+            />
+          )}
+          <About person={person} />
         </div>
       </main>
       <div className="bg-film-deep text-white">
         <SiteFooter />
       </div>
     </FilmColours>
+  )
+}
+
+const ageAt = (born: string, day: Date) => {
+  const birth = new Date(born)
+  const hadBirthday =
+    day.getMonth() > birth.getMonth() ||
+    (day.getMonth() === birth.getMonth() && day.getDate() >= birth.getDate())
+  return day.getFullYear() - birth.getFullYear() - (hadBirthday ? 0 : 1)
+}
+
+/** With the age, once the browser says what day it is. */
+function Born({ born, died }: { born: string; died: string | null }) {
+  const now = useNow()
+  const date = formatDate(born)
+  return now && !died
+    ? m.person_age_born({ date, count: ageAt(born, now) })
+    : date
+}
+
+function About({ person }: { person: Person }) {
+  if (person.otherNames.length === 0 && person.links.length === 0) return null
+  return (
+    <section aria-label={m.details()} className="grid gap-3 gutter">
+      {person.otherNames.length > 0 && (
+        <>
+          <h2 className="text-2xl">{m.person_other_names()}</h2>
+          <p className="max-w-[80ch] text-pretty text-white/80">
+            {person.otherNames.join(', ')}
+          </p>
+        </>
+      )}
+      <div className="flex flex-wrap gap-x-6">
+        <ExternalLinks links={person.links}>
+          <a
+            className={textLink}
+            href={`https://www.themoviedb.org/person/${person.id}`}
+          >
+            TMDB
+          </a>
+        </ExternalLinks>
+      </div>
+    </section>
   )
 }
 

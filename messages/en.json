@@ -305,5 +305,109 @@
   "no_date": "No date yet",
   "rated_value": "rated {rating}",
   "unit_hours": "{count} h",
-  "unit_minutes": "{count} min"
+  "unit_minutes": "{count} min",
+  "details": "Details",
+  "detail_original_title": "Original title",
+  "detail_status": "Status",
+  "detail_language": "Original language",
+  "detail_countries": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Country",
+        "countPlural=*": "Countries"
+      }
+    }
+  ],
+  "detail_studios": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Studio",
+        "countPlural=*": "Studios"
+      }
+    }
+  ],
+  "detail_networks": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Network",
+        "countPlural=*": "Networks"
+      }
+    }
+  ],
+  "detail_budget": "Budget",
+  "detail_revenue": "Box office",
+  "detail_first_release": "First released",
+  "release_cinema": "In cinemas",
+  "release_digital": "Digital release",
+  "release_physical": "On disc",
+  "release_tv": "On television",
+  "detail_whole_show": "Whole show",
+  "detail_elsewhere": "Elsewhere",
+  "detail_official_site": "Official site",
+  "detail_themes": "Themes",
+  "status_released": "Released",
+  "status_planned": "Planned",
+  "status_rumored": "Rumoured",
+  "status_in_production": "In production",
+  "status_post_production": "In post-production",
+  "status_canceled": "Cancelled",
+  "status_returning": "Returning for another season",
+  "status_ended": "Ended",
+  "status_pilot": "Pilot",
+  "reviews": "Reviews",
+  "reviews_read": "Read reviews",
+  "reviews_empty": "Nobody has written a review at TMDB yet.",
+  "reviews_source": "Written by TMDB's users, in English.",
+  "reviews_original": "Read at TMDB",
+  "sort": "Order",
+  "sort_popular": "Most popular",
+  "sort_newest": "Newest first",
+  "sort_oldest": "Oldest first",
+  "sort_revenue": "Highest box office",
+  "filter_country": "Country",
+  "filter_country_any": "Any country",
+  "subject_studio": "Studio",
+  "subject_network": "Network",
+  "subject_keyword": "Theme",
+  "search_kinds": "Kind of result",
+  "search_all": "Everything",
+  "search_series": "Film series",
+  "search_studios": "Studios",
+  "search_themes": "Themes",
+  "people_popular": "Popular people",
+  "people_intro": "The actors and filmmakers people look up most right now.",
+  "person_age_born": "{date}, {count} years old",
+  "person_age_died": "{date}, aged {count}",
+  "person_other_names": "Also known as",
+  "person_photos": "Photographs",
+  "person_photo_alt": "Photograph {number}",
+  "home_upcoming": "Coming soon",
+  "home_upcoming_all": "All upcoming films",
+  "home_mine": "On your services",
+  "home_mine_all": "Everything you can stream",
+  "home_people_all": "More people",
+  "episode_heading": "Season {season}, episode {episode}",
+  "episode_guests": "Guest cast",
+  "episode_previous": "Previous episode",
+  "episode_next": "Next episode",
+  "episode_date": "First aired",
+  "episode_no_overview": "TMDB has no description of this episode yet."
 }

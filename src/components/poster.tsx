@@ -23,6 +23,7 @@ export function Poster({
   if (!poster) {
     return (
       <div
+        data-art=""
         className={`overflow-hidden bg-film-deep text-film ${className}`}
         style={style}
       >
@@ -41,6 +42,7 @@ export function Poster({
   }
   return (
     <img
+      data-art=""
       src={imageUrl(poster, 'w500')}
       srcSet={imageSet(poster, ['w185', 'w342', 'w500', 'w780'])}
       sizes={sizes}

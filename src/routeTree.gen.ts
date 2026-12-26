@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as FilmsRouteImport } from './routes/films'
+import { Route as PeopleRouteImport } from './routes/people'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CollectionIdRouteImport } from './routes/collection.$id'
 import { Route as FilmIdRouteImport } from './routes/film.$id'
 import { Route as PersonIdRouteImport } from './routes/person.$id'
@@ -22,10 +24,14 @@ import { Route as TvIdRouteImport } from './routes/tv.$id'
 import { Route as FilmIdIndexRouteImport } from './routes/film.$id.index'
 import { Route as FilmIdCreditsRouteImport } from './routes/film.$id.credits'
 import { Route as FilmIdImagesRouteImport } from './routes/film.$id.images'
+import { Route as FilmIdReviewsRouteImport } from './routes/film.$id.reviews'
 import { Route as TvIdIndexRouteImport } from './routes/tv.$id.index'
 import { Route as TvIdCreditsRouteImport } from './routes/tv.$id.credits'
 import { Route as TvIdImagesRouteImport } from './routes/tv.$id.images'
+import { Route as TvIdReviewsRouteImport } from './routes/tv.$id.reviews'
 import { Route as TvIdSeasonNumberRouteImport } from './routes/tv.$id.season.$number'
+import { Route as TvIdSeasonNumberIndexRouteImport } from './routes/tv.$id.season.$number.index'
+import { Route as TvIdSeasonNumberEpisodeEpisodeRouteImport } from './routes/tv.$id.season.$number.episode.$episode'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,6 +48,11 @@ const FilmsRoute = FilmsRouteImport.update({
   path: '/films',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PeopleRoute = PeopleRouteImport.update({
+  id: '/people',
+  path: '/people',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -50,6 +61,11 @@ const SearchRoute = SearchRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionIdRoute = CollectionIdRouteImport.update({
@@ -92,6 +108,11 @@ const FilmIdImagesRoute = FilmIdImagesRouteImport.update({
   path: '/images',
   getParentRoute: () => FilmIdRoute,
 } as any)
+const FilmIdReviewsRoute = FilmIdReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => FilmIdRoute,
+} as any)
 const TvIdIndexRoute = TvIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -107,18 +128,36 @@ const TvIdImagesRoute = TvIdImagesRouteImport.update({
   path: '/images',
   getParentRoute: () => TvIdRoute,
 } as any)
+const TvIdReviewsRoute = TvIdReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => TvIdRoute,
+} as any)
 const TvIdSeasonNumberRoute = TvIdSeasonNumberRouteImport.update({
   id: '/season/$number',
   path: '/season/$number',
   getParentRoute: () => TvIdRoute,
 } as any)
+const TvIdSeasonNumberIndexRoute = TvIdSeasonNumberIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TvIdSeasonNumberRoute,
+} as any)
+const TvIdSeasonNumberEpisodeEpisodeRoute =
+  TvIdSeasonNumberEpisodeEpisodeRouteImport.update({
+    id: '/episode/$episode',
+    path: '/episode/$episode',
+    getParentRoute: () => TvIdSeasonNumberRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/credits': typeof CreditsRoute
   '/films': typeof FilmsRoute
+  '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/collection/$id': typeof CollectionIdRoute
   '/film/$id': typeof FilmIdRouteWithChildren
   '/person/$id': typeof PersonIdRoute
@@ -126,36 +165,47 @@ export interface FileRoutesByFullPath {
   '/tv/': typeof TvIndexRoute
   '/film/$id/credits': typeof FilmIdCreditsRoute
   '/film/$id/images': typeof FilmIdImagesRoute
+  '/film/$id/reviews': typeof FilmIdReviewsRoute
   '/tv/$id/credits': typeof TvIdCreditsRoute
   '/tv/$id/images': typeof TvIdImagesRoute
+  '/tv/$id/reviews': typeof TvIdReviewsRoute
   '/film/$id/': typeof FilmIdIndexRoute
   '/tv/$id/': typeof TvIdIndexRoute
-  '/tv/$id/season/$number': typeof TvIdSeasonNumberRoute
+  '/tv/$id/season/$number': typeof TvIdSeasonNumberRouteWithChildren
+  '/tv/$id/season/$number/': typeof TvIdSeasonNumberIndexRoute
+  '/tv/$id/season/$number/episode/$episode': typeof TvIdSeasonNumberEpisodeEpisodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/credits': typeof CreditsRoute
   '/films': typeof FilmsRoute
+  '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/collection/$id': typeof CollectionIdRoute
   '/person/$id': typeof PersonIdRoute
   '/tv': typeof TvIndexRoute
   '/film/$id/credits': typeof FilmIdCreditsRoute
   '/film/$id/images': typeof FilmIdImagesRoute
+  '/film/$id/reviews': typeof FilmIdReviewsRoute
   '/tv/$id/credits': typeof TvIdCreditsRoute
   '/tv/$id/images': typeof TvIdImagesRoute
+  '/tv/$id/reviews': typeof TvIdReviewsRoute
   '/film/$id': typeof FilmIdIndexRoute
   '/tv/$id': typeof TvIdIndexRoute
-  '/tv/$id/season/$number': typeof TvIdSeasonNumberRoute
+  '/tv/$id/season/$number': typeof TvIdSeasonNumberIndexRoute
+  '/tv/$id/season/$number/episode/$episode': typeof TvIdSeasonNumberEpisodeEpisodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/credits': typeof CreditsRoute
   '/films': typeof FilmsRoute
+  '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/collection/$id': typeof CollectionIdRoute
   '/film/$id': typeof FilmIdRouteWithChildren
   '/person/$id': typeof PersonIdRoute
@@ -163,11 +213,15 @@ export interface FileRoutesById {
   '/tv/': typeof TvIndexRoute
   '/film/$id/credits': typeof FilmIdCreditsRoute
   '/film/$id/images': typeof FilmIdImagesRoute
+  '/film/$id/reviews': typeof FilmIdReviewsRoute
   '/tv/$id/credits': typeof TvIdCreditsRoute
   '/tv/$id/images': typeof TvIdImagesRoute
+  '/tv/$id/reviews': typeof TvIdReviewsRoute
   '/film/$id/': typeof FilmIdIndexRoute
   '/tv/$id/': typeof TvIdIndexRoute
-  '/tv/$id/season/$number': typeof TvIdSeasonNumberRoute
+  '/tv/$id/season/$number': typeof TvIdSeasonNumberRouteWithChildren
+  '/tv/$id/season/$number/': typeof TvIdSeasonNumberIndexRoute
+  '/tv/$id/season/$number/episode/$episode': typeof TvIdSeasonNumberEpisodeEpisodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -175,8 +229,10 @@ export interface FileRouteTypes {
     | '/'
     | '/credits'
     | '/films'
+    | '/people'
     | '/search'
     | '/settings'
+    | '/sitemap.xml'
     | '/collection/$id'
     | '/film/$id'
     | '/person/$id'
@@ -184,35 +240,46 @@ export interface FileRouteTypes {
     | '/tv/'
     | '/film/$id/credits'
     | '/film/$id/images'
+    | '/film/$id/reviews'
     | '/tv/$id/credits'
     | '/tv/$id/images'
+    | '/tv/$id/reviews'
     | '/film/$id/'
     | '/tv/$id/'
     | '/tv/$id/season/$number'
+    | '/tv/$id/season/$number/'
+    | '/tv/$id/season/$number/episode/$episode'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/credits'
     | '/films'
+    | '/people'
     | '/search'
     | '/settings'
+    | '/sitemap.xml'
     | '/collection/$id'
     | '/person/$id'
     | '/tv'
     | '/film/$id/credits'
     | '/film/$id/images'
+    | '/film/$id/reviews'
     | '/tv/$id/credits'
     | '/tv/$id/images'
+    | '/tv/$id/reviews'
     | '/film/$id'
     | '/tv/$id'
     | '/tv/$id/season/$number'
+    | '/tv/$id/season/$number/episode/$episode'
   id:
     | '__root__'
     | '/'
     | '/credits'
     | '/films'
+    | '/people'
     | '/search'
     | '/settings'
+    | '/sitemap.xml'
     | '/collection/$id'
     | '/film/$id'
     | '/person/$id'
@@ -220,19 +287,25 @@ export interface FileRouteTypes {
     | '/tv/'
     | '/film/$id/credits'
     | '/film/$id/images'
+    | '/film/$id/reviews'
     | '/tv/$id/credits'
     | '/tv/$id/images'
+    | '/tv/$id/reviews'
     | '/film/$id/'
     | '/tv/$id/'
     | '/tv/$id/season/$number'
+    | '/tv/$id/season/$number/'
+    | '/tv/$id/season/$number/episode/$episode'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CreditsRoute: typeof CreditsRoute
   FilmsRoute: typeof FilmsRoute
+  PeopleRoute: typeof PeopleRoute
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CollectionIdRoute: typeof CollectionIdRoute
   FilmIdRoute: typeof FilmIdRouteWithChildren
   PersonIdRoute: typeof PersonIdRoute
@@ -263,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FilmsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/people': {
+      id: '/people'
+      path: '/people'
+      fullPath: '/people'
+      preLoaderRoute: typeof PeopleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/search': {
       id: '/search'
       path: '/search'
@@ -275,6 +355,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collection/$id': {
@@ -333,6 +420,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FilmIdImagesRouteImport
       parentRoute: typeof FilmIdRoute
     }
+    '/film/$id/reviews': {
+      id: '/film/$id/reviews'
+      path: '/reviews'
+      fullPath: '/film/$id/reviews'
+      preLoaderRoute: typeof FilmIdReviewsRouteImport
+      parentRoute: typeof FilmIdRoute
+    }
     '/tv/$id/': {
       id: '/tv/$id/'
       path: '/'
@@ -354,6 +448,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TvIdImagesRouteImport
       parentRoute: typeof TvIdRoute
     }
+    '/tv/$id/reviews': {
+      id: '/tv/$id/reviews'
+      path: '/reviews'
+      fullPath: '/tv/$id/reviews'
+      preLoaderRoute: typeof TvIdReviewsRouteImport
+      parentRoute: typeof TvIdRoute
+    }
     '/tv/$id/season/$number': {
       id: '/tv/$id/season/$number'
       path: '/season/$number'
@@ -361,36 +462,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TvIdSeasonNumberRouteImport
       parentRoute: typeof TvIdRoute
     }
+    '/tv/$id/season/$number/': {
+      id: '/tv/$id/season/$number/'
+      path: '/'
+      fullPath: '/tv/$id/season/$number/'
+      preLoaderRoute: typeof TvIdSeasonNumberIndexRouteImport
+      parentRoute: typeof TvIdSeasonNumberRoute
+    }
+    '/tv/$id/season/$number/episode/$episode': {
+      id: '/tv/$id/season/$number/episode/$episode'
+      path: '/episode/$episode'
+      fullPath: '/tv/$id/season/$number/episode/$episode'
+      preLoaderRoute: typeof TvIdSeasonNumberEpisodeEpisodeRouteImport
+      parentRoute: typeof TvIdSeasonNumberRoute
+    }
   }
 }
 
 interface FilmIdRouteChildren {
   FilmIdCreditsRoute: typeof FilmIdCreditsRoute
   FilmIdImagesRoute: typeof FilmIdImagesRoute
+  FilmIdReviewsRoute: typeof FilmIdReviewsRoute
   FilmIdIndexRoute: typeof FilmIdIndexRoute
 }
 
 const FilmIdRouteChildren: FilmIdRouteChildren = {
   FilmIdCreditsRoute: FilmIdCreditsRoute,
   FilmIdImagesRoute: FilmIdImagesRoute,
+  FilmIdReviewsRoute: FilmIdReviewsRoute,
   FilmIdIndexRoute: FilmIdIndexRoute,
 }
 
 const FilmIdRouteWithChildren =
   FilmIdRoute._addFileChildren(FilmIdRouteChildren)
 
+interface TvIdSeasonNumberRouteChildren {
+  TvIdSeasonNumberIndexRoute: typeof TvIdSeasonNumberIndexRoute
+  TvIdSeasonNumberEpisodeEpisodeRoute: typeof TvIdSeasonNumberEpisodeEpisodeRoute
+}
+
+const TvIdSeasonNumberRouteChildren: TvIdSeasonNumberRouteChildren = {
+  TvIdSeasonNumberIndexRoute: TvIdSeasonNumberIndexRoute,
+  TvIdSeasonNumberEpisodeEpisodeRoute: TvIdSeasonNumberEpisodeEpisodeRoute,
+}
+
+const TvIdSeasonNumberRouteWithChildren =
+  TvIdSeasonNumberRoute._addFileChildren(TvIdSeasonNumberRouteChildren)
+
 interface TvIdRouteChildren {
   TvIdCreditsRoute: typeof TvIdCreditsRoute
   TvIdImagesRoute: typeof TvIdImagesRoute
+  TvIdReviewsRoute: typeof TvIdReviewsRoute
   TvIdIndexRoute: typeof TvIdIndexRoute
-  TvIdSeasonNumberRoute: typeof TvIdSeasonNumberRoute
+  TvIdSeasonNumberRoute: typeof TvIdSeasonNumberRouteWithChildren
 }
 
 const TvIdRouteChildren: TvIdRouteChildren = {
   TvIdCreditsRoute: TvIdCreditsRoute,
   TvIdImagesRoute: TvIdImagesRoute,
+  TvIdReviewsRoute: TvIdReviewsRoute,
   TvIdIndexRoute: TvIdIndexRoute,
-  TvIdSeasonNumberRoute: TvIdSeasonNumberRoute,
+  TvIdSeasonNumberRoute: TvIdSeasonNumberRouteWithChildren,
 }
 
 const TvIdRouteWithChildren = TvIdRoute._addFileChildren(TvIdRouteChildren)
@@ -399,8 +531,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CreditsRoute: CreditsRoute,
   FilmsRoute: FilmsRoute,
+  PeopleRoute: PeopleRoute,
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   CollectionIdRoute: CollectionIdRoute,
   FilmIdRoute: FilmIdRouteWithChildren,
   PersonIdRoute: PersonIdRoute,

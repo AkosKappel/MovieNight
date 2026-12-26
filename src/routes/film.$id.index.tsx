@@ -6,19 +6,13 @@ import {
   TitlePage,
   TitlePending,
 } from '@/components/title-page'
-import { pageHead, withYear } from '@/lib/head'
+import { titleHead } from '@/lib/title-head'
 import { m } from '@/paraglide/messages.js'
 import { getFilm } from '@/server/titles.functions'
 
 export const Route = createFileRoute('/film/$id/')({
   loader: ({ params: { id } }) => getFilm({ data: id }),
-  head: ({ loaderData }) =>
-    loaderData
-      ? pageHead(withYear(loaderData.title), {
-          text: loaderData.title.overview,
-          image: loaderData.title.backdrop,
-        })
-      : {},
+  head: ({ loaderData }) => (loaderData ? titleHead(loaderData.title) : {}),
   component: FilmPage,
   pendingComponent: TitlePending,
 })

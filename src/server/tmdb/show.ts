@@ -11,13 +11,20 @@ import {
 import {
   appendFor,
   availabilityIn,
+  company,
   DAY,
+  details,
   genre,
   image,
+  jobName,
   mergeJobs,
   pickTrailer,
+  picture,
+  pictures,
   readable,
   textsOf,
+  toCompany,
+  toDetails,
   toListed,
   translations,
   videoLanguages,
@@ -60,6 +67,10 @@ const season = z.object({
 const showResponse = z.object({
   id: z.number(),
   name: z.string(),
+  original_name: z.string(),
+  ...details,
+  networks: z.array(company),
+  keywords: z.object({ results: z.array(genre) }),
   overview: z.string().nullable(),
   first_air_date: z.string().nullish(),
   last_air_date: z.string().nullish(),
@@ -103,7 +114,7 @@ export async function fetchShow(id: number, region: string, session: Session) {
     params: {
       append_to_response: appendFor(
         session,
-        'aggregate_credits,videos,content_ratings,watch/providers,recommendations',
+        'aggregate_credits,videos,content_ratings,watch/providers,recommendations,keywords,external_ids',
       ),
       ...videoLanguages(session),
     },
@@ -118,10 +129,19 @@ export async function fetchShow(id: number, region: string, session: Session) {
     (english) => fetchRecommendations(`/tv/${id}`, english),
   )
 
+  const texts = textsOf(show.name, show, show.translations)
+
   return {
     kind: 'tv' as const,
     id: show.id,
-    ...textsOf(show.name, show, show.translations),
+    ...texts,
+    details: toDetails(
+      show,
+      texts.title,
+      show.original_name,
+      show.keywords.results,
+    ),
+    networks: show.networks.map(toCompany),
     year: yearOf(show.first_air_date),
     /** Null while the show is still being made. */
     endYear: show.in_production ? null : yearOf(show.last_air_date),
@@ -279,3 +299,96 @@ async function requestSeason(id: number, number: number, session: Session) {
     })),
   }
 }
+
+const guest = z.object({
+  id: z.number(),
+  name: z.string(),
+  character: z.string().nullish(),
+  profile_path: image,
+})
+const episodeResponse = z.object({
+  id: z.number(),
+  name: z.string(),
+  overview: z.string().nullish(),
+  air_date: z.string().nullish(),
+  runtime: z.number().nullish(),
+  vote_average: z.number(),
+  vote_count: z.number(),
+  still_path: image,
+  credits: z.object({
+    cast: z.array(guest),
+    guest_stars: z.array(guest),
+    crew: z.array(
+      z.object({
+        id: z.number(),
+        name: z.string(),
+        job: z.string(),
+        profile_path: image,
+      }),
+    ),
+  }),
+  images: z.object({ stills: z.array(picture) }),
+})
+
+export type Episode = Awaited<ReturnType<typeof fetchEpisode>>
+
+/** One episode; its season gives the show around it and the neighbours. */
+export async function fetchEpisode(
+  id: number,
+  seasonNumber: number,
+  number: number,
+  session: Session,
+) {
+  const [season, episode] = await Promise.all([
+    fetchSeason(id, seasonNumber, session),
+    requestTmdb({
+      path: `/tv/${id}/season/${seasonNumber}/episode/${number}`,
+      params: {
+        append_to_response: 'credits,images',
+        include_image_language: 'en,null',
+      },
+      schema: episodeResponse,
+      cacheSeconds: DAY,
+      session,
+    }),
+  ])
+  const known = season.episodes.find((entry) => entry.number === number)
+  const toGuest = (person: z.output<typeof guest>) => ({
+    id: person.id,
+    name: person.name,
+    role: person.character || null,
+    photo: person.profile_path,
+  })
+  return {
+    show: season.show,
+    season: { number: season.number, name: season.name, poster: season.poster },
+    number,
+    // The season has the English texts where a translation is missing.
+    name: known?.name ?? episode.name,
+    overview: known?.overview ?? (episode.overview || null),
+    date: episode.air_date || null,
+    runtime: episode.runtime || null,
+    rating: episode.vote_count > 0 ? episode.vote_average : null,
+    votes: episode.vote_count,
+    still: episode.still_path,
+    stills: pictures(episode.images.stills, STILLS_SHOWN),
+    guests: episode.credits.guest_stars.map(toGuest),
+    cast: episode.credits.cast.slice(0, CAST_SHOWN).map(toGuest),
+    crew: mergeJobs(
+      episode.credits.crew
+        .filter(({ job }) => ['Director', 'Writer', 'Teleplay'].includes(job))
+        .map((member) => ({
+          id: member.id,
+          name: member.name,
+          job: jobName(member.job),
+          photo: member.profile_path,
+        })),
+    ),
+    previous:
+      season.episodes.findLast((entry) => entry.number < number)?.number ??
+      null,
+    next:
+      season.episodes.find((entry) => entry.number > number)?.number ?? null,
+  }
+}
+const STILLS_SHOWN = 12

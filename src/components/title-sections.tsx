@@ -14,17 +14,27 @@ export const sectionHeading = 'text-[clamp(2rem,4vw,3.5rem)]'
 export const textLink =
   'inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4 hover:decoration-4'
 
-export function Cast({ cast, more }: { cast: Credit[]; more: ReactNode }) {
+export function Cast({
+  cast,
+  more,
+  heading = m.cast(),
+  id = 'cast',
+}: {
+  cast: Credit[]
+  more?: ReactNode
+  heading?: string
+  id?: string
+}) {
   if (cast.length === 0) return null
   return (
-    <section aria-labelledby="cast" className="grid gap-6">
+    <section aria-labelledby={id} className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gutter">
-        <h2 id="cast" className={sectionHeading}>
-          {m.cast()}
+        <h2 id={id} className={sectionHeading}>
+          {heading}
         </h2>
         {more}
       </div>
-      <Scroller label={m.cast()}>
+      <Scroller label={heading}>
         {cast.map((person) => (
           <li
             key={person.id}

@@ -1,4 +1,4 @@
-import { type Filters, genres, type Kind } from '@/lib/browse'
+import { type Filters, genres, type Kind, type SubjectType } from '@/lib/browse'
 import { drawPoster, drawStill } from '@/samples/art'
 import below from '@/samples/deep.svg?url'
 import daylight from '@/samples/desert.svg?url'
@@ -192,6 +192,17 @@ function common(title: Sample) {
     backdrop: title.backdrop,
     // The video YouTube uses in its own player documentation.
     tagline: bare ? null : 'The last train knows the way.',
+    details: {
+      originalTitle: title.id % 3 === 0 ? 'Az utolsó vonat' : null,
+      language: title.id % 3 === 0 ? 'hu' : 'en',
+      countries: bare ? [] : ['SK', 'GB'],
+      status: bare ? null : 'Released',
+      studios: bare ? [] : [subject('studio', 1), subject('studio', 2)],
+      keywords: bare ? [] : [subject('keyword', 1), subject('keyword', 2)],
+      links: bare
+        ? []
+        : [{ name: 'IMDb', url: 'https://www.imdb.com/title/tt0000001' }],
+    },
     trailerKey: title.id % 2 && !bare ? 'M7lc1UVf-VE' : null,
     cast: bare ? [] : cast,
     availability: bare
@@ -208,6 +219,17 @@ function common(title: Sample) {
       .map(toListed),
   }
 }
+
+const subject = (type: SubjectType, id: number) => ({
+  type,
+  id,
+  name: {
+    studio: ['Coastline Pictures', 'Second Ferry Films'],
+    network: ['Channel Nine', 'Harbour TV'],
+    keyword: ['night train', 'small town'],
+  }[type][(id - 1) % 2],
+  logo: null,
+})
 
 const trilogy = { id: 1, name: 'The Coast Line Trilogy' }
 const seasonsOf = (show: Sample) =>
@@ -260,6 +282,12 @@ export const samples: Source = {
     return {
       ...common(film),
       kind: 'film',
+      budget: isBare(film) ? null : 4_200_000,
+      revenue: isBare(film) ? null : 31_500_000,
+      released: film.year ? `${film.year}-03-08` : null,
+      releases: film.year
+        ? [{ type: 'cinema', date: `${film.year}-03-21` }]
+        : [],
       collection: [1, 4, 9].includes(id) ? trilogy : null,
       crew: isBare(film)
         ? []
@@ -281,6 +309,7 @@ export const samples: Source = {
     return {
       ...common(show),
       kind: 'tv',
+      networks: isBare(show) ? [] : [subject('network', 1)],
       endYear: running || !show.year ? null : show.year + 3,
       inProduction: running,
       episodes: isBare(show) ? null : 26,
@@ -410,6 +439,9 @@ export const samples: Source = {
       birthplace: known ? 'Košice, Slovakia' : null,
       department: known ? 'Acting' : null,
       photo: person.photo,
+      otherNames: known ? [`${person.name} Jr.`] : [],
+      links: [],
+      photos: [],
       knownFor: known
         ? catalogue.film
             .slice(id - 1, id + 5)
@@ -467,16 +499,78 @@ export const samples: Source = {
     return ['CZ', 'DE', 'GB', 'SK', 'US']
   },
 
-  async search(query) {
-    const has = (name: string) =>
-      name.toLowerCase().includes(query.toLowerCase())
+  async search({ q = '', type }) {
+    const has = (name: string) => name.toLowerCase().includes(q.toLowerCase())
+    const wants = (kind: typeof type) => !type || type === kind
     return {
       titles: [...catalogue.film, ...catalogue.tv]
-        .filter((title) => has(title.title))
+        .filter((title) => has(title.title) && wants(title.kind))
         .map(toListed),
-      people: cast
-        .filter((person) => has(person.name))
-        .map((person) => ({ ...person, role: 'Acting' })),
+      people: wants('person')
+        ? cast
+            .filter((person) => has(person.name))
+            .map((person) => ({ ...person, role: 'Acting' }))
+        : [],
+      series:
+        wants('series') && has(trilogy.name)
+          ? [{ ...trilogy, poster: lighthouse }]
+          : [],
+      subjects:
+        type === 'studio' || type === 'keyword'
+          ? [subject(type, 1), subject(type, 2)].filter(({ name }) => has(name))
+          : [],
+      hasMore: false,
+    }
+  },
+
+  async subject(type, id) {
+    return subject(type, id)
+  },
+
+  async people(page) {
+    return { people: page === 1 ? cast : [], hasMore: false }
+  },
+
+  async reviews(kind, id) {
+    return {
+      ...toListed(find(kind, id)),
+      reviews: isBare(find(kind, id))
+        ? []
+        : [
+            {
+              id: 'a',
+              author: 'harbourmaster',
+              text: 'I missed my own stop because of this one. *Slow*, and all the better for it.',
+              date: '2026-02-11',
+              url: 'https://www.themoviedb.org',
+              rating: 8,
+            },
+          ],
+    }
+  },
+
+  async episode(id, season, number) {
+    const show = find('tv', id)
+    const { episodes, ...rest } = await samples.season(id, season)
+    const episode = episodes.find((entry) => entry.number === number)
+    if (!episode) throw new TmdbError('not_found', 'No such episode')
+    return {
+      show: rest.show,
+      season: { number: season, name: rest.name, poster: rest.poster },
+      number,
+      name: episode.name,
+      overview: episode.overview,
+      date: episode.date,
+      runtime: episode.runtime,
+      rating: episode.rating,
+      votes: 240,
+      still: episode.still,
+      stills: [],
+      guests: cast.slice(2, 5),
+      cast: isBare(show) ? [] : cast.slice(0, 4),
+      crew: [],
+      previous: number > 1 ? number - 1 : null,
+      next: number < episodes.length ? number + 1 : null,
     }
   },
 }

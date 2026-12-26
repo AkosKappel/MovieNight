@@ -9,7 +9,10 @@ export function getRouter() {
     scrollRestoration: true,
     defaultPreload: 'intent',
     defaultStaleTime: 5 * 60 * 1000,
-    defaultViewTransition: true,
+    // Only between pages: a transition would swallow clicks while filters or search change.
+    defaultViewTransition: {
+      types: ({ pathChanged }) => (pathChanged ? ['page'] : false),
+    },
     defaultNotFoundComponent: NotFoundPage,
     defaultErrorComponent: ErrorPage,
   })

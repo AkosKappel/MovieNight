@@ -10,6 +10,8 @@ import {
   image,
   jobName,
   mergeJobs,
+  picture,
+  pictures,
   videoLanguages,
   videos,
   yearOf,
@@ -104,11 +106,6 @@ function byDepartment(
     }))
 }
 
-const picture = z.object({
-  file_path: image,
-  width: z.number(),
-  height: z.number(),
-})
 const BACKDROPS_SHOWN = 40
 const POSTERS_SHOWN = 24
 
@@ -132,12 +129,6 @@ export async function fetchMedia(kind: Kind, id: number, session: Session) {
     cacheSeconds: DAY,
     session,
   })
-  const pictures = (list: z.output<typeof picture>[], count: number) =>
-    list
-      .slice(0, count)
-      .flatMap(({ file_path, width, height }) =>
-        file_path ? { image: file_path, width, height } : [],
-      )
   return {
     ...toSummary(kind, title),
     backdrops: pictures(title.images.backdrops, BACKDROPS_SHOWN),
@@ -145,5 +136,47 @@ export async function fetchMedia(kind: Kind, id: number, session: Session) {
     videos: title.videos.results
       .filter((video) => video.site === 'YouTube')
       .map(({ key, name, type }) => ({ key, name, type })),
+  }
+}
+
+export type Reviews = Awaited<ReturnType<typeof fetchReviews>>
+
+/** Reviews by TMDB's users. Nearly all are in English, so that is what we ask for. */
+export async function fetchReviews(kind: Kind, id: number, session: Session) {
+  const [title, reviews] = await Promise.all([
+    requestTmdb({
+      path: pathOf(kind, id),
+      schema: summary,
+      cacheSeconds: DAY,
+      session,
+    }),
+    requestTmdb({
+      path: `${pathOf(kind, id)}/reviews`,
+      schema: z.object({
+        results: z.array(
+          z.object({
+            id: z.string(),
+            author: z.string(),
+            content: z.string(),
+            created_at: z.string(),
+            url: z.string(),
+            author_details: z.object({ rating: z.number().nullish() }),
+          }),
+        ),
+      }),
+      cacheSeconds: DAY,
+      session: { ...session, locale: 'en' },
+    }),
+  ])
+  return {
+    ...toSummary(kind, title),
+    reviews: reviews.results.map((review) => ({
+      id: review.id,
+      author: review.author,
+      text: review.content,
+      date: review.created_at.slice(0, 10),
+      url: review.url,
+      rating: review.author_details.rating || null,
+    })),
   }
 }

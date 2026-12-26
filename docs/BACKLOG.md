@@ -38,8 +38,8 @@ Titles are films and TV shows.
 | S-03 | Title grid with "Load more" | P1 | Done | Fixed poster ratio, focus moves to the first new title, length and scroll position kept on return. 2026-12-26. The number of loaded pages is in the URL, at most 10. |
 | S-04 | People pages | P1 | Done | Portrait, biography, films and shows by role and year. 2026-12-26. |
 | S-05 | Home page | P1 | Done | Leads into the catalogue: trending, in cinemas, on TV, top rated, genres. 2026-12-26: interim page with three trending films. 2026-12-26: the full page replaced it. |
-| S-06 | Poster moves into the title page | P2 | To do | From every list, not only the home page. View transition, off with reduced motion. |
-| S-07 | Metadata, sitemap and canonical links | P2 | To do | Title and description per page; filtered views are not indexed. |
+| S-06 | Poster moves into the title page | P2 | Done | From every list, not only the home page. View transition, off with reduced motion. 2026-12-26. The clicked poster gets the transition's name; only page changes are animated. |
+| S-07 | Metadata, sitemap and canonical links | P2 | Done | Title and description per page; filtered views are not indexed. 2026-12-26. Canonical address, preview tags, structured data and a sitemap with the most sought titles. Lists narrowed by further filters are not indexed. |
 | S-08 | Lists | P1 | Done | Films: popular, top rated, in cinemas, upcoming. TV: popular, top rated, on air this week ([DEC-14](DECISIONS.md#dec-14-lists-are-filtered-views)). 2026-12-26. |
 | S-09 | TV show, season and episode pages | P1 | Done | Show page like the film page, plus seasons. Episodes are listed on the season page. 2026-12-26. |
 | S-10 | Full cast and crew | P1 | Done | Own page per title, crew by department. 2026-12-26. |
@@ -49,15 +49,15 @@ Titles are films and TV shows.
 | S-14 | Filter by streaming service | P1 | Done | Needs the region and services of F-05. 2026-12-26. One service or all of the visitor's own. Not offered for in cinemas and upcoming. |
 | S-15 | Check the catalogue with real data | P1 | Done | Built and tested with invented titles only. Needs the TMDB token. Check every list, filter, season page (`append_to_response=season/N` is not in the reference), search, long names and missing data. 2026-12-26. Every page works, seasons included. Changed after seeing real data: rankings need more votes, Slovak cinema lists use Czech dates ([DEC-16](DECISIONS.md#dec-16-czech-release-dates-for-slovakia)), soaps left out of TV lists, long galleries start folded. |
 | S-16 | Poster colours sooner on the first visit | P1 | Done | 2026-12-26. A small script in the page reads them before the app has loaded ([DEC-17](DECISIONS.md#dec-17-poster-colours-from-a-script-in-the-page)). |
-| S-17 | More about a title | P1 | To do | Everything TMDB knows and people look for: tagline, original title, status, release dates in the visitor's country, budget and revenue, studios, networks, countries, languages, themes, links to IMDb and official sites. |
-| S-18 | Pages for studios, networks and themes | P2 | To do | The browse page narrowed to one of them. Was idea I-08. |
-| S-19 | Popular people | P2 | To do | Page of its own, and a row on the home page. |
-| S-20 | Episode pages | P2 | To do | Description, guest cast, crew and pictures of one episode. |
-| S-21 | More about a person | P2 | To do | Photographs, other names, age, links. |
-| S-22 | Fuller home page | P2 | To do | Popular on the visitor's services, coming soon, popular people. |
-| S-23 | Fuller search | P2 | To do | Film series, studios and themes too, one kind at a time, more than the first 20 results. |
-| S-24 | Sort order and country filter | P2 | To do | Popularity, rating, newest, oldest. Country of origin. |
-| S-25 | Reviews | P3 | To do | Reviews written at TMDB, folded, with their author and a link. |
+| S-17 | More about a title | P1 | Done | Everything TMDB knows and people look for: tagline, original title, status, release dates in the visitor's country, budget and revenue, studios, networks, countries, languages, themes, links to IMDb and official sites. 2026-12-26. Section Details on every title page. |
+| S-18 | Pages for studios, networks and themes | P2 | Done | The browse page narrowed to one of them. Was idea I-08. 2026-12-26. Filters `studio`, `network` and `keyword` on the browse page. |
+| S-19 | Popular people | P2 | Done | Page of its own, and a row on the home page. 2026-12-26. |
+| S-20 | Episode pages | P2 | Done | Description, guest cast, crew and pictures of one episode. 2026-12-26. |
+| S-21 | More about a person | P2 | Done | Photographs, other names, age, links. 2026-12-26. |
+| S-22 | Fuller home page | P2 | Done | Popular on the visitor's services, coming soon, popular people. 2026-12-26. |
+| S-23 | Fuller search | P2 | Done | Film series, studios and themes too, one kind at a time, more than the first 20 results. 2026-12-26. |
+| S-24 | Sort order and country filter | P2 | Done | Popularity, rating, newest, oldest. Country of origin. 2026-12-26. |
+| S-25 | Reviews | P3 | Done | Reviews written at TMDB, folded, with their author and a link. 2026-12-26. Page of its own, in English only. |
 
 ## Phase 3: Library
 

@@ -44,6 +44,25 @@ test('combines a list with filters', () => {
   })
 })
 
+test('orders by date without unreleased titles, inside a decade too', () => {
+  expect(
+    discoverParams(
+      'film',
+      { sort: 'newest', decade: 2020, studio: 5 },
+      'SK',
+      today,
+    ),
+  ).toMatchObject({
+    sort_by: 'primary_release_date.desc',
+    'primary_release_date.gte': '2020-01-01',
+    'primary_release_date.lte': '2026-12-26',
+    with_companies: '5',
+  })
+  expect(
+    discoverParams('tv', { list: 'top-rated', sort: 'oldest' }, 'SK', today),
+  ).toMatchObject({ sort_by: 'vote_average.desc' })
+})
+
 test('any of the chosen services will do, in the region of the visitor', () => {
   expect(
     discoverParams('film', { services: [8, 337] }, 'SK', today),

@@ -14,7 +14,12 @@ export const Route = createFileRoute('/collection/$id')({
   beforeLoad: requireId,
   loader: ({ params: { id } }) => getCollection({ data: id }),
   head: ({ loaderData }) =>
-    loaderData ? pageHead(loaderData.name, { text: loaderData.overview }) : {},
+    loaderData
+      ? pageHead(loaderData.name, {
+          path: `/collection/${loaderData.id}`,
+          text: loaderData.overview,
+        })
+      : {},
   component: CollectionPage,
 })
 

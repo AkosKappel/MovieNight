@@ -305,5 +305,109 @@
   "no_date": "Még nincs dátum",
   "rated_value": "értékelés: {rating}",
   "unit_hours": "{count} óra",
-  "unit_minutes": "{count} perc"
+  "unit_minutes": "{count} perc",
+  "details": "Részletek",
+  "detail_original_title": "Eredeti cím",
+  "detail_status": "Állapot",
+  "detail_language": "Eredeti nyelv",
+  "detail_countries": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ország",
+        "countPlural=*": "Országok"
+      }
+    }
+  ],
+  "detail_studios": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Stúdió",
+        "countPlural=*": "Stúdiók"
+      }
+    }
+  ],
+  "detail_networks": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Csatorna",
+        "countPlural=*": "Csatornák"
+      }
+    }
+  ],
+  "detail_budget": "Költségvetés",
+  "detail_revenue": "Bevétel",
+  "detail_first_release": "Világpremier",
+  "release_cinema": "A mozikban",
+  "release_digital": "Digitális megjelenés",
+  "release_physical": "Lemezen",
+  "release_tv": "A tévében",
+  "detail_whole_show": "A teljes sorozat",
+  "detail_elsewhere": "Máshol a weben",
+  "detail_official_site": "Hivatalos oldal",
+  "detail_themes": "Témák",
+  "status_released": "Bemutatva",
+  "status_planned": "Tervezett",
+  "status_rumored": "Pletyka",
+  "status_in_production": "Gyártás alatt",
+  "status_post_production": "Utómunka alatt",
+  "status_canceled": "Törölve",
+  "status_returning": "Új évaddal visszatér",
+  "status_ended": "Befejeződött",
+  "status_pilot": "Próbaepizód",
+  "reviews": "Kritikák",
+  "reviews_read": "Kritikák olvasása",
+  "reviews_empty": "A TMDB-n még senki sem írt kritikát.",
+  "reviews_source": "A TMDB felhasználóitól, angolul.",
+  "reviews_original": "Elolvasom a TMDB-n",
+  "sort": "Sorrend",
+  "sort_popular": "Legnépszerűbb",
+  "sort_newest": "Legújabb elöl",
+  "sort_oldest": "Legrégebbi elöl",
+  "sort_revenue": "Legnagyobb bevétel",
+  "filter_country": "Ország",
+  "filter_country_any": "Bármely ország",
+  "subject_studio": "Stúdió",
+  "subject_network": "Csatorna",
+  "subject_keyword": "Téma",
+  "search_kinds": "Találat típusa",
+  "search_all": "Minden",
+  "search_series": "Filmsorozatok",
+  "search_studios": "Stúdiók",
+  "search_themes": "Témák",
+  "people_popular": "Népszerű emberek",
+  "people_intro": "A most legtöbbet keresett színészek és alkotók.",
+  "person_age_born": "{date}, {count} éves",
+  "person_age_died": "{date}, {count} évesen",
+  "person_other_names": "Más néven",
+  "person_photos": "Fényképek",
+  "person_photo_alt": "{number}. fénykép",
+  "home_upcoming": "Hamarosan a mozikban",
+  "home_upcoming_all": "Minden közelgő film",
+  "home_mine": "Az Ön szolgáltatóin",
+  "home_mine_all": "Minden, ami streamelhető",
+  "home_people_all": "További emberek",
+  "episode_heading": "{season}. évad, {episode}. rész",
+  "episode_guests": "Vendégszereplők",
+  "episode_previous": "Előző epizód",
+  "episode_next": "Következő epizód",
+  "episode_date": "Bemutató",
+  "episode_no_overview": "A TMDB-n még nincs leírás erről az epizódról."
 }

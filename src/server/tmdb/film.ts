@@ -5,6 +5,7 @@ import {
   appendFor,
   availabilityIn,
   DAY,
+  details,
   genre,
   image,
   jobName,
@@ -13,6 +14,7 @@ import {
   pickTrailer,
   readable,
   textsOf,
+  toDetails,
   toListed,
   translations,
   videoLanguages,
@@ -47,6 +49,11 @@ export const results = z.object({ results: z.array(listed) })
 const filmResponse = z.object({
   id: z.number(),
   title: z.string(),
+  original_title: z.string(),
+  budget: z.number(),
+  revenue: z.number(),
+  ...details,
+  keywords: z.object({ keywords: z.array(genre) }),
   overview: z.string().nullable(),
   release_date: z.string().nullish(),
   runtime: z.number().nullable(),
@@ -64,7 +71,13 @@ const filmResponse = z.object({
     results: z.array(
       z.object({
         iso_3166_1: z.string(),
-        release_dates: z.array(z.object({ certification: z.string() })),
+        release_dates: z.array(
+          z.object({
+            certification: z.string(),
+            type: z.number(),
+            release_date: z.string(),
+          }),
+        ),
       }),
     ),
   }),
@@ -87,7 +100,7 @@ export async function fetchFilm(id: number, region: string, session: Session) {
     params: {
       append_to_response: appendFor(
         session,
-        'credits,videos,release_dates,watch/providers,recommendations',
+        'credits,videos,release_dates,watch/providers,recommendations,keywords,external_ids',
       ),
       ...videoLanguages(session),
     },
@@ -102,10 +115,23 @@ export async function fetchFilm(id: number, region: string, session: Session) {
     (english) => fetchRecommendations(`/movie/${id}`, english),
   )
 
+  const texts = textsOf(film.title, film, film.translations)
+
   return {
     kind: 'film' as const,
     id: film.id,
-    ...textsOf(film.title, film, film.translations),
+    ...texts,
+    details: toDetails(
+      film,
+      texts.title,
+      film.original_title,
+      film.keywords.keywords,
+    ),
+    // TMDB uses 0 for unknown sums as well.
+    budget: film.budget || null,
+    revenue: film.revenue || null,
+    releases: releasesIn(region, film.release_dates.results),
+    released: film.release_date || null,
     year: yearOf(film.release_date),
     // TMDB uses 0 for an unknown length and for a film nobody has rated.
     runtime: film.runtime || null,
@@ -157,6 +183,35 @@ export function toCastCredit(
     role: person.character || null,
     photo: person.profile_path,
   }
+}
+
+const releaseTypes = {
+  2: 'cinema',
+  3: 'cinema',
+  4: 'digital',
+  5: 'physical',
+  6: 'tv',
+} as const
+export type ReleaseType = (typeof releaseTypes)[keyof typeof releaseTypes]
+
+/** The first date of each kind of release in a country. */
+export function releasesIn(
+  region: string,
+  results: z.output<typeof filmResponse>['release_dates']['results'],
+) {
+  const releases = new Map<ReleaseType, string>()
+  const dates =
+    results.find((country) => country.iso_3166_1 === region)?.release_dates ??
+    []
+  for (const { type, release_date } of dates.toSorted((a, b) =>
+    a.release_date.localeCompare(b.release_date),
+  )) {
+    const name = releaseTypes[type as keyof typeof releaseTypes]
+    if (name && !releases.has(name)) {
+      releases.set(name, release_date.slice(0, 10))
+    }
+  }
+  return [...releases].map(([type, date]) => ({ type, date }))
 }
 
 function certificationIn(

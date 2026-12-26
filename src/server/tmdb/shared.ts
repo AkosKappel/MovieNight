@@ -15,6 +15,26 @@ export const image = z
     path ? `https://image.tmdb.org/t/p/{size}${path}` : null,
   )
 
+export const picture = z.object({
+  file_path: image,
+  width: z.number(),
+  height: z.number(),
+})
+export interface Picture {
+  image: string
+  width: number
+  height: number
+}
+export const pictures = (
+  list: z.output<typeof picture>[],
+  count: number,
+): Picture[] =>
+  list
+    .slice(0, count)
+    .flatMap(({ file_path, width, height }) =>
+      file_path ? { image: file_path, width, height } : [],
+    )
+
 export const genre = z.object({ id: z.number(), name: z.string() })
 
 /** An entry of any TMDB list. Films have a title and a release date, shows a name and a first air date. */
@@ -195,6 +215,85 @@ export function pickTrailer(
     trailers[0]
   return pick?.key ?? null
 }
+
+/** A studio or network. */
+export const company = z.object({
+  id: z.number(),
+  name: z.string(),
+  logo_path: image,
+})
+export const toCompany = (entry: z.output<typeof company>): Service => ({
+  id: entry.id,
+  name: entry.name,
+  logo: entry.logo_path,
+})
+
+export const externalIds = z.object({
+  imdb_id: z.string().nullish(),
+  wikidata_id: z.string().nullish(),
+  facebook_id: z.string().nullish(),
+  instagram_id: z.string().nullish(),
+  twitter_id: z.string().nullish(),
+  youtube_id: z.string().nullish(),
+  tiktok_id: z.string().nullish(),
+})
+
+export interface ExternalLink {
+  /** Null for the official site, which has no name of its own. */
+  name: string | null
+  url: string
+}
+
+/** Pages about a title or person elsewhere. */
+export function linksOf(
+  kind: 'title' | 'name',
+  homepage: string | null | undefined,
+  ids: z.output<typeof externalIds>,
+): ExternalLink[] {
+  const link = (name: string, start: string, id: string | null | undefined) =>
+    id ? [{ name, url: start + encodeURIComponent(id) }] : []
+  return [
+    // TMDB's users type this address, so anything but a web page is left out.
+    ...(homepage && /^https?:\/\//.test(homepage)
+      ? [{ name: null, url: homepage }]
+      : []),
+    ...link('IMDb', `https://www.imdb.com/${kind}/`, ids.imdb_id),
+    ...link('Instagram', 'https://www.instagram.com/', ids.instagram_id),
+    ...link('Facebook', 'https://www.facebook.com/', ids.facebook_id),
+    ...link('X', 'https://x.com/', ids.twitter_id),
+    ...link('TikTok', 'https://www.tiktok.com/@', ids.tiktok_id),
+    ...link('Wikidata', 'https://www.wikidata.org/wiki/', ids.wikidata_id),
+  ]
+}
+
+/** What the details of films and shows have in common. */
+export const details = {
+  homepage: z.string().nullish(),
+  original_language: z.string(),
+  origin_country: z.array(z.string()).nullish(),
+  production_companies: z.array(company),
+  status: z.string().nullish(),
+  tagline: z.string().nullish(),
+  external_ids: externalIds,
+}
+
+export function toDetails(
+  title: z.output<z.ZodObject<typeof details>>,
+  shownTitle: string,
+  originalTitle: string,
+  keywords: z.output<typeof genre>[],
+) {
+  return {
+    originalTitle: originalTitle === shownTitle ? null : originalTitle,
+    language: title.original_language,
+    countries: title.origin_country ?? [],
+    status: title.status || null,
+    studios: title.production_companies.map(toCompany),
+    keywords: keywords.slice(0, KEYWORDS_SHOWN),
+    links: linksOf('title', title.homepage, title.external_ids),
+  }
+}
+const KEYWORDS_SHOWN = 16
 
 export const provider = z.object({
   provider_id: z.number(),

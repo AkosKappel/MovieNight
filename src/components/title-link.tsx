@@ -22,6 +22,16 @@ export function TitleLink({
       to={title.kind === 'film' ? '/film/$id' : '/tv/$id'}
       params={{ id: title.id }}
       className={className}
+      // The poster travels to the title's page. Only the one clicked gets the name,
+      // because a page can show a title twice.
+      onClick={(event) => {
+        const poster = event.currentTarget
+          .closest('li, article')
+          ?.querySelector<HTMLElement>('[data-art]')
+        if (poster) {
+          poster.style.viewTransitionName = `poster-${title.kind}-${title.id}`
+        }
+      }}
     >
       {children}
     </Link>

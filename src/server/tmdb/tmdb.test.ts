@@ -15,7 +15,18 @@ const service = (id: number, priority: number) => ({
   logo_path: null,
   display_priority: priority,
 })
+const details = {
+  original_language: 'en',
+  production_companies: [{ id: 5, name: 'Coastline Pictures' }],
+  external_ids: { imdb_id: 'tt0000001' },
+  homepage: 'javascript:alert(1)',
+}
 const lighthouse = {
+  ...details,
+  original_title: 'The Lighthouse Timetable',
+  budget: 0,
+  revenue: 31_500_000,
+  keywords: { keywords: [{ id: 1, name: 'night train' }] },
   id: 1,
   title: 'The Lighthouse Timetable',
   overview: 'A station keeper follows the last train.',
@@ -83,7 +94,16 @@ const lighthouse = {
     results: [
       {
         iso_3166_1: 'SK',
-        release_dates: [{ certification: '' }, { certification: '12' }],
+        release_dates: [
+          { certification: '', type: 4, release_date: '2020-01-05T00:00:00Z' },
+          {
+            certification: '12',
+            type: 3,
+            release_date: '2019-05-02T00:00:00Z',
+          },
+          { certification: '', type: 2, release_date: '2019-04-30T00:00:00Z' },
+          { certification: '', type: 1, release_date: '2019-02-01T00:00:00Z' },
+        ],
       },
     ],
   },
@@ -122,6 +142,17 @@ test('turns the TMDB answer into our own film', async () => {
     backdrop: null,
     year: 2019,
     certification: '12',
+    budget: null,
+    revenue: 31_500_000,
+    releases: [
+      { type: 'cinema', date: '2019-04-30' },
+      { type: 'digital', date: '2020-01-05' },
+    ],
+    details: {
+      originalTitle: null,
+      studios: [{ id: 5, name: 'Coastline Pictures', logo: null }],
+      links: [{ name: 'IMDb', url: 'https://www.imdb.com/title/tt0000001' }],
+    },
     trailerKey: 'official',
     availability: {
       stream: [{ id: 1 }, { id: 2 }],
@@ -229,9 +260,10 @@ test('separates titles from people in a search', async () => {
         { id: 2, media_type: 'person', name: 'Ilse Marlow' },
         { id: 3, media_type: 'collection', name: 'Something new' },
       ],
+      total_pages: 1,
     }),
   )
-  expect(await fetchSearch('e', session)).toMatchObject({
+  expect(await fetchSearch({ q: 'e' }, session)).toMatchObject({
     titles: [{ kind: 'tv', title: 'Ferry Street' }],
     people: [{ id: 2, name: 'Ilse Marlow' }],
   })
@@ -273,6 +305,10 @@ const season = {
   poster_path: null,
 }
 const ferryStreet = {
+  ...details,
+  original_name: 'Kompová ulica',
+  networks: [{ id: 7, name: 'Harbour TV' }],
+  keywords: { results: [] },
   id: 1,
   name: 'Ferry Street',
   overview: '',
@@ -361,6 +397,9 @@ test('sorts the work of a person', async () => {
       id: 1,
       name: 'Ilse Marlow',
       known_for_department: 'Directing',
+      also_known_as: [],
+      external_ids: {},
+      images: { profiles: [] },
       combined_credits: {
         cast: [{ ...film(1, '2001', 900), character: 'Ada' }],
         crew: [

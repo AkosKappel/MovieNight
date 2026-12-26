@@ -1,7 +1,13 @@
 import { z } from 'zod'
 
 import { m } from '@/paraglide/messages.js'
-import { byName, capitalize, intlLocale, languageName } from './format'
+import {
+  byName,
+  capitalize,
+  intlLocale,
+  languageName,
+  regionName,
+} from './format'
 
 export type Kind = 'film' | 'tv'
 
@@ -86,6 +92,14 @@ export const languageList = () =>
     .map((code) => ({ code, name: capitalize(languageName(code)) }))
     .sort(byName)
 
+const countryCodes = [
+  ...['AR', 'AT', 'AU', 'BE', 'BR', 'CA', 'CH', 'CN', 'CZ', 'DE', 'DK', 'ES'],
+  ...['FI', 'FR', 'GB', 'HK', 'HU', 'IE', 'IL', 'IN', 'IR', 'IT', 'JP', 'KR'],
+  ...['MX', 'NL', 'NO', 'NZ', 'PL', 'PT', 'RO', 'SE', 'SK', 'TR', 'UA', 'US'],
+]
+export const countryList = () =>
+  countryCodes.map((code) => ({ code, name: regionName(code) })).sort(byName)
+
 export const MAX_PAGES = 10
 
 // Anything invalid in the address is ignored. A missing value means the default.
@@ -94,7 +108,13 @@ const optional = <T extends z.ZodType>(schema: T) =>
 const oneOf = (allowed: number[]) =>
   optional(z.number().refine((value) => allowed.includes(value)))
 
+const sorts = ['newest', 'oldest', 'revenue'] as const
+const id = optional(z.number().int().positive())
+
 const shared = {
+  studio: id,
+  keyword: id,
+  country: optional(z.enum(countryCodes)),
   services: optional(z.array(z.number().int().positive()).min(1).max(50)),
   decade: oneOf(decades),
   rating: oneOf(ratings),
@@ -105,10 +125,13 @@ export const filmFilters = z.object({
   list: optional(z.enum(['top-rated', 'in-cinemas', 'upcoming'])),
   genre: oneOf(Object.keys(genres.film).map(Number)),
   length: optional(z.enum(['short', 'medium', 'long'])),
+  sort: optional(z.enum(sorts)),
   ...shared,
 })
 export const tvFilters = z.object({
   list: optional(z.enum(['top-rated', 'on-air'])),
+  sort: optional(z.enum(['newest', 'oldest'])),
+  network: id,
   genre: oneOf(Object.keys(genres.tv).map(Number)),
   ...shared,
 })
@@ -123,7 +146,41 @@ export interface Filters {
   /** Streaming services, any of which will do. */
   services?: number[]
   pages?: number
+  sort?: (typeof sorts)[number]
+  /** Code of the country of origin. */
+  country?: string
+  studio?: number
+  network?: number
+  keyword?: number
 }
+
+export const subjectTypes = ['studio', 'network', 'keyword'] as const
+export type SubjectType = (typeof subjectTypes)[number]
+
+/** What the list is about, such as one studio. */
+export function subjectOf(filters: Filters) {
+  const type = subjectTypes.find((name) => filters[name])
+  return type && { type, id: filters[type] as number }
+}
+
+/** The other lists have an order of their own. */
+export const allowsSort = ({ list }: Filters) => !list || list === 'popular'
+
+export const searchTypes = [
+  'film',
+  'tv',
+  'person',
+  'series',
+  'studio',
+  'keyword',
+] as const
+export const searchFilters = z.object({
+  // A film can be called 1917, which the router reads as a number.
+  q: optional(z.coerce.string().trim().max(100)),
+  type: optional(z.enum(searchTypes)),
+  pages: optional(z.number().int().min(2).max(MAX_PAGES)),
+})
+export type Search = z.output<typeof searchFilters>
 
 /** These lists are about release dates already. */
 export const allowsDecade = ({ list }: Filters) => !list || list === 'top-rated'

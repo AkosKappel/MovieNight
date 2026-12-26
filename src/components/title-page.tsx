@@ -12,6 +12,7 @@ import { LightsDown } from './lights-down'
 import { Poster } from './poster'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
+import { TitleDetails } from './title-details'
 import { Cast, SimilarTitles, textLink, WhereToWatch } from './title-sections'
 import { VideoTile } from './video-tile'
 
@@ -56,7 +57,12 @@ export function TitlePage({
             <h1 className="text-[clamp(3rem,8vw,8.5rem)] leading-[0.88] tracking-[-0.055em] [overflow-wrap:anywhere] hyphens-auto">
               {title.title}
             </h1>
-            <p className="mt-7 max-w-[54ch] text-[clamp(1.125rem,1.6vw,1.375rem)] leading-[1.42] text-pretty">
+            {title.tagline && (
+              <p className="mt-6 max-w-[34ch] text-[clamp(1.375rem,2.4vw,2.125rem)] leading-[1.15] font-bold tracking-[-0.025em] text-balance">
+                {title.tagline}
+              </p>
+            )}
+            <p className="mt-6 max-w-[54ch] text-[clamp(1.125rem,1.6vw,1.375rem)] leading-[1.42] text-pretty">
               {title.overview ??
                 (isFilm
                   ? m.title_no_overview_film()
@@ -150,6 +156,7 @@ export function TitlePage({
               </Link>
             }
           />
+          <TitleDetails title={title} />
           <SimilarTitles titles={title.similar} />
         </div>
       </main>

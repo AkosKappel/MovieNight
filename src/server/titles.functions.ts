@@ -2,7 +2,13 @@ import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 
-import { filmFilters, tvFilters } from '@/lib/browse'
+import {
+  filmFilters,
+  MAX_PAGES,
+  searchFilters,
+  subjectOf,
+  tvFilters,
+} from '@/lib/browse'
 import { readSettings, settings, writeSettings } from './settings'
 import { getSource, type Source } from './source'
 import { TmdbError } from './tmdb/client'
@@ -57,6 +63,33 @@ export const getMedia = createServerFn({ method: 'GET' })
   .validator(title)
   .handler(({ data }) => find((source) => source.media(data.kind, data.id)))
 
+export const getEpisode = createServerFn({ method: 'GET' })
+  .validator(
+    z.object({ show: id, season: z.number().int().min(0), number: id }),
+  )
+  .handler(({ data }) =>
+    find((source) => source.episode(data.show, data.season, data.number)),
+  )
+
+export const getReviews = createServerFn({ method: 'GET' })
+  .validator(title)
+  .handler(({ data }) => find((source) => source.reviews(data.kind, data.id)))
+
+export const getPeople = createServerFn({ method: 'GET' })
+  .validator(z.number().int().min(1).max(MAX_PAGES))
+  .handler(async ({ data: pages }) => {
+    const source = await getSource()
+    const answers = await Promise.all(
+      Array.from({ length: pages }, (_, i) => source.people(i + 1)),
+    )
+    const people = answers.flatMap((answer) => answer.people)
+    return {
+      // Someone can move to the next page between two requests.
+      people: [...new Map(people.map((one) => [one.id, one])).values()],
+      hasMore: pages < MAX_PAGES && answers[pages - 1].hasMore,
+    }
+  })
+
 export const getTitles = createServerFn({ method: 'GET' })
   .validator(
     z.discriminatedUnion('kind', [
@@ -67,31 +100,43 @@ export const getTitles = createServerFn({ method: 'GET' })
   .handler(async ({ data }) => {
     const source = await getSource()
     const { region, services } = readSettings()
-    const [result, available] = await Promise.all([
+    const about = subjectOf(data.filters)
+    const [result, available, subject] = await Promise.all([
       source.titles(data.kind, data.filters, region),
       source.services(region),
+      about ? find(() => source.subject(about.type, about.id)) : null,
     ])
-    return { ...result, available, mine: services }
+    return { ...result, available, subject, mine: services }
   })
 
 export const searchAll = createServerFn({ method: 'GET' })
-  .validator(z.string().trim().min(1).max(100))
+  .validator(searchFilters.extend({ q: z.string().trim().min(1).max(100) }))
   .handler(async ({ data }) => (await getSource()).search(data))
 
 export const getHome = createServerFn({ method: 'GET' }).handler(async () => {
   const source = await getSource()
-  const { region } = readSettings()
-  const [trending, cinemas, onAir, topRated] = await Promise.all([
-    source.trending(),
-    source.titles('film', { list: 'in-cinemas' }, region),
-    source.titles('tv', { list: 'on-air' }, region),
-    source.titles('film', { list: 'top-rated' }, region),
-  ])
+  const { region, services } = readSettings()
+  const [trending, cinemas, onAir, topRated, upcoming, people, mine] =
+    await Promise.all([
+      source.trending(),
+      source.titles('film', { list: 'in-cinemas' }, region),
+      source.titles('tv', { list: 'on-air' }, region),
+      source.titles('film', { list: 'top-rated' }, region),
+      source.titles('film', { list: 'upcoming' }, region),
+      source.people(1),
+      services.length > 0
+        ? source.titles('film', { services }, region)
+        : { titles: [] },
+    ])
   return {
     trending: trending.slice(0, 3),
     cinemas: cinemas.titles.slice(0, HOME_STRIP),
     onAir: onAir.titles.slice(0, HOME_STRIP),
     topRated: topRated.titles.slice(0, HOME_RANKING),
+    upcoming: upcoming.titles.slice(0, HOME_STRIP),
+    people: people.people.slice(0, HOME_STRIP),
+    mine: mine.titles.slice(0, HOME_STRIP),
+    services,
   }
 })
 
