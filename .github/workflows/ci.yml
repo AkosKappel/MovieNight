@@ -29,9 +29,10 @@ jobs:
       # Only what the app ships; Dependabot covers the tools.
       - run: pnpm audit --prod --audit-level high
       - run: pnpm check
+      # Also writes the Cloudflare types that the type check needs.
+      - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
 
   # Both run against a build with invented titles, so no TMDB token is needed.
   e2e:

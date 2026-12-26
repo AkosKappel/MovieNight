@@ -1,11 +1,34 @@
 @import "tailwindcss";
 @import "@fontsource-variable/familjen-grotesk";
 
+/* Arial in the measures of Familjen Grotesk, so that lines break in the same
+   places while the font is on its way. */
+@font-face {
+  font-family: "Familjen Fallback";
+  font-weight: 400 600;
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 97%;
+  ascent-override: 106%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Familjen Fallback";
+  font-weight: 700;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 93%;
+  ascent-override: 111%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
 /* The app itself is neutral: `ground`. A film brings `film`, `film-ink` and
    `film-deep`, read from its poster (src/lib/palette.ts). Until they are known,
    and without a poster, the neutral values below apply. */
 @theme inline {
-  --font-sans: "Familjen Grotesk Variable", system-ui, sans-serif;
+  --font-sans:
+    "Familjen Grotesk Variable", "Familjen Fallback", system-ui, sans-serif;
   --color-ground: light-dark(#ffffff, #161316);
   --color-ground-ink: light-dark(#141014, #f6f2f5);
   --color-chip: light-dark(#f0eeef, #2a262a);

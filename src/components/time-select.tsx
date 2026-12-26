@@ -28,7 +28,8 @@ export function TimeSelect({
       label={label}
       value={value}
       Icon={Clock}
-      className="min-h-12 tabular-nums"
+      // Keeps its width until the browser has said what time it is.
+      className="min-h-12 tabular-nums *:[span]:min-w-[5ch]"
       options={[
         ...(none ? [{ value: '', label: none }] : []),
         ...times.map((time) => ({ value: time, label: time })),

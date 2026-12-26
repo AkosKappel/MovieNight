@@ -8,6 +8,8 @@ export function imageUrl(image: string, size: ImageSize) {
 }
 
 export function imageSet(image: string, sizes: WidthSize[]) {
+  // The invented titles have one drawing for all sizes.
+  if (!image.includes('{size}')) return undefined
   return sizes
     .map((size) => `${imageUrl(image, size)} ${size.slice(1)}w`)
     .join(', ')

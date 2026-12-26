@@ -1,3 +1,5 @@
+import './lib/zod'
+
 import { createRouter } from '@tanstack/react-router'
 
 import { createIsomorphicFn } from '@tanstack/react-start'

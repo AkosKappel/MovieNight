@@ -1,3 +1,5 @@
+import latinExt from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-ext-wght-normal.woff2?url'
+import latin from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url'
 import {
   createRootRoute,
   HeadContent,
@@ -46,6 +48,11 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      // Else the browser learns of the font only from the style sheet, and text jumps.
+      ...(getLocale() === 'en' ? [latin] : [latin, latinExt]).map((href) => ({
+        ...{ rel: 'preload', as: 'font', type: 'font/woff2', href },
+        crossOrigin: 'anonymous' as const,
+      })),
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
