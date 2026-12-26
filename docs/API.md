@@ -1,0 +1,101 @@
+# API
+
+## Terms
+
+Checked 2026-12-26 against the [TMDB API terms](https://www.themoviedb.org/api-terms-of-use). Read them again before launch.
+
+| Rule | What it means here |
+| --- | --- |
+| No use in connection with machine learning or AI applications | No AI features of any kind |
+| No commercial use without an agreement | No ads, payments or affiliate links |
+| No caching beyond 6 months | Applies to the server cache and to the library in the browser |
+| Attribution | TMDB logo, less prominent than ours and unaltered, plus the notice below |
+| JustWatch must be credited for availability | Shown wherever providers are shown |
+
+Notice: "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
+
+Logos: <https://www.themoviedb.org/about/logos-attribution>
+
+## TMDB basics
+
+- Base address `https://api.themoviedb.org/3`, header `Authorization: Bearer <token>`.
+- Limit: roughly 40 requests per second, subject to change. On a `429`, wait and retry once, then show an error.
+- `append_to_response` adds further answers about the same film or person to one request, separated by commas.
+- Images: `https://image.tmdb.org/t/p/<size><file_path>`. Take the sizes from `/configuration`.
+- When `append_to_response` includes images, `language` filters them; `include_image_language` widens the choice.
+- Docs index for agents: <https://developer.themoviedb.org/llms.txt>. Adding `.md` to a docs address gives Markdown.
+
+## TMDB endpoints
+
+Cache times are starting points.
+
+| Endpoint | For | Cache |
+| --- | --- | --- |
+| `/movie/{id}` with `credits,videos,release_dates,watch/providers,recommendations,keywords` | Film page | 1 day |
+| `/collection/{id}` | Film series | 7 days |
+| `/person/{id}` with `movie_credits` | People, six degrees | 7 days |
+| `/search/movie`, `/search/person` | Search | 1 hour |
+| `/discover/movie` | Discover, Tonight, double bill | 6 hours |
+| `/trending/movie/week` | Home | 6 hours |
+| `/genre/movie/list`, `/configuration` | Names, image sizes | 7 days |
+| `/watch/providers/movie`, `/watch/providers/regions` | Service and region choice | 7 days |
+
+Parameters of `/discover/movie` we plan to use, all confirmed in the reference:
+
+| Parameter | Use |
+| --- | --- |
+| `with_runtime.gte`, `with_runtime.lte` | Fits the evening |
+| `watch_region`, `with_watch_providers`, `with_watch_monetization_types` | On the user's services. Providers need `watch_region` |
+| `with_genres`, `without_genres`, `with_keywords`, `without_keywords` | Moods, vetoes |
+| `with_people`, `with_crew`, `with_cast` | Double bill |
+| `vote_count.gte`, `vote_average.gte` | Leaves out films with a handful of votes |
+| `primary_release_date.gte`, `primary_release_date.lte`, `with_original_language` | Filters |
+| `certification_country`, `certification.lte` | Age limit |
+| `sort_by`, `page` | Order, more results |
+
+For lists such as providers, a comma means AND and a pipe (`|`) means OR. "On any of my services" needs the pipe.
+
+## Our server functions
+
+Draft. All read-only except `createRoom`.
+
+| Function | Input | Returns |
+| --- | --- | --- |
+| `getFilm` | film ID, region | Film page data |
+| `getPerson` | person ID | Person and films |
+| `search` | text | Up to 8 films and people |
+| `discover` | filters, page | Film cards, whether there are more |
+| `getTonight` | time window, region, services, mood, excluded IDs, seed | Three picks with reasons, or what to relax |
+| `getDoubleBill` | the same, optional first film | Two films, the link, the timetable |
+| `matchFilms` | up to 20 titles with years | Candidates per title (Letterboxd import) |
+| `createRoom` | region | Room code, host token |
+
+Errors have a code (`not_found`, `rate_limited`, `upstream`, `invalid`); the interface owns the wording.
+
+## Room protocol
+
+Draft. JSON over one WebSocket per participant, validated with Zod on both sides. Address: `/rooms/{code}/socket`.
+
+Phases: `lobby` → `voting` → `result`. The host can return from `result` to `lobby` for another round.
+
+| From the client | Contents | Allowed |
+| --- | --- | --- |
+| `join` | name, token if returning | Always first |
+| `preferences` | services, latest end, vetoed genres | `lobby` |
+| `start` | none | `lobby`, host |
+| `vote` | film ID, yes or no | `voting`; can be changed until finished |
+| `finish` | none | `voting` |
+| `again` | none | `result`, host |
+
+| From the server | Contents |
+| --- | --- |
+| `state` | Full snapshot for this participant: phase, people with name and progress, films, own votes, result |
+| `error` | Code; the connection stays open unless the room is gone or full |
+
+- The server answers every change with a new `state` for everyone. Snapshots are small and make reconnecting the same as joining.
+- Others' votes are never sent. After voting, the result has the matched film, or the closest films with the number of yes votes.
+- In a room of two, "one yes" gives the other vote away. The no-match result therefore hides counts for two people.
+- If the host leaves, the person who joined next becomes host.
+- Someone disconnected for over 2 minutes no longer blocks the result.
+
+Starting limits: 8 people, 12 films, names up to 24 characters, messages up to 1 KB, 24 hours of life.

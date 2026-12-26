@@ -1,0 +1,108 @@
+# Architecture
+
+Planned structure as of 2026-12-26. Nothing here is built yet; correct it as the code takes shape.
+
+## Overview
+
+```mermaid
+flowchart LR
+  browser["Browser<br>React, TanStack Query"] <--> library[("Library<br>IndexedDB, Dexie")]
+  browser -->|server functions| worker["Cloudflare Worker<br>TanStack Start"]
+  worker --> cache[("Cache")]
+  worker -->|token| tmdb["TMDB API"]
+  browser -->|images| images["image.tmdb.org"]
+  browser <-->|WebSocket| room["Room<br>Durable Object, SQLite"]
+  worker --> room
+```
+
+One Worker serves the app, the server functions and the room class. Its entry file (`src/server.ts`) passes requests to TanStack Start and exports the Durable Object.
+
+## Where state lives
+
+| State | Place |
+| --- | --- |
+| Filters, search, the Tonight question | URL |
+| Film data from the server | TanStack Query |
+| Library, settings | Dexie |
+| Room | Its Durable Object; the browser only shows the last snapshot |
+| Open dialogs and the like | React state |
+
+This covers everything, so there is no separate state library.
+
+## Code layout
+
+```text
+src/
+  routes/        pages and their loaders
+  components/    shared interface parts
+  features/      tonight, rooms, library, import: logic with its own components
+  server/        TMDB client, caching, room Durable Object
+  server.ts      Worker entry
+```
+
+Rules that decide something (mood rules, picker, double bill, combining preferences, vote result, import matching) are pure functions without React or network access, with unit tests beside them.
+
+## Data flow for a film page
+
+1. The route loader calls a server function with the film ID and region.
+2. The server returns the cached answer or asks TMDB once, using `append_to_response`.
+3. Zod checks the parts we use, and the server sends the browser our own smaller shape, not TMDB's.
+4. The browser adds what the library knows about the film.
+
+The page is the same for everyone in a region and never contains personal data, so it can be cached.
+
+## Library in the browser
+
+| Table | Key | Fields |
+| --- | --- | --- |
+| `films` | TMDB ID | title, year, runtime, genre IDs, poster path, `fetchedAt` |
+| `entries` | film ID | `watchlistedAt`, `rating` |
+| `viewings` | UUID | film ID, date, note |
+| `collections` | UUID | name, created |
+| `collectionFilms` | collection ID + film ID | position |
+| `settings` | name | region, services, theme |
+
+- `films` is a copy of TMDB data and may be deleted and fetched again at any time. The other tables belong to the user and refer to films by ID.
+- Copies older than 5 months are refreshed when the app opens, and removed if that fails until 6 months. The ID stays, so the user loses nothing.
+- Every write goes through one store module, which the import uses too.
+
+## Rooms
+
+One Durable Object per room, addressed by the room code. It runs one event at a time, so votes cannot race each other.
+
+- WebSockets use the hibernation API: an idle room costs no duration.
+- Everything a room needs is in its SQLite storage, because memory is lost when it hibernates.
+- An alarm set at creation deletes the whole storage 24 hours later.
+- The server decides the phase and the result. Clients send intentions and draw snapshots.
+
+Messages: [API.md](API.md#room-protocol).
+
+## Security and privacy
+
+- The TMDB token is a Worker secret. Server functions accept only known parameters and are no open proxy to TMDB.
+- All input is validated on the server with Zod: IDs, filters, names, room messages.
+- Room codes are random and creation and joining are rate limited. A code is the only key to a room, and a room holds nothing worth more than that.
+- Each participant gets a random token for reconnecting. It is never sent to the others.
+- Names and notes are shown as text, never as HTML.
+- The content security policy allows only our own origin, `image.tmdb.org` and `www.youtube-nocookie.com`.
+- Trailers load after a click, so YouTube learns nothing before that.
+
+## Risks
+
+| ID | Risk | Plan |
+| --- | --- | --- |
+| RISK-1 | The free Workers plan allows 10 ms of CPU per request. Cloudflare says server rendering typically needs 10 to 20 ms, and Workers that keep exceeding the limit are stopped. | Measure first (F-02). If it does not fit, in this order: render only the head and page frame on the server and the rest in the browser; cache rendered pages; ask the owner about the paid plan. |
+| RISK-2 | Our requests exceed TMDB's limit (about 40 per second) or the free plan's 50 outgoing requests per page request | Cache, combine calls, cap double bill and import, respect 429 |
+| RISK-3 | TMDB changes its terms or ends access | All TMDB code sits in `src/server/tmdb/`; the user's library holds IDs and their own data and can be exported |
+| RISK-4 | Availability data is wrong or old | Show the source and country, link to TMDB's page for the film |
+| RISK-5 | Browsers delete stored data | Ask for persistent storage once the library has content, remind about export |
+
+## Testing
+
+| Level | Tool | Covers |
+| --- | --- | --- |
+| Unit | Vitest | Pure rules, TMDB response parsing, library store with `fake-indexeddb` |
+| Room | Vitest in the Workers runtime (check the current Cloudflare guide) | Protocol, reconnect, expiry, limits |
+| End to end | Playwright with axe | Main journeys on desktop and mobile, rooms with two browsers |
+
+Tests never call TMDB. Fixtures use invented films, so no TMDB data is committed.

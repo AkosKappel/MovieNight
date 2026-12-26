@@ -1,0 +1,97 @@
+# Backlog
+
+*Updated 2026-12-26*
+
+**Status:** To do | In progress | Done | Blocked | Idea (not decided).
+**Priority:** P1 = needed to finish the phase | P2 = should be in the phase | P3 = nice to have.
+
+IDs are permanent. When an item is done, set the status and add the date with a short note: what was done, what was decided and why. The next step is always named in [STATUS.md](STATUS.md).
+
+## Phase 1: Foundation
+
+| ID | Task | Priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| F-00 | Repository and documentation | P1 | Done | 2026-12-26. Local repository, docs tracked in Git (DEC-08). |
+| F-01 | Create the app | P1 | To do | TanStack Start for Cloudflare, strict TypeScript, Tailwind CSS 4, Biome, Vitest, pnpm. Scaffold in the scratchpad and move the files in, because this folder is not empty. Pin `packageManager` as in the sibling projects. List the commands in `AGENTS.md`. |
+| F-02 | Measure server rendering CPU time on Workers | P1 | To do | Settles RISK-1. Deploy a hard-coded film page (about 20 cast cards) to a `workers.dev` address and read the CPU time from Workers Logs over at least 50 requests, cold and warm. Deploying is public, so ask the owner first. Record the outcome in `DECISIONS.md`. |
+| F-03 | CI | P1 | To do | GitHub Actions: check, typecheck, unit tests, build, end-to-end tests with axe. Needs the GitHub repository (owner). |
+| F-04 | TMDB client on the server | P1 | To do | Bearer token from a secret, Zod for the responses we use, caching, 429 handling, typed errors. Unit tests on small invented fixtures. See [API.md](API.md#tmdb-endpoints). |
+| F-05 | Region and services settings | P2 | To do | Region guessed from the request's country (Cloudflare provides it), changeable. Saved in the browser. |
+| F-06 | Choose the visual direction | P1 | To do | Two or three throwaway prototypes of the film page; the owner picks. Record tokens in [DESIGN.md](DESIGN.md). |
+| F-07 | Colours from the poster | P2 | To do | First check that `image.tmdb.org` sends CORS headers. If not, fall back to a fixed palette before considering an image proxy. Contrast must hold for any poster. |
+| F-08 | Film page | P1 | To do | Details, trailer on click, cast and crew, availability with JustWatch credit, collection, similar films. Loading, empty and error states. |
+| F-09 | Production deployment | P1 | To do | Custom domain, production secret, deploy from CI. Update `~/projects/infra/apps/README.md` ("Hosted elsewhere"). |
+| F-10 | Credits page and footer notice | P1 | To do | Must be live with the first public deployment that shows TMDB data. |
+| F-11 | App shell | P1 | To do | Header, navigation, footer, 404 and error pages, skip link, light and dark theme if the direction calls for both. |
+
+## Phase 2: Discover
+
+| ID | Task | Priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| S-01 | Search with suggestions | P1 | To do | Films and people, debounced, stale answers dropped, `/` shortcut, full keyboard use. |
+| S-02 | Discover page with filters in the URL | P1 | To do | Genre, year, length, rating with a minimum vote count, language, service. Typed search parameters; invalid ones are ignored. |
+| S-03 | Film grid with "Load more" | P1 | To do | Fixed poster ratio, focus moves to the first new film, scroll position kept on return. |
+| S-04 | People pages | P1 | To do | Portrait, biography, films by role and year. |
+| S-05 | Home page | P1 | To do | Leads with Tonight once phase 3 exists; until then trending and new on your services. |
+| S-06 | Poster moves into the film page | P2 | To do | View transition, off with reduced motion. |
+| S-07 | Metadata, sitemap and canonical links | P2 | To do | Title and description per film; filtered views are not indexed. |
+
+## Phase 3: Tonight
+
+| ID | Task | Priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| T-01 | Mood rules | P1 | To do | Six to eight moods as genre, keyword and length rules in one typed file. Check each by reading its first 40 results. |
+| T-02 | Picker | P1 | To do | Pure function: candidates in, three different picks with reasons out. A seed makes it repeatable. Unit tests. |
+| T-03 | Tonight page | P1 | To do | Start and end time, services, mood. "Ends at 22:48" in the user's time zone, past midnight included. |
+| T-04 | No good match | P1 | To do | Name the condition that excludes the most films and offer to relax it. |
+| T-05 | Lights down | P1 | To do | The app's signature moment, see [DESIGN.md](DESIGN.md#lights-down). |
+| T-06 | Double bill | P2 | To do | Two films and a break within the time, joined by a person, director or keyword. At most 50 TMDB calls per request (free plan). |
+| T-07 | Reroll one pick | P2 | To do | Replace a single film, never repeat one already shown. |
+
+## Phase 4: Library
+
+| ID | Task | Priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| L-01 | Database and store | P1 | To do | Dexie schema from [ARCHITECTURE.md](ARCHITECTURE.md#library-in-the-browser), tests with `fake-indexeddb`. |
+| L-02 | Watchlist, viewings and ratings | P1 | To do | A film can be watched more than once. Undo instead of confirmation. |
+| L-03 | Collections | P2 | To do | Create, rename, delete; order with buttons. |
+| L-04 | Export and import as a file | P1 | To do | Versioned JSON, validated; import merges and says what it did. |
+| L-05 | Letterboxd import | P1 | To do | Check the real export format first. Match by title and year, let the user settle doubtful matches, stay within TMDB's rate limit, resume after a reload. |
+| L-06 | Refresh stored film data | P1 | To do | Keeps to the 6 month limit (DEC-07). |
+| L-07 | Tonight uses the library | P1 | To do | Skips watched films; option to pick only from the watchlist. |
+| L-08 | Viewing statistics | P3 | To do | Per month, genre, decade and person. |
+
+## Phase 5: Rooms
+
+| ID | Task | Priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| R-01 | Room Durable Object | P1 | To do | SQLite storage, hibernating WebSockets, expiry by alarm. Protocol in [API.md](API.md#room-protocol). |
+| R-02 | Create and join | P1 | To do | Link, code and QR code. |
+| R-03 | Combine everyone's services, time and vetoes | P1 | To do | Pure function with unit tests. |
+| R-04 | Secret voting | P1 | To do | Others see that you voted, never what. The server must not send it. |
+| R-05 | Match on every screen | P1 | To do | Lights down together. Without a match, show the closest films. |
+| R-06 | Reconnect | P1 | To do | A locked phone comes back to the same seat and state. |
+| R-07 | Limits against abuse | P1 | To do | People, films, message size and rate, room creation, code guessing. |
+| R-08 | End-to-end test with several browsers | P1 | To do | Two contexts reach a match; one drops and returns. |
+
+## Phase 6: Extras and launch
+
+| ID | Task | Priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| X-01 | Six degrees puzzle | P2 | To do | The player builds the path; the server only checks each step, so no path search is needed. Pairs chosen by hand. |
+| X-02 | Share images | P2 | To do | Film, double bill and match. Check the CPU limit first. |
+| X-03 | Release calendar | P3 | To do | Watchlist release dates for the user's region as an `.ics` file. |
+| X-04 | Installable app with an offline library | P3 | To do | |
+| X-05 | README screenshots and case study | P1 | To do | Lead with the problem. Lives in `~/projects/portfolio`. |
+| X-06 | Final accessibility and performance pass | P1 | To do | Against the quality bar in [SPEC.md](SPEC.md#quality-bar). |
+
+## Ideas
+
+| ID | Idea | Notes |
+| --- | --- | --- |
+| I-01 | TV shows | "One episode or three?" fits Tonight well. Decide after phase 4. |
+| I-02 | More interface languages | TMDB has translated titles and descriptions. Sibling apps use Paraglide. Cheaper to decide before phase 2 adds much text. |
+| I-03 | Room shown on a TV | A large read-only view of the room for the shared screen. |
+| I-04 | Marathon planner | A film series over an evening or weekend, with breaks. |
+| I-05 | Browse by poster colour | Depends on F-07 and needs stored colours, which count as cached TMDB data. |
+| I-06 | "Not tonight" list | Hide a film for a month without marking it watched. |

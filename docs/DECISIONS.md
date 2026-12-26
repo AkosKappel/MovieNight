@@ -1,0 +1,43 @@
+# Decisions
+
+Newest last. A changed decision keeps its entry and points to the one that replaces it.
+
+"Proposed to the owner" means the owner saw it in the plan of 2026-12-26 and started the project without objecting. Raise it again if it turns out to matter.
+
+## DEC-01: Name
+
+2026-12-26, owner. The app is called **Movie Night**, the folder and repository `movie-night`. Other apps use the name, among them "Movie Night: Film & TV Picker" in the App Store. That is acceptable for a non-commercial portfolio project.
+
+## DEC-02: A deciding tool, not a catalogue
+
+2026-12-26, proposed to the owner. The app is built around choosing a film for tonight, alone or together. A general TMDB browser is a common portfolio project; this has a clear problem and gives a reason for realtime features.
+
+## DEC-03: No AI features
+
+2026-12-26, required by TMDB's terms ([API.md](API.md#terms)). Moods are hand-written rules, which also makes every pick explainable.
+
+## DEC-04: TanStack Start and React
+
+2026-12-26, proposed to the owner. The owner knows both well, and typed search parameters suit an app whose filters live in the URL. Angular was considered and kept for a later app.
+
+## DEC-05: Cloudflare Workers with Durable Objects
+
+2026-12-26, proposed to the owner. A room needs one place that orders its events, which is what a Durable Object is. The Worker hides the TMDB token and puts no load on the home server. The free plan includes SQLite-backed Durable Objects.
+
+Depends on RISK-1 in [ARCHITECTURE.md](ARCHITECTURE.md#risks). Alternative: the home server with a Node WebSocket server, like the owner's other self-hosted apps.
+
+## DEC-06: No accounts, library in the browser
+
+2026-12-26, proposed to the owner. Dexie on IndexedDB, with export and import. No personal data to protect on a server and no sign-up before the first use. The cost: no sync between devices, and clearing the browser deletes the library.
+
+## DEC-07: User data refers to films by ID
+
+2026-12-26. TMDB allows caching for 6 months, a library lives for years. The user's own data holds film IDs; film details are a copy with a date that can be refreshed or dropped.
+
+## DEC-08: Documentation tracked in Git
+
+2026-12-26, owner asked for everything to be tracked in `docs/`. The backlog is therefore public once the repository is, unlike in most sibling projects. Keep private information out of it.
+
+## DEC-09: No state library
+
+2026-12-26, proposed to the owner. URL, TanStack Query and Dexie cover the state, so Zustand from the first draft was dropped.

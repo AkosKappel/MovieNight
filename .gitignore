@@ -1,0 +1,23 @@
+node_modules
+.DS_Store
+*.local
+
+# Build output
+dist
+.output
+.tanstack
+.wrangler
+
+# Secrets (names are listed in docs/OPERATIONS.md)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Test output
+coverage
+test-results
+playwright-report
+.lighthouseci
