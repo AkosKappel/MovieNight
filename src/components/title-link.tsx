@@ -1,0 +1,83 @@
+import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+
+import type { Kind } from '@/lib/browse'
+import type { ListedTitle } from '@/server/tmdb/shared'
+import { FilmColours } from './film-colours'
+import { Poster } from './poster'
+
+export function TitleLink({
+  title,
+  className,
+  children,
+}: {
+  title: { kind: Kind; id: number }
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <Link
+      to={title.kind === 'film' ? '/film/$id' : '/tv/$id'}
+      params={{ id: title.id }}
+      className={className}
+    >
+      {children}
+    </Link>
+  )
+}
+
+/** A film or show in the colours of its own poster. */
+export function TitleCard({
+  title,
+  sizes,
+  note,
+}: {
+  title: ListedTitle
+  sizes: string
+  /** Replaces the year, such as a role. */
+  note?: string | null
+}) {
+  const detail = note ?? title.year
+  return (
+    <TitleLink title={title} className="group block h-full rounded-3xl">
+      <FilmColours
+        poster={title.poster}
+        className="flex h-full flex-col rounded-3xl p-2 duration-200 ease-settle group-hover:-translate-y-1 motion-safe:transition-transform"
+      >
+        <Poster
+          poster={title.poster}
+          sizes={sizes}
+          className="aspect-2/3 w-full rounded-2xl"
+        />
+        <div className="flex flex-1 flex-col justify-between gap-2 px-2 pt-3 pb-2">
+          <h3 className="text-[1.2rem] leading-[1.05] [overflow-wrap:anywhere]">
+            {title.title}
+          </h3>
+          <p className="flex min-h-6 items-baseline justify-between gap-3 leading-tight">
+            <span>{detail}</span>
+            {title.rating && (
+              <span className="font-bold">
+                <span className="sr-only">Rated </span>
+                {title.rating.toFixed(1)}
+              </span>
+            )}
+          </p>
+        </div>
+      </FilmColours>
+    </TitleLink>
+  )
+}
+
+export const cardGrid =
+  'grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5'
+export const cardSizes =
+  '(min-width: 1280px) 19vw, (min-width: 1024px) 24vw, (min-width: 640px) 31vw, 46vw'
+
+/** A card of a fixed width, for a Scroller. */
+export function StripCard({ title }: { title: ListedTitle }) {
+  return (
+    <li className="w-[clamp(10.5rem,17vw,15rem)] snap-start pt-1">
+      <TitleCard title={title} sizes="15rem" />
+    </li>
+  )
+}

@@ -32,15 +32,20 @@ Cache times are starting points.
 | Endpoint | For | Cache |
 | --- | --- | --- |
 | `/movie/{id}` with `credits,videos,release_dates,watch/providers,recommendations` | Film page | 1 day |
+| `/tv/{id}` with the same, but `aggregate_credits` and `content_ratings` | TV show page | 1 day |
+| `/tv/{id}` with `season/{number}` | Season page: show and episodes in one request. Not in the reference, see S-15 | 1 day |
+| `/movie/{id}` with `credits`, `/tv/{id}` with `aggregate_credits` | Full cast and crew | 1 day |
+| `/movie/{id}` and `/tv/{id}` with `images,videos` | Images and videos | 1 day |
 | `/collection/{id}` | Film series | 7 days |
-| `/person/{id}` with `movie_credits` | People, six degrees | 7 days |
-| `/search/movie`, `/search/person` | Search | 1 hour |
-| `/discover/movie` | Discover, Tonight, double bill | 6 hours |
-| `/trending/movie/week` | Home | 6 hours |
-| `/genre/movie/list`, `/configuration` | Names, image sizes | 7 days |
-| `/watch/providers/movie`, `/watch/providers/regions` | Service and region choice | 7 days |
+| `/person/{id}` with `combined_credits` | People | 7 days |
+| `/search/multi` | Search | 1 hour |
+| `/discover/movie`, `/discover/tv` | Browse, home; later Tonight and double bill | 6 hours |
+| `/trending/all/week` | Home | 6 hours |
+| `/watch/providers/movie`, `/watch/providers/regions` (planned) | Service and region choice | 7 days |
 
-Parameters of `/discover/movie` we plan to use, all confirmed in the reference:
+Genre names and image sizes are fixed in `src/lib/browse.ts` and `src/lib/image.ts`.
+
+Parameters of `/discover/movie` we use or plan to use, all confirmed in the reference:
 
 | Parameter | Use |
 | --- | --- |
@@ -57,15 +62,22 @@ For lists such as providers, a comma means AND and a pipe (`|`) means OR. "On an
 
 ## Our server functions
 
-Draft. All read-only except `createRoom`.
+Built, in `src/server/titles.functions.ts`. All read-only. The region comes from the request.
 
 | Function | Input | Returns |
 | --- | --- | --- |
-| `getFilm` (built) | film ID | Film page data and the region it is for |
-| `getTrending` (built) | | Three films for the home page |
-| `getPerson` | person ID | Person and films |
-| `search` | text | Up to 8 films and people |
-| `discover` | filters, page | Film cards, whether there are more |
+| `getHome` | | Trending, in cinemas, on air and top rated |
+| `getTitles` | kind, filters, pages | Title cards, the total, whether there are more |
+| `searchAll` | text | Films and shows, people |
+| `getFilm`, `getShow` | ID | Page data and the region it is for |
+| `getSeason` | show ID, season number | Season with its episodes |
+| `getCollection`, `getPerson` | ID | Page data |
+| `getCredits`, `getMedia` | kind, ID | Full cast and crew; images and videos |
+
+Draft:
+
+| Function | Input | Returns |
+| --- | --- | --- |
 | `getTonight` | time window, region, services, mood, excluded IDs, seed | Three picks with reasons, or what to relax |
 | `getDoubleBill` | the same, optional first film | Two films, the link, the timetable |
 | `matchFilms` | up to 20 titles with years | Candidates per title (Letterboxd import) |

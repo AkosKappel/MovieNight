@@ -14,7 +14,7 @@ export function Poster({
   poster: string | null
   sizes: string
   eager?: boolean
-  transitionId?: number
+  transitionId?: string
   className?: string
 }) {
   const style = transitionId

@@ -12,7 +12,7 @@ export const Route = createRootRoute({
       {
         name: 'description',
         content:
-          'Choose a film for tonight, alone or together from your phones.',
+          'Films and TV shows in the colours of their posters: what is on, who made it and where to watch it.',
       },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],

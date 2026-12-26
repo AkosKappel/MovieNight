@@ -1,0 +1,152 @@
+import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+
+import { formatRegion } from '@/lib/format'
+import { imageUrl } from '@/lib/image'
+import type { Film } from '@/server/tmdb/film'
+import type { Credit, ListedTitle } from '@/server/tmdb/shared'
+import { Portrait } from './portrait'
+import { Scroller } from './scroller'
+import { cardGrid, cardSizes, TitleCard } from './title-link'
+
+export const sectionHeading = 'text-[clamp(2rem,4vw,3.5rem)]'
+export const textLink =
+  'inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4 hover:decoration-4'
+
+export function Cast({ cast, more }: { cast: Credit[]; more: ReactNode }) {
+  if (cast.length === 0) return null
+  return (
+    <section aria-labelledby="cast" className="grid gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gutter">
+        <h2 id="cast" className={sectionHeading}>
+          Cast
+        </h2>
+        {more}
+      </div>
+      <Scroller label="Cast">
+        {cast.map((person) => (
+          <li
+            key={person.id}
+            className="w-[clamp(8.25rem,13vw,11.5rem)] snap-start leading-tight"
+          >
+            <PersonLink person={person} />
+          </li>
+        ))}
+      </Scroller>
+    </section>
+  )
+}
+
+/** Portrait, name and role, as a link to the person. */
+export function PersonLink({ person }: { person: Credit }) {
+  return (
+    <Link
+      to="/person/$id"
+      params={{ id: person.id }}
+      className="group block rounded-art"
+    >
+      <Portrait
+        name={person.name}
+        photo={person.photo}
+        sizes="11.5rem"
+        className="mb-3 aspect-4/5 w-full rounded-art"
+      />
+      <span className="block font-bold decoration-2 underline-offset-4 group-hover:underline">
+        {person.name}
+      </span>
+      {person.role && <span className="block opacity-80">{person.role}</span>}
+    </Link>
+  )
+}
+
+export function WhereToWatch({
+  availability,
+  region,
+}: {
+  availability: Film['availability']
+  region: string
+}) {
+  const place = formatRegion(region)
+  const { stream = [], rent = [], buy = [] } = availability ?? {}
+  return (
+    <section aria-labelledby="where" className="grid content-start gap-6">
+      <h2 id="where" className={sectionHeading}>
+        Where to watch
+      </h2>
+      <dl className="grid gap-5">
+        <Services label={`Stream in ${place}`} services={stream}>
+          Not available to stream in {place}.
+        </Services>
+        {rent.length > 0 && <Services label="Rent" services={rent} />}
+        {buy.length > 0 && <Services label="Buy" services={buy} />}
+      </dl>
+      <p className="text-sm text-white/80">
+        Availability from JustWatch.{' '}
+        {availability && (
+          <a
+            href={availability.link}
+            className="inline-block py-2 underline underline-offset-4"
+          >
+            See the offers on TMDB
+          </a>
+        )}
+      </p>
+    </section>
+  )
+}
+
+function Services({
+  label,
+  services,
+  children,
+}: {
+  label: string
+  services: { id: number; name: string; logo: string | null }[]
+  children?: ReactNode
+}) {
+  return (
+    <div className="grid gap-2">
+      <dt className="text-white/80">{label}</dt>
+      {services.length > 0 ? (
+        <dd className="flex flex-wrap gap-2">
+          {services.map((service) => (
+            <span
+              key={service.id}
+              className="flex min-h-12 items-center gap-3 rounded-2xl bg-white/12 px-4 font-bold"
+            >
+              {service.logo && (
+                <img
+                  src={imageUrl(service.logo, 'w92')}
+                  alt=""
+                  loading="lazy"
+                  className="-ml-2 size-9 rounded-lg"
+                />
+              )}
+              {service.name}
+            </span>
+          ))}
+        </dd>
+      ) : (
+        <dd className="text-xl">{children}</dd>
+      )}
+    </div>
+  )
+}
+
+export function SimilarTitles({ titles }: { titles: ListedTitle[] }) {
+  if (titles.length === 0) return null
+  return (
+    <section aria-labelledby="similar" className="grid gap-6 gutter">
+      <h2 id="similar" className={sectionHeading}>
+        If not this one
+      </h2>
+      <ul className={cardGrid}>
+        {titles.map((title) => (
+          <li key={title.id}>
+            <TitleCard title={title} sizes={cardSizes} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

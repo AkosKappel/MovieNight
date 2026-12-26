@@ -17,9 +17,12 @@ test('credits name the sources of the data', async () => {
   expect(html).toContain('JustWatch')
 })
 
-test.each(['/no-such-page', '/film/abc', '/film/0'])(
-  '%s says that nothing is there',
-  async (path) => {
-    expect(await render(path)).toContain('Nothing on this screen')
-  },
-)
+test.each([
+  '/no-such-page',
+  '/film/abc',
+  '/tv/0/credits',
+  '/person/1.5',
+  '/tv/1/season/x',
+])('%s says that nothing is there', async (path) => {
+  expect(await render(path)).toContain('Nothing on this screen')
+})

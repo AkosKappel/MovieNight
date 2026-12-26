@@ -43,7 +43,7 @@ Checked 2026-12-26. Parts of Cloudflare's guides still describe the older setup.
 
 ## Without a TMDB token
 
-`pnpm dev` then shows five invented films (`src/server/sample-films.ts`). Film 5 has everything missing, for checking gaps. A production build without the token shows the error page.
+`pnpm dev` then shows invented films and TV shows (`src/server/samples.ts`). Film 5 and show 12 have everything missing, for checking gaps. A production build without the token shows the error page.
 
 ## Free plan limits
 

@@ -22,3 +22,16 @@ export function formatRegion(region: string) {
   const name = regions.of(region) ?? region
   return withArticle.has(region) ? `the ${name}` : name
 }
+
+/** A date without a time, such as "2027-01-08", as "8 January 2027". */
+export function formatDate(date: string) {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
+export const plural = (count: number, noun: string) =>
+  `${count.toLocaleString('en')} ${noun}${count === 1 ? '' : 's'}`

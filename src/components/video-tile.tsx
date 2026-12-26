@@ -3,14 +3,16 @@ import { useRef, useState } from 'react'
 import { imageSet, imageUrl } from '@/lib/image'
 
 /** YouTube is contacted only after a click. */
-export function Trailer({
+export function VideoTile({
   videoKey,
   title,
   image,
+  label = 'Play trailer',
 }: {
   videoKey: string
   title: string
   image: string | null
+  label?: string
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -35,16 +37,16 @@ export function Trailer({
             className="size-full object-cover duration-700 ease-settle group-hover:scale-103 motion-safe:transition-transform"
           />
         )}
-        <span className="absolute bottom-4 left-4 flex min-h-14 items-center gap-3 rounded-button bg-film pr-6 pl-5 font-bold sm:bottom-6 sm:left-6">
+        <span className="absolute bottom-4 left-4 flex min-h-14 items-center gap-3 rounded-button bg-film pr-6 pl-5 font-bold sm:bottom-5 sm:left-5">
           <svg aria-hidden="true" viewBox="0 0 14 16" className="h-4">
             <path d="M0 0v16l14-8z" fill="currentColor" />
           </svg>
-          Play trailer
+          {label}
         </span>
       </button>
       <dialog
         ref={dialog}
-        aria-label={`Trailer: ${title}`}
+        aria-label={title}
         onClose={() => setPlaying(false)}
         className="m-auto w-[min(72rem,calc(100vw-2rem),calc((100dvh-8rem)*16/9))] max-w-none overflow-visible bg-transparent text-white backdrop:bg-black/85"
       >
@@ -59,7 +61,7 @@ export function Trailer({
           {playing && (
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoKey)}?autoplay=1`}
-              title={`Trailer: ${title}`}
+              title={title}
               allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
               className="size-full"
             />

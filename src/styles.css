@@ -37,6 +37,8 @@
 
 :root {
   color-scheme: light dark;
+  /* The side space grows on ultrawide screens, where the content stops growing. */
+  --gutter: max(clamp(1rem, 2.4vw, 2.5rem), (100vw - 110rem) / 2);
 }
 
 @layer base {
@@ -67,9 +69,8 @@
     --film-deep 600ms ease;
 }
 
-/* The side space grows on ultrawide screens, where the content stops growing. */
 @utility gutter {
-  padding-inline: max(clamp(1rem, 2.4vw, 2.5rem), (100% - 110rem) / 2);
+  padding-inline: var(--gutter);
 }
 
 /* Lights down: the film's colour rises over the page, then its picture opens up.
@@ -149,4 +150,9 @@
   ::view-transition-new(*) {
     animation: none;
   }
+}
+
+/* Chrome draws the clear button in its own blue. */
+::-webkit-search-cancel-button {
+  filter: grayscale(1);
 }

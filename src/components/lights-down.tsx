@@ -3,14 +3,14 @@ import type { RefObject } from 'react'
 import { formatEnd } from '@/lib/format'
 import { imageSet, imageUrl } from '@/lib/image'
 import { useNow } from '@/lib/use-now'
-import type { Film } from '@/server/tmdb/film'
+import type { AnyTitle } from './title-page'
 
-/** The moment after choosing: everything but the film goes dark. */
+/** The moment after choosing: everything but the title goes dark. */
 export function LightsDown({
   film,
   ref,
 }: {
-  film: Film
+  film: AnyTitle
   ref: RefObject<HTMLDialogElement | null>
 }) {
   const now = useNow()
@@ -55,14 +55,14 @@ export function LightsDown({
   )
 }
 
-function LightsDownArt({ film }: { film: Film }) {
+function LightsDownArt({ film }: { film: AnyTitle }) {
   const image = film.backdrop ?? film.poster
   if (!image) return null
   return (
     <div className="lights-down-art absolute inset-0">
       <img
-        src={imageUrl(image, 'w1280')}
-        srcSet={imageSet(image, ['w780', 'w1280'])}
+        src={imageUrl(image, 'w780')}
+        srcSet={imageSet(image, film.backdrop ? ['w780', 'w1280'] : ['w780'])}
         sizes="100vw"
         alt=""
         loading="lazy"

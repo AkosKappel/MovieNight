@@ -1,80 +1,200 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 
 import { FilmColours } from '@/components/film-colours'
+import { GenreLinks } from '@/components/genre-links'
 import { Poster } from '@/components/poster'
+import { Scroller } from '@/components/scroller'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { getTrending } from '@/server/films.functions'
-import type { ListedFilm } from '@/server/tmdb/film'
+import { StripCard, TitleLink } from '@/components/title-link'
+import { sectionHeading, textLink } from '@/components/title-sections'
+import { getHome } from '@/server/titles.functions'
+import type { ListedTitle } from '@/server/tmdb/shared'
 
 export const Route = createFileRoute('/')({
-  loader: () => getTrending(),
+  loader: () => getHome(),
   component: HomePage,
 })
 
 function HomePage() {
-  const films = Route.useLoaderData()
+  const { trending, cinemas, onAir, topRated } = Route.useLoaderData()
   return (
     <>
-      <div className="flex h-dvh max-h-[72rem] min-h-160 flex-col">
-        <SiteHeader />
-        <main
-          id="main"
-          tabIndex={-1}
-          className="flex min-h-0 flex-1 flex-col outline-none"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 gutter pb-4">
-            <h1 className="text-[clamp(1.75rem,3.4vw,3.25rem)]">
-              What are we watching tonight?
-            </h1>
-            <p>Popular this week</p>
-          </div>
+      <SiteHeader />
+      <main id="main" tabIndex={-1} className="outline-none">
+        {/* Leaves the next heading in sight, so the page does not look finished. */}
+        <div className="flex h-[calc(100dvh-8rem)] max-h-[66rem] min-h-150 flex-col">
+          <h1 className="gutter pt-1 pb-4 text-[clamp(1.75rem,3.4vw,3.25rem)]">
+            Trending this week
+          </h1>
           <ul className="flex min-h-0 flex-1 snap-x snap-mandatory [scrollbar-width:none] gap-2.5 overflow-x-auto px-4 pb-3 lg:mx-auto lg:w-full lg:max-w-[112rem] lg:overflow-visible lg:px-2.5">
-            {films.map((film) => (
-              <FilmPanel key={film.id} film={film} />
+            {trending.map((title) => (
+              <TrendingPanel key={`${title.kind}${title.id}`} title={title} />
             ))}
           </ul>
-        </main>
-      </div>
+        </div>
+        <div className="grid grid-cols-1 gap-[clamp(3.5rem,8vw,7rem)] pt-8 pb-16">
+          <Section
+            heading="In cinemas"
+            titles={cinemas}
+            more={
+              <Link
+                to="/films"
+                search={{ list: 'in-cinemas' }}
+                className={textLink}
+              >
+                All films in cinemas
+              </Link>
+            }
+          >
+            <Scroller label="In cinemas">
+              {cinemas.map((title) => (
+                <StripCard key={title.id} title={title} />
+              ))}
+            </Scroller>
+          </Section>
+          <section aria-labelledby="genres" className="grid gap-5 gutter">
+            <h2 id="genres" className="sr-only">
+              Films by genre
+            </h2>
+            <GenreLinks kind="film" />
+          </section>
+          <Section
+            heading="On TV this week"
+            titles={onAir}
+            more={
+              <Link to="/tv" search={{ list: 'on-air' }} className={textLink}>
+                All shows on air
+              </Link>
+            }
+          >
+            <Scroller label="On TV this week">
+              {onAir.map((title) => (
+                <StripCard key={title.id} title={title} />
+              ))}
+            </Scroller>
+          </Section>
+          <Section
+            heading="Top rated films"
+            titles={topRated}
+            more={
+              <Link
+                to="/films"
+                search={{ list: 'top-rated' }}
+                className={textLink}
+              >
+                The full ranking
+              </Link>
+            }
+          >
+            <Ranking titles={topRated} />
+          </Section>
+        </div>
+      </main>
       <SiteFooter />
     </>
   )
 }
 
-function FilmPanel({ film }: { film: ListedFilm }) {
+function Section({
+  heading,
+  titles,
+  more,
+  children,
+}: {
+  heading: string
+  titles: ListedTitle[]
+  more: ReactNode
+  children: ReactNode
+}) {
+  if (titles.length === 0) return null
+  return (
+    <section aria-label={heading} className="grid grid-cols-1 gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-1 gutter">
+        <h2 className={sectionHeading}>{heading}</h2>
+        {more}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Ranking({ titles }: { titles: ListedTitle[] }) {
+  return (
+    <ol className="grid grid-cols-1 gap-x-3 gap-y-3 gutter md:grid-flow-col md:grid-cols-2 md:grid-rows-5">
+      {titles.map((title, i) => (
+        <li key={title.id}>
+          <TitleLink title={title} className="group block rounded-3xl">
+            <FilmColours
+              poster={title.poster}
+              className="flex items-center gap-4 rounded-3xl p-2 pr-5 duration-200 ease-settle group-hover:translate-x-1 motion-safe:transition-transform"
+            >
+              <Poster
+                poster={title.poster}
+                sizes="5rem"
+                className="aspect-square w-20 shrink-0 rounded-2xl"
+              />
+              <span className="w-[1.2em] shrink-0 text-center text-[clamp(2.25rem,4vw,3.5rem)] leading-none font-bold tracking-[-0.06em]">
+                {i + 1}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 text-[clamp(1.15rem,1.8vw,1.6rem)] leading-[1.05] font-bold tracking-tight">
+                  {title.title}
+                </span>
+                {title.year}
+              </span>
+              {title.rating && (
+                <span className="text-2xl font-bold tracking-tight">
+                  <span className="sr-only">Rated </span>
+                  {title.rating.toFixed(1)}
+                </span>
+              )}
+            </FilmColours>
+          </TitleLink>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function TrendingPanel({
+  title,
+}: {
+  title: ListedTitle & { overview: string | null }
+}) {
   return (
     <li className="flex shrink-0 basis-[calc(100vw-3rem)] snap-center duration-500 ease-settle motion-safe:transition-[flex-grow] sm:basis-96 lg:min-w-0 lg:shrink lg:grow lg:basis-0 lg:focus-within:grow-[1.4] lg:hover:grow-[1.4]">
       <FilmColours
-        poster={film.poster}
+        poster={title.poster}
         className="group relative flex w-full flex-col rounded-panel"
       >
         <Poster
-          poster={film.poster}
+          poster={title.poster}
           sizes="(min-width: 1024px) 45vw, (min-width: 640px) 24rem, 90vw"
           eager
-          transitionId={film.id}
+          transitionId={`${title.kind}-${title.id}`}
           className="m-3 mb-0 min-h-0 w-[calc(100%-1.5rem)] flex-1 rounded-art"
         />
         <div className="grid gap-2.5 p-5 sm:p-6">
           <h2 className="text-[clamp(2rem,3.1vw,3.25rem)] leading-[0.98]">
-            <Link
-              to="/film/$filmId"
-              params={{ filmId: film.id }}
+            <TitleLink
+              title={title}
               className="outline-none after:absolute after:inset-0 after:rounded-panel focus-visible:after:outline-3 focus-visible:after:-outline-offset-8"
             >
-              {film.title}
-            </Link>
+              {title.title}
+            </TitleLink>
           </h2>
-          {film.overview && (
-            <p className="line-clamp-2 max-w-[48ch]">{film.overview}</p>
+          {title.overview && (
+            <p className="line-clamp-2 max-w-[48ch]">{title.overview}</p>
           )}
           <div className="mt-1 flex items-center justify-between gap-4">
-            <p className="text-2xl font-bold tracking-tight">{film.year}</p>
+            <p className="text-2xl font-bold tracking-tight">{title.year}</p>
             <span
               aria-hidden="true"
               className="flex min-h-12 items-center rounded-button bg-film-ink px-6 font-bold text-film duration-150 group-hover:scale-103 group-active:scale-97 motion-safe:transition-transform"
             >
-              See the film
+              {title.kind === 'film' ? 'See the film' : 'See the show'}
             </span>
           </div>
         </div>

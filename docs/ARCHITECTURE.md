@@ -1,6 +1,6 @@
 # Architecture
 
-Planned structure as of 2026-12-26. Built so far: home, film page and credits (`src/routes/`, `src/components/`), poster colours (`src/lib/palette.ts`), server functions (`src/server/films.functions.ts`) and the TMDB client (`src/server/tmdb/`). Correct this document as the code takes shape.
+Planned structure as of 2026-12-26. Built so far: the catalogue pages (`src/routes/`, `src/components/`), lists and filters (`src/lib/browse.ts`), poster colours (`src/lib/palette.ts`), server functions (`src/server/titles.functions.ts`), the TMDB client (`src/server/tmdb/`) and the choice between TMDB and invented titles (`src/server/source.ts`). Correct this document as the code takes shape.
 
 ## Overview
 
@@ -35,8 +35,8 @@ This covers everything, so there is no separate state library.
 src/
   routes/        pages and their loaders
   components/    shared interface parts
-  lib/           small shared helpers: formats, image sizes, poster colours
-  samples/       drawn artwork for the invented films, development only
+  lib/           small shared helpers: lists and filters, formats, image sizes, poster colours
+  samples/       drawn artwork for the invented titles, development only
   features/      tonight, rooms, library, import: logic with its own components
   server/        TMDB client, caching, room Durable Object
   server.ts      Worker entry (from R-01)

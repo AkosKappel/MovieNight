@@ -19,10 +19,10 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | F-05 | Region and services settings | P2 | To do | Region guessed from the request's country (Cloudflare provides it), changeable. Saved in the browser. |
 | F-06 | Choose the visual direction | P1 | Done | Two or three throwaway prototypes of the film page; the owner picks. Record tokens in [DESIGN.md](DESIGN.md). 2026-12-26: three clickable prototypes (Film colour, Velvet, Marquee) shown to the owner, each with Tonight, a film page and lights down. The owner chose Film colour ([DEC-11](DECISIONS.md#dec-11-film-colour)). |
 | F-07 | Colours from the poster | P2 | In progress | First check that `image.tmdb.org` sends CORS headers. If not, fall back to a fixed palette before considering an image proxy. Contrast must hold for any poster. 2026-12-26: the image server sends CORS headers, seen on a missing image; confirm with a real poster. 2026-12-26: colours are read in the browser and always pass 4.5:1 (unit test). Remaining: confirm with real posters. |
-| F-08 | Film page | P1 | In progress | Details, trailer on click, cast and crew, availability with JustWatch credit, collection, similar films. Loading, empty and error states. 2026-12-26: the page is built and checked with invented films, one of them with everything missing. Remaining: check with real films, link the collection. |
+| F-08 | Film page | P1 | In progress | Details, trailer on click, cast and crew, availability with JustWatch credit, collection, similar films. Loading, empty and error states. 2026-12-26: the page is built and checked with invented films, one of them with everything missing. 2026-12-26: its series is linked. Remaining: check with real films. |
 | F-09 | Production deployment | P1 | To do | Custom domain, production secret, deploy from CI. Update `~/projects/infra/apps/README.md` ("Hosted elsewhere"). |
 | F-10 | Credits page and footer notice | P1 | Done | Must be live with the first public deployment that shows TMDB data. 2026-12-26. |
-| F-11 | App shell | P1 | Done | Header, navigation, footer, 404 and error pages, skip link, light and dark theme if the direction calls for both. 2026-12-26. Navigation comes with the second main page. |
+| F-11 | App shell | P1 | Done | Header, navigation, footer, 404 and error pages, skip link, light and dark theme if the direction calls for both. 2026-12-26. 2026-12-26: navigation to Films, TV and Search added. |
 
 ## Phase 2: Catalogue
 
@@ -30,20 +30,21 @@ Titles are films and TV shows.
 
 | ID | Task | Priority | Status | Notes |
 | --- | --- | --- | --- | --- |
-| S-01 | Search | P1 | To do | Films, shows and people while typing, debounced, stale answers dropped, `/` shortcut, full keyboard use. |
-| S-02 | Filters in the URL | P1 | To do | Genre, decade, length, rating with a minimum vote count, language. Typed search parameters; invalid ones are ignored. |
-| S-03 | Title grid with "Load more" | P1 | To do | Fixed poster ratio, focus moves to the first new title, length and scroll position kept on return. |
-| S-04 | People pages | P1 | To do | Portrait, biography, films and shows by role and year. |
-| S-05 | Home page | P1 | In progress | Leads into the catalogue: trending, in cinemas, on TV, top rated, genres. 2026-12-26: interim page with three trending films. |
+| S-01 | Search | P1 | Done | Films, shows and people while typing, debounced, stale answers dropped, `/` shortcut, full keyboard use. 2026-12-26. Searches TMDB for films, shows and people in one request. |
+| S-02 | Filters in the URL | P1 | Done | Genre, decade, length, rating with a minimum vote count, language. Typed search parameters; invalid ones are ignored. 2026-12-26. |
+| S-03 | Title grid with "Load more" | P1 | Done | Fixed poster ratio, focus moves to the first new title, length and scroll position kept on return. 2026-12-26. The number of loaded pages is in the URL, at most 10. |
+| S-04 | People pages | P1 | Done | Portrait, biography, films and shows by role and year. 2026-12-26. |
+| S-05 | Home page | P1 | Done | Leads into the catalogue: trending, in cinemas, on TV, top rated, genres. 2026-12-26: interim page with three trending films. 2026-12-26: the full page replaced it. |
 | S-06 | Poster moves into the title page | P2 | To do | From every list, not only the home page. View transition, off with reduced motion. |
 | S-07 | Metadata, sitemap and canonical links | P2 | To do | Title and description per page; filtered views are not indexed. |
-| S-08 | Lists | P1 | To do | Films: popular, top rated, in cinemas, upcoming. TV: popular, top rated, on air this week ([DEC-14](DECISIONS.md#dec-14-lists-are-filtered-views)). |
-| S-09 | TV show, season and episode pages | P1 | To do | Show page like the film page, plus seasons. Episodes are listed on the season page. |
-| S-10 | Full cast and crew | P1 | To do | Own page per title, crew by department. |
-| S-11 | Image gallery and all videos | P1 | To do | Own page per title. Images open large; YouTube is contacted only after a click. |
-| S-12 | Film series pages | P1 | To do | All films of a series in order. |
-| S-13 | Genre pages | P1 | To do | The browse page with a genre chosen, linked from the home page and every title. |
+| S-08 | Lists | P1 | Done | Films: popular, top rated, in cinemas, upcoming. TV: popular, top rated, on air this week ([DEC-14](DECISIONS.md#dec-14-lists-are-filtered-views)). 2026-12-26. |
+| S-09 | TV show, season and episode pages | P1 | Done | Show page like the film page, plus seasons. Episodes are listed on the season page. 2026-12-26. |
+| S-10 | Full cast and crew | P1 | Done | Own page per title, crew by department. 2026-12-26. |
+| S-11 | Image gallery and all videos | P1 | Done | Own page per title. Images open large; YouTube is contacted only after a click. 2026-12-26. |
+| S-12 | Film series pages | P1 | Done | All films of a series in order. 2026-12-26. |
+| S-13 | Genre pages | P1 | Done | The browse page with a genre chosen, linked from the home page and every title. 2026-12-26. |
 | S-14 | Filter by streaming service | P1 | To do | Needs the region and services of F-05. |
+| S-15 | Check the catalogue with real data | P1 | Blocked | Built and tested with invented titles only. Needs the TMDB token. Check every list, filter, season page (`append_to_response=season/N` is not in the reference), search, long names and missing data. |
 
 ## Phase 3: Library
 

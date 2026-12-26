@@ -1,0 +1,51 @@
+import { createFileRoute, Link } from '@tanstack/react-router'
+
+import {
+  Fact,
+  factLink,
+  TitlePage,
+  TitlePending,
+} from '@/components/title-page'
+import { pageHead, withYear } from '@/lib/head'
+import { getFilm } from '@/server/titles.functions'
+
+export const Route = createFileRoute('/film/$id/')({
+  loader: ({ params: { id } }) => getFilm({ data: id }),
+  head: ({ loaderData }) =>
+    loaderData
+      ? pageHead(withYear(loaderData.title), {
+          text: loaderData.title.overview,
+          image: loaderData.title.backdrop,
+        })
+      : {},
+  component: FilmPage,
+  pendingComponent: TitlePending,
+})
+
+function FilmPage() {
+  const { title: film, region } = Route.useLoaderData()
+  return (
+    // A new film starts with closed dialogs.
+    <TitlePage
+      key={film.id}
+      title={film}
+      region={region}
+      facts={
+        <>
+          {film.year && <Fact label="Year">{film.year}</Fact>}
+          {film.collection && (
+            <Fact label="Part of">
+              <Link
+                to="/collection/$id"
+                params={{ id: film.collection.id }}
+                className={factLink}
+              >
+                {film.collection.name}
+              </Link>
+            </Fact>
+          )}
+        </>
+      }
+    />
+  )
+}
