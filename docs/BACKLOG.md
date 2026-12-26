@@ -12,7 +12,7 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | ID | Task | Priority | Status | Notes |
 | --- | --- | --- | --- | --- |
 | F-00 | Repository and documentation | P1 | Done | 2026-12-26. Local repository, docs tracked in Git (DEC-08). |
-| F-01 | Create the app | P1 | To do | TanStack Start for Cloudflare, strict TypeScript, Tailwind CSS 4, Biome, Vitest, pnpm. Scaffold in the scratchpad and move the files in, because this folder is not empty. Pin `packageManager` as in the sibling projects. List the commands in `AGENTS.md`. |
+| F-01 | Create the app | P1 | To do | TanStack Start for Cloudflare, strict TypeScript, Tailwind CSS 4, Biome, Vitest, pnpm. Steps and conventions in [OPERATIONS.md](OPERATIONS.md#creating-the-app-f-01). Finished when the dev server shows a placeholder page, check, typecheck, test and build pass, and the commands are listed in `AGENTS.md`. |
 | F-02 | Measure server rendering CPU time on Workers | P1 | To do | Settles RISK-1. Deploy a hard-coded film page (about 20 cast cards) to a `workers.dev` address and read the CPU time from Workers Logs over at least 50 requests, cold and warm. Deploying is public, so ask the owner first. Record the outcome in `DECISIONS.md`. |
 | F-03 | CI | P1 | To do | GitHub Actions: check, typecheck, unit tests, build, end-to-end tests with axe. Needs the GitHub repository (owner). |
 | F-04 | TMDB client on the server | P1 | To do | Bearer token from a secret, Zod for the responses we use, caching, 429 handling, typed errors. Unit tests on small invented fixtures. See [API.md](API.md#tmdb-endpoints). |

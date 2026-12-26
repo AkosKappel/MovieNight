@@ -15,13 +15,14 @@ F-01 and F-02 need no TMDB token: use a hard-coded film page as heavy as the rea
 | What | Needed for |
 | --- | --- |
 | TMDB API read access token for this project, put in `.dev.vars` (see [OPERATIONS.md](OPERATIONS.md#settings)) | F-04 |
-| GitHub repository and the first push | F-03 (CI) |
+| GitHub repository `AkosKappel/MovieNight` and the first push | F-03 (CI) |
+| Permission to deploy a test page to a public `workers.dev` address | F-02 |
 | Choice of visual direction from the prototypes | F-06 |
 | Production secret and domain in Cloudflare | F-09 |
 
 ## Done so far
 
-- 2026-12-26: concept, stack, roadmap and documentation; local Git repository without a remote.
+- 2026-12-26: concept, stack, roadmap and documentation; local Git repository `MovieNight` without a remote.
 
 ## Not verified yet
 

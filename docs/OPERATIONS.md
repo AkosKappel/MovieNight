@@ -12,16 +12,30 @@ Get the token at <https://www.themoviedb.org/settings/api>: register the app as 
 
 ## Local setup
 
-Filled in by F-01. The app will use pnpm and Cloudflare's Vite plugin, which runs the Worker and Durable Objects locally.
+Filled in by F-01.
 
-Useful starting point: [TanStack Start on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/), including custom entry points for Durable Objects.
+### Creating the app (F-01)
+
+1. This folder is not empty, so scaffold elsewhere (the session's scratchpad) and move the files in without overwriting `README.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE` or `.gitignore` (merge that one):
+
+   ```bash
+   pnpm create cloudflare@latest movienight --framework=tanstack-start
+   ```
+
+   It may ask questions, start a Git repository or offer to deploy: no to both.
+2. Remove the demo pages and anything not needed yet.
+3. Match `~/projects/BudgetMaster`, which has the same framework and tools: Biome settings, strict TypeScript, script names (`dev`, `check`, `check:fix`, `typecheck`, `test`, `build`), pinned `packageManager`. Do not copy its Nitro setup: here Cloudflare's Vite plugin does that job.
+4. Leave out what later items bring: Dexie (L-01), the room class (R-01), CI (F-03).
+5. The owner works remotely and cannot open localhost links: show results as screenshots.
+
+Guide: [TanStack Start on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/), including custom entry points for Durable Objects.
 
 ## Hosting
 
 | | |
 | --- | --- |
 | Platform | Cloudflare Workers, free plan |
-| Address | `https://movie-night.akoskappel.dev` (planned; the zone is already at Cloudflare) |
+| Address | `https://movienight.akoskappel.dev` (planned; the zone is already at Cloudflare) |
 | Deploys | From GitHub Actions on `main` (planned) |
 | Documentation | Row in `~/projects/infra/apps/README.md` under "Hosted elsewhere", to add with F-09 |
 

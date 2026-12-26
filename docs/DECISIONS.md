@@ -6,7 +6,7 @@ Newest last. A changed decision keeps its entry and points to the one that repla
 
 ## DEC-01: Name
 
-2026-12-26, owner. The app is called **Movie Night**, the folder and repository `movie-night`. Other apps use the name, among them "Movie Night: Film & TV Picker" in the App Store. That is acceptable for a non-commercial portfolio project.
+2026-12-26, owner. The app is called **Movie Night**, the folder and GitHub repository `MovieNight`. Where only lowercase works (package, Worker, address) it is `movienight`. Other apps use the name, among them "Movie Night: Film & TV Picker" in the App Store. That is acceptable for a non-commercial portfolio project.
 
 ## DEC-02: A deciding tool, not a catalogue
 
