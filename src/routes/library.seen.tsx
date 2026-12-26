@@ -1,17 +1,18 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { Eye } from 'lucide-react'
 
 import { FilmColours } from '@/components/film-colours'
+import { useGrowing } from '@/components/growing'
 import { Empty, LibraryPage, mainButton } from '@/components/library-page'
 import { Poster } from '@/components/poster'
-import { useShowAll } from '@/components/show-all'
 import { TitleLink } from '@/components/title-link'
 import { capitalize, formatDate, formatMonth } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import type { Library, Viewing } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 
-/** Enough for a year or two; a long diary would slow the page down. */
-const VIEWINGS_SHOWN = 120
+/** Added each time the end comes near, because a diary can hold thousands. */
+const VIEWINGS_ADDED = 60
 
 export const Route = createFileRoute('/library/seen')({
   head: () => pageHead(m.seen()),
@@ -30,11 +31,12 @@ function Diary({ library }: { library: Library }) {
   const viewings = [...library.viewings.values()]
     .flat()
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
-  const { shown, button } = useShowAll(viewings, VIEWINGS_SHOWN)
+  const { shown, end } = useGrowing(viewings, VIEWINGS_ADDED)
   const months = Map.groupBy(shown, ({ date }) => date?.slice(0, 7) ?? null)
   if (viewings.length === 0) {
     return (
       <Empty
+        Icon={Eye}
         action={
           <Link to="/library/data" className={mainButton}>
             {m.letterboxd_import()}
@@ -52,11 +54,11 @@ function Diary({ library }: { library: Library }) {
         <section
           key={month}
           aria-labelledby={`month-${month}`}
-          className="grid items-start gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]"
+          className="offscreen grid items-start gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]"
         >
           <h2
             id={`month-${month}`}
-            className="text-[clamp(1.75rem,3vw,2.75rem)] lg:sticky lg:top-6"
+            className="text-[clamp(1.75rem,3vw,2.75rem)] lg:sticky lg:top-22"
           >
             {month ? capitalize(formatMonth(month)) : m.seen_undated()}
           </h2>
@@ -67,7 +69,7 @@ function Diary({ library }: { library: Library }) {
           </ol>
         </section>
       ))}
-      {button}
+      {end}
     </div>
   )
 }

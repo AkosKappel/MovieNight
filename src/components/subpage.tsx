@@ -20,7 +20,7 @@ export function Subpage({
   children: ReactNode
 }) {
   return (
-    <FilmColours poster={poster} className="flex min-h-dvh flex-col">
+    <FilmColours page poster={poster} className="flex min-h-dvh flex-col">
       <SiteHeader />
       <main
         id="main"

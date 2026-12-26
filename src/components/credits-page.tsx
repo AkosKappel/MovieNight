@@ -5,7 +5,7 @@ import type { Credits } from '@/server/tmdb/extras'
 import type { Credit } from '@/server/tmdb/shared'
 import { Portrait } from './portrait'
 import { Subpage } from './subpage'
-import { TitleLink } from './title-link'
+import { TitleLink, travel } from './title-link'
 import { sectionHeading, textLink } from './title-sections'
 
 export function CreditsPage({ title }: { title: Credits }) {
@@ -64,6 +64,7 @@ function People({
           <Link
             to="/person/$id"
             params={{ id: person.id }}
+            onClick={travel(`person-${person.id}`)}
             className="group flex items-center gap-4 rounded-2xl leading-tight"
           >
             <Portrait

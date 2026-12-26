@@ -4,12 +4,13 @@ import {
   useHydrated,
   useNavigate,
 } from '@tanstack/react-router'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ComponentProps, type ReactNode, useEffect, useState } from 'react'
 
 import { DoubleBill, EveningPending } from '@/components/double-bill'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { ThreePicks } from '@/components/three-picks'
+import { TimeSelect } from '@/components/time-select'
 import { textLink } from '@/components/title-sections'
 import { chip, Toggle } from '@/components/toggle'
 import {
@@ -274,25 +275,11 @@ function Message({ children }: { children: ReactNode }) {
   )
 }
 
-function Time({
-  label,
-  value,
-  onChange,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-}) {
+function Time(props: ComponentProps<typeof TimeSelect>) {
   return (
-    <label className="flex items-center gap-2 sm:gap-3">
-      {label}
-      <input
-        type="time"
-        step={300}
-        value={value}
-        onChange={(event) => event.target.value && onChange(event.target.value)}
-        className="min-h-14 rounded-button bg-chip px-3 sm:px-4"
-      />
-    </label>
+    <span className="flex items-center gap-2 sm:gap-3">
+      <span aria-hidden="true">{props.label}</span>
+      <TimeSelect {...props} />
+    </span>
   )
 }

@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
+import { SearchField } from '@/components/field'
 import { FilmColours } from '@/components/film-colours'
+import { GridSkeleton } from '@/components/grid-skeleton'
 import { mainButton, plainButton } from '@/components/library-page'
 import { Portrait } from '@/components/portrait'
 import { Poster } from '@/components/poster'
@@ -10,7 +12,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { cardGrid, cardSizes } from '@/components/title-link'
 import { filmsIn, puzzleOf, type Step } from '@/lib/degrees'
-import { formatDate } from '@/lib/format'
+import { formatDate, plain } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import { canShare, share } from '@/lib/share'
 import { today } from '@/library/library'
@@ -272,16 +274,14 @@ function Links({
         <h2 className="max-w-[24ch] text-[clamp(1.75rem,3.4vw,3rem)]">
           {heading}
         </h2>
-        <input
-          type="search"
+        <SearchField
           value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder={m.degrees_filter()}
-          aria-label={m.degrees_filter()}
-          className="min-h-12 w-full rounded-button bg-chip px-5 font-bold placeholder:font-medium placeholder:text-current/70 sm:w-64"
+          onChange={setText}
+          label={m.degrees_filter()}
+          className="w-full sm:w-72"
         />
       </div>
-      {!links && <p role="status">{m.loading()}</p>}
+      {!links && <GridSkeleton />}
       {links && found.length === 0 && (
         <p className="text-lg">{m.degrees_nothing()}</p>
       )}
@@ -321,6 +321,3 @@ function Links({
     </section>
   )
 }
-
-const plain = (text: string) =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()

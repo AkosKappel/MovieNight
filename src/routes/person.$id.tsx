@@ -57,6 +57,7 @@ function PersonPage() {
   return (
     // People have no colours of their own; their best-known work lends them.
     <FilmColours
+      page
       key={person.id}
       poster={person.knownFor[0]?.poster ?? null}
       className="flex min-h-dvh flex-col"
@@ -69,6 +70,7 @@ function PersonPage() {
               name={person.name}
               photo={person.photo}
               sizes="(min-width: 768px) 30vw, 90vw"
+              transitionId={`person-${person.id}`}
               className="aspect-4/5 w-full rounded-panel md:h-[min(62vh,36rem)] md:w-auto"
             />
           )}

@@ -7,6 +7,8 @@ import {
 import { type ReactNode, useEffect } from 'react'
 
 import { Notices } from '@/components/notices'
+import { PaletteHost } from '@/components/palette-host'
+import { Progress } from '@/components/progress'
 import { SITE_URL } from '@/lib/head'
 import { setUpOffline } from '@/lib/offline'
 import { posterColoursScript } from '@/lib/poster-colours'
@@ -70,12 +72,14 @@ function RootDocument({ children }: { children: ReactNode }) {
       <body>
         <a
           href="#main"
-          className="sr-only rounded-button bg-ground-ink px-6 py-4 font-bold text-ground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10"
+          className="sr-only rounded-button bg-ground-ink px-6 py-4 font-bold text-ground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
         >
           {m.skip_to_content()}
         </a>
         {children}
         <Notices />
+        <Progress />
+        <PaletteHost />
         <ScriptOnce>{posterColoursScript}</ScriptOnce>
         <Scripts />
       </body>

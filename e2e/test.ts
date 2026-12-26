@@ -31,7 +31,12 @@ export async function expectSound(page: Page) {
     Promise.allSettled(
       document
         .getAnimations()
-        .filter((one) => one.effect?.getComputedTiming().endTime !== Infinity)
+        // Not those that go on for ever, or as far as someone scrolls.
+        .filter(
+          (one) =>
+            one.timeline instanceof DocumentTimeline &&
+            one.effect?.getComputedTiming().endTime !== Infinity,
+        )
         .map((one) => one.finished),
     ),
   )

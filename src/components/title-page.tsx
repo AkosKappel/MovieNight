@@ -15,7 +15,7 @@ import { SiteHeader } from './site-header'
 import { TitleDetails } from './title-details'
 import { Cast, SimilarTitles, textLink, WhereToWatch } from './title-sections'
 import { VideoTile } from './video-tile'
-import { YourTitle } from './your-title'
+import { YourRecord, YourTitle } from './your-title'
 
 export type AnyTitle = Film | Show
 
@@ -39,7 +39,7 @@ export function TitlePage({
   const params = { id: title.id }
   const hasMedia = title.trailerKey || title.backdrop
   return (
-    <FilmColours poster={title.poster} className="flex min-h-dvh flex-col">
+    <FilmColours page poster={title.poster} className="flex min-h-dvh flex-col">
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <div
@@ -82,6 +82,7 @@ export function TitlePage({
               </button>
             </YourTitle>
           </div>
+          <YourRecord title={title} />
         </div>
         <dl className="flex flex-wrap gap-x-9 gap-y-4 gutter py-9">
           <Runtime title={title} />
@@ -241,30 +242,5 @@ export function Fact({
         {children}
       </dd>
     </div>
-  )
-}
-
-/** The shape of the page, in neutral colours, when TMDB takes longer. */
-export function TitlePending() {
-  return (
-    <FilmColours poster={null} className="min-h-dvh">
-      <SiteHeader />
-      <main id="main" tabIndex={-1} className="gutter outline-none">
-        <p role="status" className="sr-only">
-          {m.loading()}
-        </p>
-        <div
-          aria-hidden="true"
-          className="grid items-end gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-7 motion-safe:animate-pulse md:grid-cols-[auto_minmax(0,1fr)]"
-        >
-          <div className="aspect-4/5 w-full rounded-panel bg-white/10 md:aspect-2/3 md:h-[min(78vh,50rem)] md:w-auto" />
-          <div className="grid gap-5">
-            <div className="h-[clamp(3rem,8vw,8.5rem)] w-4/5 rounded-art bg-white/10" />
-            <div className="h-24 max-w-[54ch] rounded-art bg-white/10" />
-            <div className="h-14 w-52 rounded-button bg-white/10" />
-          </div>
-        </div>
-      </main>
-    </FilmColours>
   )
 }

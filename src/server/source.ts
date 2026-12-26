@@ -24,12 +24,12 @@ const tmdb = (session: Session) => ({
   credits: (kind: Kind, id: number) => fetchCredits(kind, id, session),
   media: (kind: Kind, id: number) => fetchMedia(kind, id, session),
   person: (id: number) => fetchPerson(id, session),
-  titles: (kind: Kind, filters: Filters, region: string) =>
-    fetchTitles(kind, filters, region, session),
+  titles: (kind: Kind, filters: Filters, region: string, page?: number) =>
+    fetchTitles(kind, filters, region, session, page),
   trending: () => fetchTrending(session),
   services: (region: string) => fetchServices(region, session),
   regions: () => fetchRegions(session),
-  search: (search: Search) => fetchSearch(search, session),
+  search: (search: Search, page = 1) => fetchSearch(search, page, session),
   people: (page: number) => fetchPeople(undefined, page, session),
   episode: (id: number, season: number, number: number) =>
     fetchEpisode(id, season, number, session),

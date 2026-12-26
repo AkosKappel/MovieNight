@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { CalendarDays, ChartColumn } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { z } from 'zod'
 
@@ -41,6 +42,7 @@ function Statistics({ library }: { library: Library }) {
   if (library.viewings.size === 0 && data.episodes === 0) {
     return (
       <Empty
+        Icon={ChartColumn}
         action={
           <Link to="/library/data" className={mainButton}>
             {m.letterboxd_import()}
@@ -68,6 +70,11 @@ function Statistics({ library }: { library: Library }) {
           <Select
             label={m.statistics_period()}
             value={year ? String(year) : ''}
+            Icon={CalendarDays}
+            options={[
+              { value: '', label: m.statistics_all_time() },
+              ...years.map((one) => ({ value: `${one}`, label: `${one}` })),
+            ]}
             chosen={year !== undefined}
             onChange={(value) =>
               navigate({
@@ -75,14 +82,7 @@ function Statistics({ library }: { library: Library }) {
                 replace: true,
               })
             }
-          >
-            <option value="">{m.statistics_all_time()}</option>
-            {years.map((one) => (
-              <option key={one} value={one}>
-                {one}
-              </option>
-            ))}
-          </Select>
+          />
         )}
         <dl className="flex flex-wrap gap-x-14 gap-y-7">
           {figures.map(([figure, name]) => (

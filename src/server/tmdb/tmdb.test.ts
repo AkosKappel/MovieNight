@@ -233,24 +233,19 @@ test('lists trending titles without people', async () => {
   ])
 })
 
-test('joins the pages of a list and drops repeated titles', async () => {
-  const entry = (id: number) => ({ id, title: `Film ${id}` })
-  fetchMock.mockImplementation((url) => {
-    const page = Number(new URL(String(url)).searchParams.get('page'))
-    return Promise.resolve(
-      Response.json({
-        results: page === 1 ? [entry(1), entry(2)] : [entry(2), entry(3)],
-        total_pages: 3,
-        total_results: 50,
-      }),
-    )
-  })
-  const list = await fetchTitles('film', { pages: 2 }, 'SK', session)
-  expect(list.titles.map((title) => title.id)).toEqual([1, 2, 3])
-  expect(list).toMatchObject({ total: 50, hasMore: true })
-  expect((await fetchTitles('film', { pages: 3 }, 'SK', session)).hasMore).toBe(
-    false,
+test('asks for one page of a list and knows whether another follows', async () => {
+  fetchMock.mockImplementation(
+    answer({
+      results: [{ id: 1, title: 'Film 1' }],
+      total_pages: 3,
+      total_results: 50,
+    }),
   )
+  const list = await fetchTitles('film', {}, 'SK', session, 2)
+  const asked = new URL(String(fetchMock.mock.lastCall?.[0]))
+  expect(asked.searchParams.get('page')).toBe('2')
+  expect(list).toMatchObject({ total: 50, hasMore: true })
+  expect((await fetchTitles('film', {}, 'SK', session, 3)).hasMore).toBe(false)
 })
 
 test('separates titles from people in a search', async () => {
@@ -264,7 +259,7 @@ test('separates titles from people in a search', async () => {
       total_pages: 1,
     }),
   )
-  expect(await fetchSearch({ q: 'e' }, session)).toMatchObject({
+  expect(await fetchSearch({ q: 'e' }, 1, session)).toMatchObject({
     titles: [{ kind: 'tv', title: 'Ferry Street' }],
     people: [{ id: 2, name: 'Ilse Marlow' }],
   })

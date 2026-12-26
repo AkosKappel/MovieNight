@@ -3,10 +3,10 @@ import {
   useHydrated,
   useNavigate,
 } from '@tanstack/react-router'
+import { Check } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
-
+import { field } from '@/components/field'
 import { FilmColours } from '@/components/film-colours'
-import { Icon } from '@/components/icons'
 import { mainButton, plainButton } from '@/components/library-page'
 import { Poster } from '@/components/poster'
 import { SiteFooter } from '@/components/site-footer'
@@ -58,7 +58,7 @@ function Hand({ films }: { films: ListedTitle[] }) {
           />
           {i === CARDS - 1 && (
             <span className="absolute inset-x-0 -bottom-6 mx-auto grid size-16 place-items-center rounded-full bg-film-ink text-film sm:size-20">
-              <Icon name="check" className="size-8 sm:size-10" />
+              <Check className="size-8 sm:size-10" />
             </span>
           )}
         </FilmColours>
@@ -139,7 +139,7 @@ function RoomsPage() {
               spellCheck={false}
               aria-invalid={wrong}
               aria-describedby="code-problem"
-              className="min-h-14 w-[9.5em] rounded-button bg-chip px-5 text-xl font-bold tracking-[0.12em] uppercase"
+              className={`w-[9.5em] text-xl tracking-[0.12em] uppercase aria-invalid:inset-ring-[2.5px] ${field} min-h-14!`}
             />
             <button type="submit" disabled={!hydrated} className={plainButton}>
               {m.room_join()}

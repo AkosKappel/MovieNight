@@ -8,7 +8,7 @@ import type { Film } from '@/server/tmdb/film'
 import type { Credit, ListedTitle, Service } from '@/server/tmdb/shared'
 import { Portrait } from './portrait'
 import { Scroller } from './scroller'
-import { cardGrid, cardSizes, TitleCard } from './title-link'
+import { cardGrid, cardSizes, TitleCard, travel } from './title-link'
 
 export const sectionHeading = 'text-[clamp(2rem,4vw,3.5rem)]'
 export const textLink =
@@ -54,6 +54,7 @@ export function PersonLink({ person }: { person: Credit }) {
     <Link
       to="/person/$id"
       params={{ id: person.id }}
+      onClick={travel(`person-${person.id}`)}
       className="group block rounded-art"
     >
       <Portrait
@@ -176,7 +177,7 @@ export function SimilarTitles({
       </div>
       <ul className={cardGrid}>
         {titles.map((title) => (
-          <li key={title.id}>
+          <li key={title.id} className="reveal">
             <TitleCard title={title} sizes={cardSizes} />
           </li>
         ))}

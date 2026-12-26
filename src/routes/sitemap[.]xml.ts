@@ -9,12 +9,15 @@ const PAGES = 5
 /** The fixed pages, and the titles most likely to be searched for. */
 async function sitemap() {
   const source = await getSource()
-  const lists = await Promise.all([
-    source.titles('film', { pages: PAGES }, 'SK'),
-    source.titles('film', { list: 'top-rated', pages: PAGES }, 'SK'),
-    source.titles('tv', { pages: PAGES }, 'SK'),
-    source.titles('tv', { list: 'top-rated', pages: PAGES }, 'SK'),
-  ])
+  const lists = await Promise.all(
+    (['film', 'tv'] as const).flatMap((kind) =>
+      ([undefined, 'top-rated'] as const).flatMap((list) =>
+        Array.from({ length: PAGES }, (_, i) =>
+          source.titles(kind, { list }, 'SK', i + 1),
+        ),
+      ),
+    ),
+  )
   const byGenre = (path: string, ids: object) =>
     Object.keys(ids).map((id) => `${path}?genre=${id}`)
   const paths = new Set([

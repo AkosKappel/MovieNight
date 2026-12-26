@@ -1,9 +1,4 @@
-import {
-  createFileRoute,
-  Link,
-  notFound,
-  useNavigate,
-} from '@tanstack/react-router'
+import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router'
 import {
   type FormEvent,
   type ReactNode,
@@ -11,8 +6,9 @@ import {
   useRef,
   useState,
 } from 'react'
-
+import { field } from '@/components/field'
 import { mainButton } from '@/components/library-page'
+import { RoomClosedPage } from '@/components/message-page'
 import { RoomLobby } from '@/components/room-lobby'
 import { RoomResult } from '@/components/room-result'
 import { RoomVote } from '@/components/room-vote'
@@ -23,7 +19,6 @@ import { MAX_NAME, personName, roomCode } from '@/lib/room'
 import {
   giveUpSeat,
   lastName,
-  type RoomStatus,
   readSeat,
   takeSeat,
   useRoom,
@@ -43,12 +38,6 @@ export const Route = createFileRoute('/room/$code')({
   head: () => pageHead(m.room_title()),
   component: RoomPage,
 })
-
-const endings: Partial<Record<RoomStatus, () => string>> = {
-  gone: m.room_gone,
-  full: m.room_full,
-  flood: m.room_flood,
-}
 
 function RoomPage() {
   const { code } = Route.useParams()
@@ -86,20 +75,9 @@ function RoomPage() {
     setFresh(false)
   }, [fresh, status, services, send])
 
-  const ending = found ? endings[status] : m.room_gone
-  if (!found || ending) {
-    return (
-      <Frame>
-        <div className="grid justify-items-start gap-7 gutter py-8">
-          <h1 className="max-w-[18ch] text-[clamp(2.25rem,5vw,4.5rem)] leading-[0.95] tracking-[-0.045em] text-balance">
-            {ending?.()}
-          </h1>
-          <Link to="/room" className={mainButton}>
-            {m.room_other()}
-          </Link>
-        </div>
-      </Frame>
-    )
+  if (!found) return <RoomClosedPage why="gone" />
+  if (status === 'gone' || status === 'full' || status === 'flood') {
+    return <RoomClosedPage why={status} />
   }
   if (asked && !seat) {
     return (
@@ -220,7 +198,7 @@ function NameForm({ onName }: { onName: (name: string) => void }) {
           maxLength={MAX_NAME}
           required
           autoComplete="given-name"
-          className="min-h-16 min-w-0 flex-[1_1_14rem] rounded-button bg-chip px-5 text-2xl font-bold tracking-tight"
+          className={`flex-[1_1_14rem] text-2xl tracking-tight ${field} min-h-16!`}
         />
         <button
           type="submit"

@@ -123,6 +123,11 @@ const filmRows: Row[] = [
   ['Night Bus to Anywhere', 1993, 7.2, 96, 53],
   ['All the Unposted Letters', 2014, 7.6, 121, 18],
   ['Signal from Kestrel Ridge', 2023, 7.0, 109, 878],
+  // Enough for a list of several pages.
+  ...Array.from(
+    { length: 60 },
+    (_, i): Row => [`Harbour Archive, Reel ${i + 1}`, 1930 + i, 5.5, 58, 99],
+  ),
 ]
 const showRows: Row[] = [
   ['Ferry Street', 2021, 8.6, 52, 80],
@@ -467,8 +472,8 @@ export const samples: Source = {
     }
   },
 
-  async titles(kind, filters) {
-    const { list, pages = 1 } = filters
+  async titles(kind, filters, _region, page = 1) {
+    const { list } = filters
     const order: Record<string, (a: Sample, b: Sample) => number> = {
       'top-rated': (a, b) => (b.rating ?? 0) - (a.rating ?? 0),
       'in-cinemas': (a, b) => (b.year ?? 0) - (a.year ?? 0),
@@ -478,9 +483,9 @@ export const samples: Source = {
       .filter((title) => matches(title, filters))
       .sort(order[list ?? ''] ?? (() => 0))
     return {
-      titles: found.slice(0, pages * PAGE).map(toListed),
+      titles: found.slice((page - 1) * PAGE, page * PAGE).map(toListed),
       total: found.length,
-      hasMore: found.length > pages * PAGE,
+      hasMore: found.length > page * PAGE,
     }
   },
 

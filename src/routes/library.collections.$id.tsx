@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-
+import { ArrowDown, ArrowUp, FolderX, X } from 'lucide-react'
+import { field } from '@/components/field'
 import { FilmColours } from '@/components/film-colours'
-import { Icon } from '@/components/icons'
 import {
   Empty,
   LibraryPage,
@@ -32,6 +32,7 @@ function CollectionPage() {
           <Contents key={id} collection={collection} library={library} />
         ) : (
           <Empty
+            Icon={FolderX}
             action={
               <Link to="/library/collections" className={mainButton}>
                 {m.collections()}
@@ -80,7 +81,7 @@ function Contents({
             maxLength={80}
             aria-label={m.collection_name()}
             defaultValue={collection.name}
-            className="min-h-12 rounded-button bg-chip px-4"
+            className={field}
           />
           <button type="submit" className={plainButton}>
             {m.collection_rename()}
@@ -139,7 +140,7 @@ function Contents({
                     )
                   }
                 >
-                  <Icon name="up" />
+                  <ArrowUp />
                 </button>
                 <button
                   type="button"
@@ -152,7 +153,7 @@ function Contents({
                     )
                   }
                 >
-                  <Icon name="down" />
+                  <ArrowDown />
                 </button>
                 <button
                   type="button"
@@ -164,7 +165,7 @@ function Contents({
                     )
                   }
                 >
-                  <Icon name="close" />
+                  <X />
                 </button>
               </div>
             </FilmColours>

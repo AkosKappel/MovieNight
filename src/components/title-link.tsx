@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 
 import type { Kind } from '@/lib/browse'
 import { formatRating } from '@/lib/format'
@@ -8,6 +8,17 @@ import type { ListedTitle } from '@/server/tmdb/shared'
 import { FilmColours } from './film-colours'
 import { Poster } from './poster'
 import { CardMarks } from './save-button'
+
+/**
+ * Lets the picture beside a link travel to the page it opens. Only the one clicked gets
+ * the name, because a page can show a title or person twice.
+ */
+export const travel = (id: string) => (event: MouseEvent<HTMLElement>) => {
+  const art = event.currentTarget
+    .closest('li, article')
+    ?.querySelector<HTMLElement>('[data-art]')
+  if (art) art.style.viewTransitionName = `poster-${id}`
+}
 
 export function TitleLink({
   title,
@@ -23,16 +34,7 @@ export function TitleLink({
       to={title.kind === 'film' ? '/film/$id' : '/tv/$id'}
       params={{ id: title.id }}
       className={className}
-      // The poster travels to the title's page. Only the one clicked gets the name,
-      // because a page can show a title twice.
-      onClick={(event) => {
-        const poster = event.currentTarget
-          .closest('li, article')
-          ?.querySelector<HTMLElement>('[data-art]')
-        if (poster) {
-          poster.style.viewTransitionName = `poster-${title.kind}-${title.id}`
-        }
-      }}
+      onClick={travel(`${title.kind}-${title.id}`)}
     >
       {children}
     </Link>

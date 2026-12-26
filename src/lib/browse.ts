@@ -100,7 +100,9 @@ const countryCodes = [
 export const countryList = () =>
   countryCodes.map((code) => ({ code, name: regionName(code) })).sort(byName)
 
-export const MAX_PAGES = 10
+/** As far as TMDB lets a list go. */
+export const MAX_PAGES = 500
+export const pageNumber = z.number().int().min(1).max(MAX_PAGES)
 
 // Anything invalid in the address is ignored. A missing value means the default.
 const optional = <T extends z.ZodType>(schema: T) =>
@@ -119,7 +121,6 @@ const shared = {
   decade: oneOf(decades),
   rating: oneOf(ratings),
   language: optional(z.enum(languageCodes)),
-  pages: optional(z.number().int().min(2).max(MAX_PAGES)),
 }
 export const filmFilters = z.object({
   list: optional(z.enum(['top-rated', 'in-cinemas', 'upcoming'])),
@@ -145,7 +146,6 @@ export interface Filters {
   language?: string
   /** Streaming services, any of which will do. */
   services?: number[]
-  pages?: number
   sort?: (typeof sorts)[number]
   /** Code of the country of origin. */
   country?: string
@@ -178,7 +178,6 @@ export const searchFilters = z.object({
   // A film can be called 1917, which the router reads as a number.
   q: optional(z.coerce.string().trim().max(100)),
   type: optional(z.enum(searchTypes)),
-  pages: optional(z.number().int().min(2).max(MAX_PAGES)),
 })
 export type Search = z.output<typeof searchFilters>
 

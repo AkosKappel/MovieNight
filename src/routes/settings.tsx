@@ -1,29 +1,22 @@
 import { createFileRoute, useHydrated, useRouter } from '@tanstack/react-router'
+import { Check, Download, Globe } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { mainButton } from '@/components/library-page'
+import { ThemePicker } from '@/components/more-menu'
 import { Select } from '@/components/select'
 import { useShowAll } from '@/components/show-all'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { byName, regionName } from '@/lib/format'
+import { byName, languageNames, regionName } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import { imageUrl } from '@/lib/image'
 import { useInstall } from '@/lib/offline'
-import { setTheme, themes, useTheme } from '@/lib/theme'
 import { m } from '@/paraglide/messages.js'
 import { getLocale, locales, setLocale } from '@/paraglide/runtime.js'
 import { getSettings, saveSettings } from '@/server/titles.functions'
 
 const SERVICES_SHOWN = 24
-
-const themeNames = {
-  system: m.theme_system,
-  light: m.theme_light,
-  dark: m.theme_dark,
-}
-/** Each language in its own words, for those who cannot read the current one. */
-const languageNames = { en: 'English', sk: 'Slovenčina', hu: 'Magyar' }
 
 const heading =
   'mb-4 text-[clamp(1.75rem,3.4vw,3rem)] leading-none font-bold tracking-[-0.035em]'
@@ -36,7 +29,6 @@ export const Route = createFileRoute('/settings')({
 
 function SettingsPage() {
   const router = useRouter()
-  const theme = useTheme()
   const install = useInstall()
   // A choice made before the script runs would be lost.
   const hydrated = useHydrated()
@@ -94,16 +86,12 @@ function SettingsPage() {
             // Keeps the choice in a cookie and loads the page again.
             onChange={(locale) => setLocale(locale)}
           />
-          <Choices
-            legend={m.settings_theme()}
-            name="theme"
-            value={theme}
-            options={themes.map((value) => ({
-              value,
-              label: themeNames[value](),
-            }))}
-            onChange={setTheme}
-          />
+          <section>
+            <h2 className={heading}>{m.settings_theme()}</h2>
+            <div className="w-[min(30rem,100%)]">
+              <ThemePicker />
+            </div>
+          </section>
         </div>
         {install && (
           <section className="grid justify-items-start gap-4">
@@ -112,6 +100,7 @@ function SettingsPage() {
               {m.install_text()}
             </p>
             <button type="button" className={mainButton} onClick={install}>
+              <Download />
               {m.install_button()}
             </button>
           </section>
@@ -122,13 +111,12 @@ function SettingsPage() {
             label={m.settings_country()}
             value={region}
             onChange={(value) => save({ region: value, services })}
-          >
-            {names.map(({ code, name }) => (
-              <option key={code} value={code}>
-                {name}
-              </option>
-            ))}
-          </Select>
+            Icon={Globe}
+            options={names.map(({ code, name }) => ({
+              value: code,
+              label: name,
+            }))}
+          />
           <p className="mt-4 max-w-[60ch] text-lg text-pretty">
             {m.settings_intro()}
           </p>
@@ -171,13 +159,7 @@ function SettingsPage() {
                   <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                     {name}
                   </span>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 16"
-                    className="hidden w-5 fill-none stroke-current stroke-3 peer-checked:block"
-                  >
-                    <path d="m2 8 6 6L18 2" />
-                  </svg>
+                  <Check className="invisible size-6 peer-checked:visible" />
                 </label>
               </li>
             ))}

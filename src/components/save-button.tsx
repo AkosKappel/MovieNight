@@ -1,8 +1,8 @@
+import { Bookmark, Check } from 'lucide-react'
 import { edit, useLibrary } from '@/library/library'
 import { keyOf } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 import type { ListedTitle } from '@/server/tmdb/shared'
-import { Icon } from './icons'
 
 export function toggleWatchlist(title: ListedTitle, saved: boolean) {
   return edit(
@@ -25,7 +25,7 @@ export function CardMarks({ title }: { title: ListedTitle }) {
     <>
       {library.viewings.has(key) && (
         <span className={`left-4 ${mark}`}>
-          <Icon name="check" />
+          <Check />
           <span className="sr-only">{m.seen()}</span>
         </span>
       )}
@@ -37,7 +37,7 @@ export function CardMarks({ title }: { title: ListedTitle }) {
         // Where there is a pointer, it waits for one.
         className={`right-4 duration-150 focus-visible:opacity-100 focus-visible:outline-white motion-safe:transition-opacity ${mark} ${saved ? '' : 'pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100'}`}
       >
-        {saved ? <Icon name="bookmarked" /> : <Icon name="bookmark" />}
+        <Bookmark className={saved ? 'fill-current' : ''} />
       </button>
     </>
   )

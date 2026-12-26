@@ -1,6 +1,13 @@
 import { m } from '@/paraglide/messages.js'
 import { getLocale, type Locale } from '@/paraglide/runtime.js'
 
+/** Each language in its own words, for those who cannot read the current one. */
+export const languageNames: Record<Locale, string> = {
+  en: 'English',
+  sk: 'Slovenčina',
+  hu: 'Magyar',
+}
+
 const formats: Record<Locale, string> = {
   en: 'en-GB',
   sk: 'sk-SK',
@@ -66,6 +73,10 @@ export const formatMonth = (month: string) =>
   new Date(`${month}-01T00:00:00Z`).toLocaleDateString(intlLocale(), {
     ...{ month: 'long', year: 'numeric', timeZone: 'UTC' },
   })
+
+/** Without accents and capitals, for comparing. */
+export const plain = (text: string) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
 export const capitalize = (text: string) =>
   text.charAt(0).toLocaleUpperCase(intlLocale()) + text.slice(1)

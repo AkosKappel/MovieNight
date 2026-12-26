@@ -3,8 +3,10 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 
 import {
+  type Filters,
   filmFilters,
   MAX_PAGES,
+  pageNumber,
   searchFilters,
   subjectOf,
   tvFilters,
@@ -78,27 +80,20 @@ export const getReviews = createServerFn({ method: 'GET' })
   .handler(({ data }) => find((source) => source.reviews(data.kind, data.id)))
 
 export const getPeople = createServerFn({ method: 'GET' })
-  .validator(z.number().int().min(1).max(MAX_PAGES))
-  .handler(async ({ data: pages }) => {
-    const source = await getSource()
-    const answers = await Promise.all(
-      Array.from({ length: pages }, (_, i) => source.people(i + 1)),
-    )
-    const people = answers.flatMap((answer) => answer.people)
-    return {
-      // Someone can move to the next page between two requests.
-      people: [...new Map(people.map((one) => [one.id, one])).values()],
-      hasMore: pages < MAX_PAGES && answers[pages - 1].hasMore,
-    }
+  .validator(pageNumber)
+  .handler(async ({ data: page }) => {
+    const { people, hasMore } = await (await getSource()).people(page)
+    return { people, hasMore: hasMore && page < MAX_PAGES }
   })
 
+const list = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('film'), filters: filmFilters }),
+  z.object({ kind: z.literal('tv'), filters: tvFilters }),
+])
+
+/** The first page of a list, and what the filters above it need. */
 export const getTitles = createServerFn({ method: 'GET' })
-  .validator(
-    z.discriminatedUnion('kind', [
-      z.object({ kind: z.literal('film'), filters: filmFilters }),
-      z.object({ kind: z.literal('tv'), filters: tvFilters }),
-    ]),
-  )
+  .validator(list)
   .handler(async ({ data }) => {
     const source = await getSource()
     const { region, services } = readSettings()
@@ -111,24 +106,47 @@ export const getTitles = createServerFn({ method: 'GET' })
     return { ...result, available, subject, mine: services }
   })
 
+export const getMoreTitles = createServerFn({ method: 'GET' })
+  .validator(z.object({ list, page: pageNumber }))
+  .handler(async ({ data: { list, page } }) =>
+    (await getSource()).titles(
+      list.kind,
+      list.filters,
+      readSettings().region,
+      page,
+    ),
+  )
+
+export const getTrending = createServerFn({ method: 'GET' }).handler(async () =>
+  (await getSource()).trending(),
+)
+
 export const searchAll = createServerFn({ method: 'GET' })
-  .validator(searchFilters.extend({ q: z.string().trim().min(1).max(100) }))
-  .handler(async ({ data }) => (await getSource()).search(data))
+  .validator(
+    searchFilters.extend({
+      q: z.string().trim().min(1).max(100),
+      page: pageNumber.optional(),
+    }),
+  )
+  .handler(async ({ data: { page, ...search } }) =>
+    (await getSource()).search(search, page),
+  )
 
 export const getHome = createServerFn({ method: 'GET' }).handler(async () => {
   const source = await getSource()
   const { region, services } = readSettings()
+  // The page stands without any of these.
+  const strip = (kind: 'film' | 'tv', filters: Filters) =>
+    source.titles(kind, filters, region).catch(() => ({ titles: [] }))
   const [trending, cinemas, onAir, topRated, upcoming, people, mine] =
     await Promise.all([
       source.trending(),
-      source.titles('film', { list: 'in-cinemas' }, region),
-      source.titles('tv', { list: 'on-air' }, region),
-      source.titles('film', { list: 'top-rated' }, region),
-      source.titles('film', { list: 'upcoming' }, region),
-      source.people(1),
-      services.length > 0
-        ? source.titles('film', { services }, region)
-        : { titles: [] },
+      strip('film', { list: 'in-cinemas' }),
+      strip('tv', { list: 'on-air' }),
+      strip('film', { list: 'top-rated' }),
+      strip('film', { list: 'upcoming' }),
+      source.people(1).catch(() => ({ people: [] })),
+      services.length > 0 ? strip('film', { services }) : { titles: [] },
     ])
   return {
     trending: trending.slice(0, 3),

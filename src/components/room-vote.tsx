@@ -1,10 +1,9 @@
+import { Check, X } from 'lucide-react'
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
-
 import { formatRuntime } from '@/lib/format'
 import { m } from '@/paraglide/messages.js'
 import { type EveningDetails, filmButton, useDetails } from './evening-film'
 import { FilmColours } from './film-colours'
-import { Icon } from './icons'
 import { mainButton } from './library-page'
 import { Poster } from './poster'
 import type { RoomProps } from './room-lobby'
@@ -180,7 +179,7 @@ function Ballot({
                 onClick={() => onVote(false)}
                 className={`${filmButton} flex min-h-18! items-center justify-center gap-2.5 text-xl`}
               >
-                <Icon name="close" />
+                <X />
                 {m.room_no()}
               </button>
               <button
@@ -189,7 +188,7 @@ function Ballot({
                 onClick={() => onVote(true)}
                 className="flex min-h-18 items-center justify-center gap-2.5 rounded-button bg-film-ink px-4 text-xl font-bold text-film"
               >
-                <Icon name="check" />
+                <Check />
                 {m.room_yes()}
               </button>
             </div>

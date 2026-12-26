@@ -139,42 +139,35 @@ const page = z.object({
   total_results: z.number(),
 })
 
-/** The first pages of a filtered list, one request each. */
+/** One page of a filtered list. */
 export async function fetchTitles(
   kind: Kind,
   filters: Filters,
   region: string,
   session: Session,
+  number = 1,
 ) {
-  const params = discoverParams(kind, filters, region, new Date())
-  const pages = filters.pages ?? 1
-  const load = (number: number, session: Session) =>
+  const load = (session: Session) =>
     requestTmdb({
       path: `/discover/${kind === 'film' ? 'movie' : 'tv'}`,
-      params: { ...params, page: String(number) },
+      params: {
+        ...discoverParams(kind, filters, region, new Date()),
+        page: String(number),
+      },
       schema: page,
       cacheSeconds: 6 * HOUR,
       session,
     })
-  const answers = await Promise.all(
-    Array.from({ length: pages }, async (_, i) => {
-      const answer = await load(i + 1, session)
-      const results = await readable(
-        answer.results,
-        session,
-        async (english) => (await load(i + 1, english)).results,
-      )
-      return { ...answer, results }
-    }),
-  )
-  const titles = answers.flatMap((answer) =>
-    answer.results.map((entry) => toListed(kind, entry)),
+  const answer = await load(session)
+  const results = await readable(
+    answer.results,
+    session,
+    async (english) => (await load(english)).results,
   )
   return {
-    // A title can move to the next page between two requests.
-    titles: [...new Map(titles.map((title) => [title.id, title])).values()],
-    total: answers[0].total_results,
-    hasMore: pages < Math.min(answers[0].total_pages, MAX_PAGES),
+    titles: results.map((entry) => toListed(kind, entry)),
+    total: answer.total_results,
+    hasMore: number < Math.min(answer.total_pages, MAX_PAGES),
   }
 }
 
@@ -235,7 +228,8 @@ export type SearchResults = Awaited<ReturnType<typeof fetchSearch>>
 
 /** Everything that matches, or one kind of it, page by page. */
 export async function fetchSearch(
-  { q: query, type, pages = 1 }: Search,
+  { q: query, type }: Search,
+  page: number,
   session: Session,
 ) {
   const found = {
@@ -248,7 +242,6 @@ export async function fetchSearch(
   const load = async <T extends z.ZodType>(
     path: string,
     entry: T,
-    page: number,
     session: Session,
   ) => {
     const answer = await requestTmdb({
@@ -262,15 +255,9 @@ export async function fetchSearch(
       cacheSeconds: HOUR,
       session,
     })
-    found.hasMore ||= page === pages && pages < answer.total_pages
+    found.hasMore ||= page < Math.min(answer.total_pages, MAX_PAGES)
     return answer.results
   }
-  const numbers = Array.from({ length: pages }, (_, i) => i + 1)
-  const all = async <T extends z.ZodType>(path: string, entry: T) =>
-    (
-      await Promise.all(numbers.map((page) => load(path, entry, page, session)))
-    ).flat()
-
   const addSeries = (entries: z.output<typeof series>[]) => {
     found.series = entries.map(({ id, name, poster_path }) => ({
       id,
@@ -279,9 +266,14 @@ export async function fetchSearch(
     }))
   }
 
-  if (type === 'series') addSeries(await all('collection', series))
-  else if (type === 'studio' || type === 'keyword') {
-    const entries = await all(type === 'studio' ? 'company' : type, company)
+  if (type === 'series') {
+    addSeries(await load('collection', series, session))
+  } else if (type === 'studio' || type === 'keyword') {
+    const entries = await load(
+      type === 'studio' ? 'company' : type,
+      company,
+      session,
+    )
     found.subjects = entries.map((entry) => ({
       type,
       id: entry.id,
@@ -292,18 +284,14 @@ export async function fetchSearch(
     const path = { film: 'movie', tv: 'tv', person: 'person' } as const
     const single = type && path[type]
     const [entries, inSeries] = await Promise.all([
-      Promise.all(
-        numbers.map(async (page) =>
-          readable(
-            await load(single ?? 'multi', searchEntry, page, session),
-            session,
-            (english) => load(single ?? 'multi', searchEntry, page, english),
-          ),
+      load(single ?? 'multi', searchEntry, session).then((results) =>
+        readable(results, session, (english) =>
+          load(single ?? 'multi', searchEntry, english),
         ),
       ),
-      type ? [] : load('collection', series, 1, session),
+      type ? [] : load('collection', series, session),
     ])
-    for (const entry of entries.flat()) {
+    for (const entry of entries) {
       const mediaType = single ?? entry.media_type
       const kind = kindOf(mediaType)
       if (kind) found.titles.push(toListed(kind, entry))

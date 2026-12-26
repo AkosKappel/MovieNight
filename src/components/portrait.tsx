@@ -5,11 +5,14 @@ export function Portrait({
   name,
   photo,
   sizes,
+  transitionId,
   className = '',
 }: {
   name: string
   photo: string | null
   sizes: string
+  /** Lets the portrait travel between pages; for the one on the person's page. */
+  transitionId?: string
   className?: string
 }) {
   if (photo) {
@@ -19,7 +22,14 @@ export function Portrait({
         srcSet={photoSet(photo)}
         sizes={sizes}
         alt=""
-        loading="lazy"
+        data-art=""
+        loading={transitionId ? 'eager' : 'lazy'}
+        fetchPriority={transitionId ? 'high' : 'auto'}
+        style={
+          transitionId
+            ? { viewTransitionName: `poster-${transitionId}` }
+            : undefined
+        }
         width={421}
         height={632}
         className={`object-cover ${className}`}

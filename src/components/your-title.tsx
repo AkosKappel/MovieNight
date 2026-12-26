@@ -1,4 +1,14 @@
 import { Link, useHydrated } from '@tanstack/react-router'
+import {
+  Bookmark,
+  Check,
+  Eye,
+  Folder,
+  FolderCheck,
+  FolderPlus,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import { type ReactNode, useId, useRef } from 'react'
 
 import type { Undo } from '@/library/db'
@@ -8,15 +18,17 @@ import { keyOf, type Library, type Viewing } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 import type { ListedTitle } from '@/server/tmdb/shared'
 import type { Show } from '@/server/tmdb/show'
+import { DatePicker } from './date-picker'
+import { field } from './field'
 import { FilmColours } from './film-colours'
-import { Icon } from './icons'
+import { Modal } from './modal'
 import { Poster } from './poster'
 import { toggleWatchlist } from './save-button'
 
 const action =
   'flex min-h-14 items-center justify-center gap-2.5 rounded-button px-4 leading-tight sm:px-5 font-bold inset-ring-2 inset-ring-current/45 hover:inset-ring-current aria-pressed:inset-ring-current'
 
-/** What the user keeps about a title: watchlist, viewings, rating, collections. */
+/** The buttons with which the user keeps a title: watchlist, seen, collections. */
 export function YourTitle({
   title,
   seasons = [],
@@ -32,54 +44,67 @@ export function YourTitle({
   const hydrated = useHydrated()
   const key = keyOf(title)
   const entry = library?.entries.get(key)
-  const viewings = library?.viewings.get(key) ?? []
   const saved = Boolean(entry?.watchlistedAt)
-  const seen = viewings.length > 0
+  const seen = Boolean(library?.viewings.get(key)?.length)
   const addViewing = () =>
     edit(m.viewing_added({ title: title.title }), (db) =>
       db.addViewing(title, today(), seasons),
     )
   return (
-    <>
-      <fieldset
-        disabled={!hydrated}
-        aria-label={m.library_yours()}
-        className="mt-7 grid grid-cols-2 gap-2.5 *:first:col-span-2 sm:flex sm:flex-wrap"
+    <fieldset
+      disabled={!hydrated}
+      aria-label={m.library_yours()}
+      className="mt-7 grid grid-cols-2 gap-2.5 *:first:col-span-2 sm:flex sm:flex-wrap"
+    >
+      {children}
+      <button
+        type="button"
+        aria-pressed={saved}
+        onClick={() => toggleWatchlist(title, saved)}
+        className={action}
       >
-        {children}
-        <button
-          type="button"
-          aria-pressed={saved}
-          onClick={() => toggleWatchlist(title, saved)}
-          className={action}
-        >
-          {saved ? <Icon name="bookmarked" /> : <Icon name="bookmark" />}
-          {m.watchlist()}
-        </button>
-        <button
-          type="button"
-          aria-pressed={seen}
-          onClick={addViewing}
-          className={action}
-        >
-          <Icon name="check" />
-          {seen ? m.seen_again() : m.seen()}
-        </button>
-        <Collections title={title} />
-      </fieldset>
-      {(seen || entry?.rating) && (
-        <div className="mt-5 grid max-w-2xl gap-5 rounded-art p-5 inset-ring-2 inset-ring-current/25">
-          <Rating title={title} rating={entry?.rating} />
-          {seen && (
-            <ul className="grid gap-2">
-              {viewings.map((viewing) => (
-                <ViewingRow key={viewing.id} viewing={viewing} />
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-    </>
+        <Bookmark className={saved ? 'fill-current' : ''} />
+        {m.watchlist()}
+      </button>
+      <button
+        type="button"
+        aria-pressed={seen}
+        onClick={addViewing}
+        className={action}
+      >
+        {seen ? <Check /> : <Eye />}
+        {seen ? m.seen_again() : m.seen()}
+      </button>
+      <Collections title={title} />
+    </fieldset>
+  )
+}
+
+/**
+ * Rating and viewings, once there are any. They unfold in a place of their own, so that
+ * nothing above them moves.
+ */
+export function YourRecord({ title }: { title: ListedTitle }) {
+  const library = useLibrary()
+  const key = keyOf(title)
+  const rating = library?.entries.get(key)?.rating
+  const viewings = library?.viewings.get(key) ?? []
+  if (viewings.length === 0 && !rating) return null
+  return (
+    <div
+      className={`unfold -mt-7 pt-7 ${title.poster ? 'md:col-start-2' : ''}`}
+    >
+      <div className="grid max-w-2xl gap-5 rounded-art p-5 inset-ring-2 inset-ring-current/25">
+        <Rating title={title} rating={rating} />
+        {viewings.length > 0 && (
+          <ul className="grid gap-2">
+            {viewings.map((viewing) => (
+              <ViewingRow key={viewing.id} viewing={viewing} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -98,7 +123,8 @@ function Rating({ title, rating }: { title: ListedTitle; rating?: number }) {
         {ratings.map((value) => (
           <label
             key={value}
-            className="grid min-h-11 cursor-pointer place-items-center rounded-xl font-bold inset-ring-2 inset-ring-current/30 hover:inset-ring-current has-checked:bg-film-ink has-checked:text-film has-focus-visible:outline-3 has-focus-visible:outline-offset-2"
+            // Filled up to the rating, and while pointing up to the pointer.
+            className="rate grid min-h-11 cursor-pointer place-items-center rounded-xl font-bold tabular-nums inset-ring-2 inset-ring-current/45 duration-150 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 motion-safe:transition-[background-color,color,scale]"
           >
             <input
               type="radio"
@@ -125,22 +151,18 @@ function Rating({ title, rating }: { title: ListedTitle; rating?: number }) {
 }
 
 function ViewingRow({ viewing }: { viewing: Viewing }) {
-  const field =
-    'min-h-11 rounded-xl bg-transparent px-3 inset-ring-2 inset-ring-current/30 focus:inset-ring-current'
+  const quiet =
+    'min-h-12 rounded-2xl bg-transparent px-4 font-bold inset-ring-2 inset-ring-current/45 hover:inset-ring-current focus-visible:inset-ring-current'
   const update = (changes: Parameters<typeof saveViewing>[1]) =>
     saveViewing(viewing, changes)
   return (
     <li className="flex flex-wrap items-start gap-2">
-      <input
-        type="date"
-        aria-label={m.viewing_date()}
+      <DatePicker
+        label={m.viewing_date()}
+        value={viewing.date}
         max={today()}
-        defaultValue={viewing.date ?? ''}
-        onBlur={(event) => {
-          const date = event.target.value || null
-          if (date !== viewing.date) update({ date })
-        }}
-        className={`${field} scheme-inherit`}
+        onChange={(date) => update({ date })}
+        className={quiet}
       />
       <textarea
         aria-label={m.viewing_note()}
@@ -152,7 +174,7 @@ function ViewingRow({ viewing }: { viewing: Viewing }) {
           const note = event.target.value.trim()
           if (note !== viewing.note) update({ note })
         }}
-        className={`field-sizing-content min-w-40 flex-1 resize-none py-2.5 placeholder:text-current ${field}`}
+        className={`field-sizing-content min-w-40 flex-1 resize-none py-3 placeholder:font-medium placeholder:text-current ${quiet}`}
       />
       <button
         type="button"
@@ -160,9 +182,9 @@ function ViewingRow({ viewing }: { viewing: Viewing }) {
         onClick={() =>
           edit(m.viewing_removed(), (db) => db.removeViewing(viewing))
         }
-        className="grid size-11 place-items-center rounded-xl hover:inset-ring-2 hover:inset-ring-current"
+        className="grid size-12 place-items-center rounded-2xl hover:inset-ring-2 hover:inset-ring-current"
       >
-        <Icon name="close" />
+        <Trash2 />
       </button>
     </li>
   )
@@ -179,8 +201,7 @@ const saveViewing = (
 
 function Collections({ title }: { title: ListedTitle }) {
   const library = useLibrary()
-  const id = useId()
-  const popover = useRef<HTMLDivElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
   const key = keyOf(title)
   const collections = library?.collections ?? []
   const count = collections.filter(({ titles }) => titles.includes(key)).length
@@ -188,25 +209,20 @@ function Collections({ title }: { title: ListedTitle }) {
     <>
       <button
         type="button"
-        popoverTarget={id}
+        onClick={() => dialog.current?.showModal()}
         className={`col-span-2 ${action}`}
       >
-        <Icon name="plus" />
+        {count > 0 ? <FolderCheck /> : <FolderPlus />}
         {count > 0 ? m.in_collections({ count }) : m.collection_add()}
       </button>
-      <div
-        ref={popover}
-        id={id}
-        popover="auto"
-        role="dialog"
-        aria-label={m.collections()}
-        className="m-auto max-h-[80dvh] w-[min(26rem,calc(100vw-2rem))] overflow-y-auto rounded-panel bg-ground p-6 text-ground-ink shadow-2xl backdrop:bg-black/50"
-      >
-        <h2 className="mb-4 text-3xl">{m.collections()}</h2>
+      <Modal ref={dialog} title={m.collections()}>
+        {collections.length === 0 && (
+          <p className="text-lg text-pretty">{m.collections_intro()}</p>
+        )}
         <ul className="grid gap-2">
           {collections.map(({ id, name, titles }) => (
             <li key={id}>
-              <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-2xl bg-chip px-4 py-2 font-bold has-checked:bg-ground-ink has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-offset-2">
+              <label className="flex min-h-14 cursor-pointer items-center gap-4 rounded-2xl bg-chip px-4 py-2 text-lg font-bold has-checked:bg-ground-ink has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-offset-2">
                 <input
                   type="checkbox"
                   checked={titles.includes(key)}
@@ -217,17 +233,17 @@ function Collections({ title }: { title: ListedTitle }) {
                   }
                   className="peer sr-only"
                 />
-                <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
-                <Icon
-                  name="check"
-                  className="hidden size-5 peer-checked:block"
-                />
+                <Folder />
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                  {name}
+                </span>
+                <Check className="invisible peer-checked:visible" />
               </label>
             </li>
           ))}
         </ul>
         <NewCollection first={title} />
-      </div>
+      </Modal>
     </>
   )
 }
@@ -235,7 +251,7 @@ function Collections({ title }: { title: ListedTitle }) {
 export function NewCollection({ first }: { first?: ListedTitle }) {
   return (
     <form
-      className="mt-4 flex gap-2"
+      className="flex gap-2"
       onSubmit={(event) => {
         event.preventDefault()
         const form = event.currentTarget
@@ -253,12 +269,13 @@ export function NewCollection({ first }: { first?: ListedTitle }) {
         maxLength={80}
         aria-label={m.collection_name()}
         placeholder={m.collection_name()}
-        className="min-h-12 min-w-0 flex-1 rounded-2xl bg-chip px-4 placeholder:text-current/80"
+        className={`flex-1 ${field}`}
       />
       <button
         type="submit"
-        className="min-h-12 rounded-2xl bg-ground-ink px-5 font-bold text-ground"
+        className="flex min-h-12 items-center gap-2 rounded-button bg-ground-ink px-5 font-bold text-ground"
       >
+        <Plus />
         {m.collection_create()}
       </button>
     </form>
@@ -354,7 +371,7 @@ export function ContinueCard({
           }
           className="relative z-1 grid size-12 shrink-0 place-items-center rounded-full bg-film-ink text-film"
         >
-          <Icon name="check" />
+          <Check />
         </button>
       </FilmColours>
     </li>
@@ -389,7 +406,7 @@ export function EpisodesSeen({
       }
       className="flex min-h-11 items-center gap-2 rounded-button px-4 font-bold inset-ring-2 inset-ring-current/45 hover:inset-ring-current aria-pressed:bg-film aria-pressed:text-film-ink aria-pressed:inset-ring-0"
     >
-      <Icon name="check" />
+      <Check />
       {all ? m.season_seen() : m.seen()}
     </button>
   )

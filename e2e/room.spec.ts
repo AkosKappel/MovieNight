@@ -28,6 +28,8 @@ test('two phones agree on a film, though one drops out', async ({
   contextOptions,
   consoleErrors,
 }) => {
+  // Two browsers, one after the other.
+  test.slow()
   const context = await browser.newContext(contextOptions)
   const guest = await context.newPage()
   watch(guest, consoleErrors)

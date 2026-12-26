@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { imageSet, imageUrl } from '@/lib/image'
@@ -15,6 +16,8 @@ interface PictureGroup {
 }
 
 const SHOWN = 12
+/** Pixels a finger moves for the next picture. */
+const SWIPE = 48
 
 /** Groups of pictures that open large, one viewer for all of them. */
 export function Galleries({
@@ -26,6 +29,7 @@ export function Galleries({
 }) {
   const viewer = useRef<HTMLDialogElement>(null)
   const [shown, setShown] = useState(0)
+  const from = useRef<number>(null)
   const all = groups.flatMap(({ pictures, alt, wide }) =>
     pictures.map((picture, i) => ({ ...picture, alt: alt(i + 1), wide })),
   )
@@ -56,47 +60,68 @@ export function Galleries({
           const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
           if (by) step(by)
         }}
-        className="m-0 h-dvh max-h-none w-screen max-w-none bg-film-deep p-0 text-white"
+        onPointerDown={(event) => {
+          from.current = event.pointerType === 'mouse' ? null : event.clientX
+        }}
+        onPointerUp={(event) => {
+          const moved = from.current === null ? 0 : event.clientX - from.current
+          if (Math.abs(moved) > SWIPE) step(moved > 0 ? -1 : 1)
+        }}
+        className="modal m-0 h-dvh max-h-none w-screen max-w-none touch-pan-y overflow-hidden bg-film-deep p-0 text-white"
       >
         {current && (
-          <div className="grid h-full grid-rows-[1fr_auto]">
+          <>
             <img
               // A new element, so that the last picture does not linger.
               key={shown}
               src={imageUrl(current.image, current.wide ? 'w1280' : 'w780')}
               alt={current.alt}
-              className="size-full min-h-0 object-contain"
+              draggable={false}
+              className="size-full object-contain px-2 py-20 sm:px-24"
             />
-            <div className="flex items-center gap-2 gutter py-4">
-              <ViewerButton onClick={() => step(-1)}>
-                {m.previous()}
-              </ViewerButton>
-              <ViewerButton onClick={() => step(1)}>{m.next()}</ViewerButton>
-              <p aria-live="polite" className="px-3">
-                {m.media_position({ number: shown + 1, total: all.length })}
-              </p>
-              <div className="ml-auto">
-                <ViewerButton onClick={() => viewer.current?.close()}>
-                  {m.close()}
-                </ViewerButton>
-              </div>
-            </div>
-          </div>
+            <p
+              aria-live="polite"
+              className="absolute top-5 left-5 rounded-full bg-black/45 px-4 py-2 font-bold tabular-nums"
+            >
+              {m.media_position({ number: shown + 1, total: all.length })}
+            </p>
+            <button
+              type="button"
+              aria-label={m.close()}
+              onClick={() => viewer.current?.close()}
+              className={`top-4 right-4 ${round}`}
+            >
+              <X />
+            </button>
+            {all.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label={m.previous()}
+                  onClick={() => step(-1)}
+                  className={`bottom-4 left-4 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 ${round}`}
+                >
+                  <ChevronLeft className="size-7" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={m.next()}
+                  onClick={() => step(1)}
+                  className={`right-4 bottom-4 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 ${round}`}
+                >
+                  <ChevronRight className="size-7" />
+                </button>
+              </>
+            )}
+          </>
         )}
       </dialog>
     </>
   )
 }
 
-function ViewerButton(props: { onClick: () => void; children: string }) {
-  return (
-    <button
-      type="button"
-      className="min-h-12 rounded-button bg-film px-5 font-bold text-film-ink"
-      {...props}
-    />
-  )
-}
+const round =
+  'absolute grid size-14 place-items-center rounded-full bg-film text-film-ink duration-150 hover:scale-108 active:scale-95 motion-safe:transition-transform'
 
 function Gallery({
   heading,

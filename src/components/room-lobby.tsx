@@ -10,6 +10,7 @@ import { m } from '@/paraglide/messages.js'
 import type { getRoom } from '@/server/room/room.functions'
 import { mainButton, plainButton } from './library-page'
 import { useShowAll } from './show-all'
+import { TimeSelect } from './time-select'
 import { Toggle } from './toggle'
 
 const SERVICES_SHOWN = 12
@@ -120,18 +121,13 @@ export function RoomLobby({
         <section className="grid gap-3">
           <h2 className={heading}>{m.room_until()}</h2>
           <div className="flex flex-wrap items-center gap-2">
-            <Toggle on={you.end === null} onClick={() => change({ end: null })}>
-              {m.room_no_limit()}
-            </Toggle>
-            <input
-              type="time"
-              step={300}
-              aria-label={m.room_until()}
+            <TimeSelect
+              label={m.room_until()}
               value={you.end ? toClockValue(you.end) : ''}
-              onChange={({ target }) =>
-                change({ end: target.value ? nextTime(target.value) : null })
+              none={m.room_no_limit()}
+              onChange={(value) =>
+                change({ end: value ? nextTime(value) : null })
               }
-              className="min-h-12 rounded-button bg-chip px-4 text-lg font-bold"
             />
           </div>
         </section>

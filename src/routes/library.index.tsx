@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { ArrowUpDown, Bookmark, CalendarPlus, Clapperboard } from 'lucide-react'
 import { z } from 'zod'
 
 import {
@@ -10,8 +11,9 @@ import {
 } from '@/components/library-page'
 import { Scroller } from '@/components/scroller'
 import { Select } from '@/components/select'
-import { cardGrid, cardSizes, TitleCard } from '@/components/title-link'
+import { cardSizes, TitleCard } from '@/components/title-link'
 import { sectionHeading } from '@/components/title-sections'
+import { VirtualGrid } from '@/components/virtual-grid'
 import { ContinueCard, showsToContinue } from '@/components/your-title'
 import { saveFile } from '@/lib/files'
 import { byName, formatRuntime } from '@/lib/format'
@@ -96,6 +98,7 @@ function Watchlist({ library }: { library: Library }) {
       )}
       {saved.length === 0 ? (
         <Empty
+          Icon={Bookmark}
           action={
             <Link to="/films" className={mainButton}>
               {m.watchlist_browse()}
@@ -115,6 +118,12 @@ function Watchlist({ library }: { library: Library }) {
             <Select
               label={m.library_kind()}
               value={kind ?? ''}
+              options={[
+                { value: '', label: m.search_titles() },
+                { value: 'film', label: m.nav_films() },
+                { value: 'tv', label: m.nav_tv() },
+              ]}
+              Icon={Clapperboard}
               chosen={kind !== undefined}
               onChange={(value) =>
                 navigate({
@@ -125,14 +134,15 @@ function Watchlist({ library }: { library: Library }) {
                   replace: true,
                 })
               }
-            >
-              <option value="">{m.search_titles()}</option>
-              <option value="film">{m.nav_films()}</option>
-              <option value="tv">{m.nav_tv()}</option>
-            </Select>
+            />
             <Select
               label={m.sort()}
               value={sort}
+              options={Object.entries(sorts).map(([value, label]) => ({
+                value,
+                label: label(),
+              }))}
+              Icon={ArrowUpDown}
               chosen={sort !== 'added'}
               onChange={(value) =>
                 navigate({
@@ -146,13 +156,7 @@ function Watchlist({ library }: { library: Library }) {
                   replace: true,
                 })
               }
-            >
-              {Object.entries(sorts).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label()}
-                </option>
-              ))}
-            </Select>
+            />
           </div>
           {coming.length > 0 && (
             <button
@@ -165,26 +169,25 @@ function Watchlist({ library }: { library: Library }) {
                 )
               }
             >
+              <CalendarPlus />
               {m.calendar_save({ count: coming.length })}
             </button>
           )}
-          <ul className={cardGrid}>
-            {shown.map((title) => (
-              <li key={title.key}>
-                <TitleCard
-                  title={title}
-                  sizes={cardSizes}
-                  note={
-                    title.runtime
-                      ? [title.year, formatRuntime(title.runtime)]
-                          .filter(Boolean)
-                          .join(', ')
-                      : undefined
-                  }
-                />
-              </li>
-            ))}
-          </ul>
+          <VirtualGrid items={shown} keyOf={({ key }) => key}>
+            {(title) => (
+              <TitleCard
+                title={title}
+                sizes={cardSizes}
+                note={
+                  title.runtime
+                    ? [title.year, formatRuntime(title.runtime)]
+                        .filter(Boolean)
+                        .join(', ')
+                    : undefined
+                }
+              />
+            )}
+          </VirtualGrid>
         </div>
       )}
     </div>

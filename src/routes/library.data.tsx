@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { FileUp } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { LibraryPage, mainButton, plainButton } from '@/components/library-page'
@@ -110,22 +111,37 @@ function FileButton({
   onFile: (file: File) => void
   children: string
 }) {
+  const [over, setOver] = useState(false)
+  const take = (file: File | undefined) => file && onFile(file)
   return (
     <label
-      className={`cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-3 ${mainButton}`}
+      onDragOver={(event) => {
+        event.preventDefault()
+        setOver(true)
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(event) => {
+        event.preventDefault()
+        setOver(false)
+        take(event.dataTransfer.files[0])
+      }}
+      className={`flex min-h-32 w-full max-w-xl cursor-pointer flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-art border-2 border-dashed border-ground-ink/50 p-6 text-lg font-bold duration-150 hover:border-ground-ink hover:bg-chip has-focus-visible:outline-3 has-focus-visible:outline-offset-3 motion-safe:transition-colors ${over ? 'border-ground-ink bg-chip' : ''}`}
     >
       <input
         type="file"
         accept={accept}
         className="sr-only"
         onChange={(event) => {
-          const file = event.target.files?.[0]
+          take(event.target.files?.[0])
           // The same file can be chosen again.
           event.target.value = ''
-          if (file) onFile(file)
         }}
       />
+      <FileUp className="size-7" />
       {children}
+      <span className="w-full text-center text-base font-medium pointer-coarse:hidden">
+        {m.file_drop()}
+      </span>
     </label>
   )
 }

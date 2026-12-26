@@ -45,6 +45,16 @@
   }
   /* The side space grows on ultrawide screens, where the content stops growing. */
   --gutter: max(clamp(1rem, 2.4vw, 2.5rem), (100vw - 110rem) / 2);
+  /* What the header stands on; a film's page puts its colours there. */
+  --surface: var(--color-ground);
+  --surface-ink: var(--color-ground-ink);
+  /* How far lists and dialogs move while they open. */
+  --pop: 1;
+  --rise: 0rem;
+  @media (prefers-reduced-motion: no-preference) {
+    --pop: 0.94;
+    --rise: 2rem;
+  }
   /* The navigation at the bottom of a phone's screen. */
   --bar: 0px;
   @variant max-sm {
@@ -53,9 +63,39 @@
 }
 
 @layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, currentColor 35%, transparent)
+      transparent;
+  }
+  /* --page is the colour of a film's page, set by film-colours.tsx. */
+  html {
+    background: var(--page, var(--color-ground));
+    scrollbar-color: color-mix(
+        in srgb,
+        var(--page-ink, var(--color-ground-ink)) 45%,
+        var(--page, var(--color-ground))
+      )
+      var(--page, var(--color-ground));
+    scrollbar-gutter: stable;
+    transition: background-color 200ms;
+    /* The header must not cover what the keyboard has reached. */
+    scroll-padding-block: 6rem calc(var(--bar) + 2rem);
+  }
+  /* A chosen tab further along the row is in sight from the start. */
+  nav [aria-current="page"] {
+    /* biome-ignore lint/correctness/noUnknownProperty: new in Chrome, ignored elsewhere */
+    scroll-initial-target: nearest;
+  }
+  .lucide {
+    @apply size-5 shrink-0;
+    stroke-width: 2.25;
+  }
   body {
+    min-height: 100dvh;
+    background: var(--page, var(--color-ground));
     padding-bottom: var(--bar);
-    @apply bg-ground font-medium text-[1.0625rem] text-ground-ink leading-normal antialiased;
+    @apply font-medium text-[1.0625rem] text-ground-ink leading-normal antialiased;
   }
   h1,
   h2,
@@ -71,6 +111,8 @@
   }
   html:has(dialog[open]) {
     overflow: hidden;
+    /* All that is left to see of it is the place of the scrollbar. */
+    background: color-mix(in srgb, var(--page, var(--color-ground)) 40%, black);
   }
 }
 
@@ -81,10 +123,94 @@
     --film-deep 600ms ease;
 }
 
+.film-page {
+  --surface: var(--film);
+  --surface-ink: var(--film-ink);
+}
+
 @utility gutter {
   padding-inline: var(--gutter);
 }
 
+/* Everything that opens over the page: lists, menus, pickers and dialogs. It arrives
+   from where it belongs and leaves faster than it came. */
+.popup {
+  color: var(--color-ground-ink);
+  background: var(--color-ground);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ground-ink) 14%, transparent),
+    0 1.25rem 3rem -0.75rem rgb(0 0 0 / 45%);
+  transition:
+    opacity 140ms ease-in,
+    scale 140ms ease-in,
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
+}
+.popup:popover-open,
+.popup[data-open] {
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.popup[popover]:not(:popover-open),
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+  scale: var(--pop);
+}
+@starting-style {
+  .popup:popover-open {
+    opacity: 0;
+    scale: var(--pop);
+  }
+}
+/* Under the button that opened it; in the middle of the screen where a browser cannot. */
+.anchored {
+  margin: auto;
+  @supports (position-area: bottom) {
+    inset: auto;
+    margin: 0.5rem 0;
+    position-area: bottom span-right;
+    position-try-fallbacks:
+      flip-inline,
+      flip-block,
+      flip-block flip-inline;
+  }
+}
+
+.modal {
+  opacity: 0;
+  translate: 0 var(--rise);
+  transition:
+    opacity 160ms ease-in,
+    translate 160ms ease-in,
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+  &::backdrop {
+    background: rgb(0 0 0 / 60%);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition:
+      opacity 160ms,
+      overlay 160ms allow-discrete,
+      display 160ms allow-discrete;
+  }
+  &[open] {
+    opacity: 1;
+    translate: 0;
+    transition-duration: 340ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    &::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      opacity: 0;
+      translate: 0 var(--rise);
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+}
 /* Lights down: the film's colour rises over the page, then its picture opens up.
    With reduced motion it is a plain fade to the same end. */
 .lights-down {
@@ -151,10 +277,28 @@
   }
 }
 
-/* The poster travels from the list to the film page. */
-::view-transition-group(*) {
-  animation-duration: 380ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+/* The poster travels from the list to the film page, the rest of the page rises. */
+.site-header {
+  view-transition-name: site-header;
+}
+.bottom-nav {
+  view-transition-name: bottom-nav;
+}
+::view-transition-group(site-header),
+::view-transition-group(bottom-nav) {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  ::view-transition-old(root) {
+    animation: page-out 140ms ease-in both;
+  }
+  ::view-transition-new(root) {
+    animation: page-in 380ms 60ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -163,10 +307,179 @@
     animation: none;
   }
 }
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+/* The header stands on the page and gets a ground of its own once something scrolls under it. */
+.site-header {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(20px) saturate(1.5);
+}
+.to-top {
+  display: none;
+}
 
-/* Chrome draws the clear button in its own blue. */
+/* A loading page, shown only when it takes a moment. */
+.progress {
+  transform-origin: left;
+  animation: progress 9s 160ms cubic-bezier(0.05, 0.75, 0.2, 1) both;
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.94);
+  }
+}
+
+/* Motion bound to the scrollbar. Browsers without it show the end state at once. */
+@supports (animation-timeline: view()) {
+  @keyframes appear {
+    from {
+      background: transparent;
+      backdrop-filter: blur(0) saturate(1);
+    }
+  }
+  .site-header {
+    animation: appear linear both;
+    animation-timeline: scroll();
+    animation-range: 0 5rem;
+  }
+  .to-top {
+    display: grid;
+    animation: to-top linear both;
+    animation-timeline: scroll();
+    animation-range: 120vh 150vh;
+  }
+  @keyframes to-top {
+    from {
+      visibility: hidden;
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Comes up from below while it enters the screen. */
+    .reveal {
+      animation: reveal cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 22rem);
+    }
+    @keyframes reveal {
+      from {
+        translate: 0 clamp(2rem, 6vw, 4.5rem);
+        scale: 0.92;
+      }
+    }
+    /* Cards at the edge of a row step back. */
+    .strip > li {
+      animation: strip linear both;
+      animation-timeline: view(inline);
+    }
+    @keyframes strip {
+      entry 0% {
+        scale: 0.86;
+        transform-origin: left;
+      }
+      entry 100% {
+        scale: 1;
+        transform-origin: left;
+      }
+      exit 0% {
+        scale: 1;
+        transform-origin: right;
+      }
+      exit 100% {
+        scale: 0.86;
+        transform-origin: right;
+      }
+    }
+    /* The name at the end of every page. */
+    .closing {
+      animation: closing linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    @keyframes closing {
+      from {
+        translate: 0 55%;
+        letter-spacing: 0.02em;
+        opacity: 0.2;
+      }
+    }
+  }
+}
+
+/* A part of the page that has just come: it makes room instead of pushing. */
+.unfold {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      height 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 380ms;
+    @starting-style {
+      height: 0;
+      opacity: 0;
+    }
+  }
+}
+
+/* The pictures of pages without content (message-art.tsx). They move once and stay. */
+@property --turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 295deg;
+}
+.countdown {
+  background: conic-gradient(
+    color-mix(in srgb, var(--film) 34%, transparent) var(--turn),
+    transparent 0
+  );
+}
+.burn {
+  transform-origin: 108px 150px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .countdown {
+    animation: countdown 1.4s linear 2 both;
+  }
+  .burn {
+    animation: burn 1.8s cubic-bezier(0.3, 0, 0.2, 1) both;
+  }
+  .curtain {
+    animation: curtain 1.4s cubic-bezier(0.5, 0, 0.15, 1) both;
+  }
+}
+@keyframes countdown {
+  from {
+    --turn: 0deg;
+  }
+}
+@keyframes burn {
+  from {
+    transform: scale(0.08);
+  }
+}
+@keyframes curtain {
+  from {
+    transform: translateX(-85px);
+  }
+}
+
+/* SearchField has a clear button of its own. */
 ::-webkit-search-cancel-button {
-  filter: grayscale(1);
+  display: none;
 }
 
 /* The film being voted on: it follows the finger and arrives from below. */
@@ -190,4 +503,51 @@
     scale: 0.97;
     opacity: 0.4;
   }
+}
+
+/* The rating fills up to the chosen number, and while pointing up to the pointer. */
+.rate:has(:checked, ~ .rate :checked) {
+  color: var(--film);
+  background: var(--film-ink);
+}
+@media (hover: hover) {
+  fieldset:hover .rate:hover,
+  fieldset:hover .rate:has(~ .rate:hover) {
+    color: var(--film);
+    background: color-mix(in srgb, var(--film-ink) 85%, var(--film));
+  }
+  fieldset:hover .rate:hover ~ .rate {
+    color: inherit;
+    background: none;
+  }
+}
+
+/* The place of something on its way, with light passing over it. */
+.skeleton {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  @media (prefers-reduced-motion: no-preference) {
+    background:
+      linear-gradient(
+        100deg,
+        transparent 35%,
+        color-mix(in srgb, currentColor 9%, transparent) 50%,
+        transparent 65%
+      )
+      0 0 / 300% 100% fixed color-mix(in srgb, currentColor 9%, transparent);
+    animation: skeleton 1.5s linear infinite;
+  }
+}
+@keyframes skeleton {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+/* Long parts of a page that the browser draws only once they come near. */
+.offscreen {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 40rem;
 }

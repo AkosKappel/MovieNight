@@ -1,11 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 
-import {
-  Fact,
-  factLink,
-  TitlePage,
-  TitlePending,
-} from '@/components/title-page'
+import { Fact, factLink, TitlePage } from '@/components/title-page'
+import { TitlePending } from '@/components/title-pending'
 import { titleHead } from '@/lib/title-head'
 import { m } from '@/paraglide/messages.js'
 import { getFilm } from '@/server/titles.functions'

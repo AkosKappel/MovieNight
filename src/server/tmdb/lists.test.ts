@@ -81,7 +81,6 @@ test('ignores invalid values in the address', () => {
       decade: 1999,
       rating: '7',
       language: 'xx',
-      pages: 99,
       length: 'long',
     }),
   ).toEqual({ length: 'long' })

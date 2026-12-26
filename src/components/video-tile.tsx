@@ -1,7 +1,9 @@
+import { Play } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { imageSet, imageUrl } from '@/lib/image'
 import { m } from '@/paraglide/messages.js'
+import { Modal } from './modal'
 
 /** YouTube is contacted only after a click. */
 export function VideoTile({
@@ -38,26 +40,17 @@ export function VideoTile({
             className="size-full object-cover duration-700 ease-settle group-hover:scale-103 motion-safe:transition-transform"
           />
         )}
-        <span className="absolute bottom-4 left-4 flex min-h-14 items-center gap-3 rounded-button bg-film pr-6 pl-5 font-bold sm:bottom-5 sm:left-5">
-          <svg aria-hidden="true" viewBox="0 0 14 16" className="h-4">
-            <path d="M0 0v16l14-8z" fill="currentColor" />
-          </svg>
+        <span className="absolute bottom-4 left-4 flex min-h-14 items-center gap-3 rounded-button bg-film pr-6 pl-5 font-bold duration-200 ease-settle group-hover:scale-105 motion-safe:transition-transform sm:bottom-5 sm:left-5">
+          <Play className="fill-current" />
           {label}
         </span>
       </button>
-      <dialog
+      <Modal
         ref={dialog}
-        aria-label={title}
+        title={title}
         onClose={() => setPlaying(false)}
-        className="m-auto w-[min(72rem,calc(100vw-2rem),calc((100dvh-8rem)*16/9))] max-w-none overflow-visible bg-transparent text-white backdrop:bg-black/85"
+        className="sm:w-[min(76rem,calc(100vw-2rem),calc((100dvh-10rem)*16/9))]"
       >
-        <button
-          type="button"
-          onClick={() => dialog.current?.close()}
-          className="mb-3 ml-auto block min-h-11 rounded-button bg-white px-5 font-bold text-black"
-        >
-          {m.close()}
-        </button>
         <div className="aspect-video overflow-hidden rounded-art bg-black">
           {playing && (
             <iframe
@@ -68,7 +61,7 @@ export function VideoTile({
             />
           )}
         </div>
-      </dialog>
+      </Modal>
     </>
   )
 }

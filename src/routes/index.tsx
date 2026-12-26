@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { MoonStar, ThumbsUp, Waypoints } from 'lucide-react'
 
 import { FilmColours } from '@/components/film-colours'
 import { GenreLinks } from '@/components/genre-links'
@@ -10,7 +11,11 @@ import { Scroller } from '@/components/scroller'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { StripCard, TitleLink } from '@/components/title-link'
-import { PersonLink, textLink } from '@/components/title-sections'
+import {
+  PersonLink,
+  sectionHeading,
+  textLink,
+} from '@/components/title-sections'
 import { formatRating } from '@/lib/format'
 import { SITE_URL } from '@/lib/head'
 import { m } from '@/paraglide/messages.js'
@@ -91,7 +96,7 @@ function HomePage() {
             <p className="gutter text-sm">{m.justwatch()}</p>
           </HomeSection>
           <section aria-labelledby="genres" className="grid gap-5 gutter">
-            <h2 id="genres" className="sr-only">
+            <h2 id="genres" className={sectionHeading}>
               {m.home_genres()}
             </h2>
             <GenreLinks kind="film" />
@@ -174,33 +179,44 @@ function HomePage() {
 
 /** What the app can do besides showing films, in its own neutral colours. */
 function Together() {
-  const tile =
-    'flex flex-col justify-between gap-3 rounded-panel bg-chip p-6 md:min-h-44 duration-200 ease-settle hover:bg-ground-ink hover:text-ground motion-safe:transition-colors'
-  const name =
-    'text-[clamp(1.75rem,3vw,2.75rem)] leading-[0.95] font-bold tracking-[-0.045em]'
+  const tiles = [
+    {
+      to: '/tonight',
+      Icon: MoonStar,
+      name: m.evening_title(),
+      text: m.evening_intro(),
+    },
+    { to: '/room', Icon: ThumbsUp, name: m.room_title(), text: m.room_tile() },
+    {
+      to: '/degrees',
+      Icon: Waypoints,
+      name: m.degrees_title(),
+      text: m.degrees_tile(),
+    },
+  ] as const
   return (
     <nav
       aria-label={m.home_together()}
       className="grid gap-2.5 px-4 md:grid-cols-3 lg:mx-auto lg:w-full lg:max-w-[112rem] lg:px-2.5"
     >
-      <Link to="/tonight" className={tile}>
-        <span className={name}>{m.evening_title()}</span>
-        <span className="max-w-[36ch] text-lg leading-snug text-pretty">
-          {m.evening_intro()}
-        </span>
-      </Link>
-      <Link to="/room" className={tile}>
-        <span className={name}>{m.room_title()}</span>
-        <span className="max-w-[36ch] text-lg leading-snug text-pretty">
-          {m.room_tile()}
-        </span>
-      </Link>
-      <Link to="/degrees" className={tile}>
-        <span className={name}>{m.degrees_title()}</span>
-        <span className="max-w-[36ch] text-lg leading-snug text-pretty">
-          {m.degrees_tile()}
-        </span>
-      </Link>
+      {tiles.map(({ to, Icon, name, text }) => (
+        <Link
+          key={to}
+          to={to}
+          className="reveal group flex flex-col gap-3 rounded-panel bg-chip p-6 duration-200 ease-settle hover:bg-ground-ink hover:text-ground motion-safe:transition-colors md:min-h-64"
+        >
+          <Icon
+            strokeWidth={1.75}
+            className="mb-auto size-12 duration-500 ease-settle group-hover:scale-110 group-hover:-rotate-12 motion-safe:transition-transform md:size-16"
+          />
+          <span className="text-[clamp(1.75rem,3vw,2.75rem)] leading-[0.95] font-bold tracking-[-0.045em]">
+            {name}
+          </span>
+          <span className="max-w-[36ch] text-lg leading-snug text-pretty">
+            {text}
+          </span>
+        </Link>
+      ))}
     </nav>
   )
 }
@@ -209,7 +225,7 @@ function Ranking({ titles }: { titles: ListedTitle[] }) {
   return (
     <ol className="grid grid-cols-1 gap-x-3 gap-y-3 gutter md:grid-flow-col md:grid-cols-2 md:grid-rows-5">
       {titles.map((title, i) => (
-        <li key={title.id}>
+        <li key={title.id} className="reveal">
           <TitleLink title={title} className="group block rounded-3xl">
             <FilmColours
               poster={title.poster}

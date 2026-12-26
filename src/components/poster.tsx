@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { imageSet, imageUrl } from '@/lib/image'
 
 /**
@@ -20,7 +22,8 @@ export function Poster({
   const style = transitionId
     ? { viewTransitionName: `poster-${transitionId}` }
     : undefined
-  if (!poster) {
+  const [broken, setBroken] = useState<string>()
+  if (!poster || broken === poster) {
     return (
       <div
         data-art=""
@@ -51,6 +54,7 @@ export function Poster({
       height={750}
       loading={eager ? 'eager' : 'lazy'}
       fetchPriority={eager ? 'high' : 'auto'}
+      onError={() => setBroken(poster)}
       className={`object-cover ${className}`}
       style={style}
     />

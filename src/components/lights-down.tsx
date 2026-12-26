@@ -1,3 +1,4 @@
+import { Lightbulb, Share2 } from 'lucide-react'
 import type { RefObject } from 'react'
 
 import { formatEnd, formatRuntime } from '@/lib/format'
@@ -48,7 +49,6 @@ export function LightsDown({
           </p>
         )}
         <div className="flex items-center gap-4">
-          {' '}
           <button
             type="button"
             onClick={() =>
@@ -60,15 +60,17 @@ export function LightsDown({
                 ],
               )
             }
-            className="min-h-14 rounded-button px-2 font-bold underline underline-offset-4"
+            className="flex min-h-14 items-center gap-2.5 rounded-button px-2 font-bold underline underline-offset-4"
           >
+            <Share2 />
             {m.share_picture()}
           </button>
           <button
             type="button"
             onClick={() => ref.current?.close()}
-            className="min-h-14 rounded-button px-6 font-bold inset-ring-2 inset-ring-white hover:bg-white hover:text-black"
+            className="flex min-h-14 items-center gap-2.5 rounded-button px-6 font-bold inset-ring-2 inset-ring-white hover:bg-white hover:text-black"
           >
+            <Lightbulb />
             {m.lights_on()}
           </button>
         </div>

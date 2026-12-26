@@ -3,6 +3,7 @@ import { createRouter } from '@tanstack/react-router'
 import { createIsomorphicFn } from '@tanstack/react-start'
 
 import { ErrorPage, NotFoundPage } from './components/message-page'
+import { PagePending } from './components/page-pending'
 import { routeTree } from './routeTree.gen'
 
 // A fresh one for every page the server renders, see security-headers.ts.
@@ -25,6 +26,7 @@ export function getRouter() {
     },
     defaultNotFoundComponent: NotFoundPage,
     defaultErrorComponent: ErrorPage,
+    defaultPendingComponent: PagePending,
   })
 }
 

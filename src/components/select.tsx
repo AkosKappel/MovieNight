@@ -1,42 +1,114 @@
+import { Select as Base } from '@base-ui/react/select'
 import { useHydrated } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { Check, ChevronDown, type LucideIcon, Search } from 'lucide-react'
+
+import { imageUrl } from '@/lib/image'
+import { m } from '@/paraglide/messages.js'
+
+/** Longer lists get a field to narrow them down. */
+const SEARCHED = 12
+
+export interface Option {
+  value: string
+  label: string
+  /** Picture of a streaming service. */
+  logo?: string | null
+}
 
 export function Select({
   label,
   value,
+  options,
   chosen = false,
+  Icon,
+  className = 'min-h-12',
   onChange,
-  children,
 }: {
   label: string
   value: string
+  options: Option[]
   /** Stands out when something other than the default is chosen. */
   chosen?: boolean
+  Icon?: LucideIcon
+  className?: string
   onChange: (value: string) => void
-  children: ReactNode
 }) {
   // A choice made before the script runs would be lost.
   const hydrated = useHydrated()
-  return (
-    <span
-      className={`relative max-w-full shrink-0 rounded-button ${chosen ? 'bg-ground-ink text-ground' : 'bg-chip'}`}
+  const searched = options.length > SEARCHED
+  const select = (
+    <Base.Root
+      items={options}
+      value={value}
+      onValueChange={(next) => next !== null && onChange(next)}
+      disabled={!hydrated}
     >
-      <select
+      <Base.Trigger
         aria-label={label}
-        value={value}
-        disabled={!hydrated}
-        onChange={(event) => onChange(event.target.value)}
-        className="field-sizing-content min-h-12 max-w-full cursor-pointer appearance-none rounded-button bg-inherit pr-11 pl-5 font-bold disabled:opacity-100"
+        className={`group inline-flex max-w-full shrink-0 items-center gap-2.5 rounded-button pr-3.5 pl-4 font-bold duration-150 motion-safe:transition-shadow ${chosen ? 'bg-ground-ink text-ground' : 'bg-chip inset-ring-ground-ink/50 hover:inset-ring-2 data-popup-open:inset-ring-2'} ${className}`}
       >
-        {children}
-      </select>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 12 8"
-        className="stroke-2.5 pointer-events-none absolute top-1/2 right-4 w-3 -translate-y-1/2 fill-none stroke-current"
-      >
-        <path d="m1 1 5 5 5-5" />
-      </svg>
-    </span>
+        {Icon && <Icon />}
+        <Base.Value className="min-w-0 truncate" />
+        <ChevronDown className="size-4.5 duration-200 group-data-popup-open:rotate-180 motion-safe:transition-transform" />
+      </Base.Trigger>
+      <Base.Portal>
+        <Base.Positioner
+          sideOffset={8}
+          alignItemWithTrigger={false}
+          collisionPadding={12}
+          className="z-40 outline-none"
+        >
+          <Base.Popup className="popup flex max-h-[min(26rem,var(--available-height))] max-w-(--available-width) min-w-[max(var(--anchor-width),13rem)] origin-(--transform-origin) flex-col overflow-hidden rounded-art p-1.5 outline-none">
+            {searched && (
+              <div className="mb-1.5 flex items-center gap-2.5 rounded-2xl bg-chip px-3.5">
+                <Search />
+                <Base.Input
+                  aria-label={m.select_filter()}
+                  placeholder={m.select_filter()}
+                  className="min-h-12 w-0 flex-1 bg-transparent font-bold outline-none placeholder:font-medium placeholder:text-current/75"
+                />
+              </div>
+            )}
+            {searched && (
+              <Base.Empty className="not-empty:p-4">
+                {m.select_none()}
+              </Base.Empty>
+            )}
+            <Base.List
+              aria-label={label}
+              className="min-h-0 scroll-py-1.5 overflow-y-auto overscroll-contain outline-none"
+            >
+              {options.map(({ value, label, logo }) => (
+                <Base.Item
+                  key={value}
+                  value={value}
+                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-1.5 leading-tight font-bold outline-none select-none data-highlighted:bg-chip data-selected:bg-ground-ink data-selected:text-ground"
+                >
+                  {logo && (
+                    <img
+                      src={imageUrl(logo, 'w92')}
+                      alt=""
+                      loading="lazy"
+                      className="-ml-1.5 size-8 rounded-lg"
+                    />
+                  )}
+                  <Base.ItemText className="min-w-0 flex-1">
+                    {label}
+                  </Base.ItemText>
+                  <Base.ItemIndicator>
+                    <Check className="size-4.5" />
+                  </Base.ItemIndicator>
+                </Base.Item>
+              ))}
+            </Base.List>
+          </Base.Popup>
+        </Base.Positioner>
+      </Base.Portal>
+    </Base.Root>
+  )
+  return searched ? (
+    <Base.FilterProvider autoHighlight>{select}</Base.FilterProvider>
+  ) : (
+    select
   )
 }
