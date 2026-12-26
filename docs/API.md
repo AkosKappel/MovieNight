@@ -31,7 +31,7 @@ Cache times are starting points.
 
 | Endpoint | For | Cache |
 | --- | --- | --- |
-| `/movie/{id}` with `credits,videos,release_dates,watch/providers,recommendations,keywords` | Film page | 1 day |
+| `/movie/{id}` with `credits,videos,release_dates,watch/providers,recommendations` | Film page | 1 day |
 | `/collection/{id}` | Film series | 7 days |
 | `/person/{id}` with `movie_credits` | People, six degrees | 7 days |
 | `/search/movie`, `/search/person` | Search | 1 hour |

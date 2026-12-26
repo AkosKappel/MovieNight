@@ -1,6 +1,6 @@
 # Architecture
 
-Planned structure as of 2026-12-26. Built so far: the app frame with a placeholder page (`src/router.tsx`, `src/routes/`). Correct this document as the code takes shape.
+Planned structure as of 2026-12-26. Built so far: the app frame with a placeholder page (`src/router.tsx`, `src/routes/`) and the TMDB client (`src/server/tmdb/`). Correct this document as the code takes shape.
 
 ## Overview
 

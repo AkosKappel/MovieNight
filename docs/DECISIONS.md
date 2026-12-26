@@ -41,3 +41,9 @@ Depends on RISK-1 in [ARCHITECTURE.md](ARCHITECTURE.md#risks). Alternative: the 
 ## DEC-09: No state library
 
 2026-12-26, proposed to the owner. URL, TanStack Query and Dexie cover the state, so Zustand from the first draft was dropped.
+
+## DEC-10: MVP before the CPU measurement
+
+2026-12-26, owner. The test deployment of F-02 waits until the MVP is finished, and the MVP puts a strong emphasis on how the app looks and feels. MVP is read as phases 1 to 3: film page, Discover and Tonight (proposed to the owner).
+
+RISK-1 therefore stays open while pages are built. Film data comes from route loaders, so a page can move its rendering to the browser with one route option (`ssr: 'data-only'`) if the limit turns out to be a problem.
