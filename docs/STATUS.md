@@ -6,7 +6,7 @@
 
 ## Next step
 
-**F-05** in the [backlog](BACKLOG.md#phase-1-foundation): region and services. Then Discover (phase 2) and Tonight (phase 3), which complete the MVP ([DEC-10](DECISIONS.md#dec-10-mvp-before-the-cpu-measurement)).
+Phase 2, Catalogue, in the [backlog](BACKLOG.md#phase-2-catalogue): the app is now a film and TV catalogue ([DEC-13](DECISIONS.md#dec-13-a-film-and-tv-catalogue-with-tonight-as-one-feature)).
 
 Once the token is there, first check the film page, the poster colours and trending with real films (F-04, F-07, F-08).
 

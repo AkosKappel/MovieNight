@@ -6,12 +6,13 @@ The app itself is neutral, white or near-black with the system's theme. Each fil
 
 - One typeface in one weight range, very large and tight. Size makes the hierarchy, not decoration.
 - Large rounded panels hold a picture with a smaller radius. No shadows, borders or gradients around content.
-- The home page shows three films, not rows of them: tall panels side by side on a desktop, a deck to swipe on a phone.
+- The home page opens with three titles: tall panels side by side on a desktop, a deck to swipe on a phone. Below, each section has a form that suits its content (strip, ranking, large type for genres) instead of repeating one row.
+- Lists are grids of cards, each in its own poster's colours. The page around them stays neutral, filters included.
 - A film without a poster has no placeholder on its own page; the title takes the space. In lists it shows an empty screen in a beam of light.
 
 ## Idea
 
-A cinema just before the film starts. The interface is the room with its lights on: useful, calm, warm. The film brings the colour. When you decide, the lights go down.
+A cinema with its lights on. The interface is the room: useful, calm, neutral. Films and shows bring the colour. When you choose one for tonight, the lights go down.
 
 It should not look like Netflix (rows of carousels on black) or Letterboxd (a dense green and orange grid).
 

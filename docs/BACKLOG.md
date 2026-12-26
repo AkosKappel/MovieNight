@@ -24,31 +24,28 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | F-10 | Credits page and footer notice | P1 | Done | Must be live with the first public deployment that shows TMDB data. 2026-12-26. |
 | F-11 | App shell | P1 | Done | Header, navigation, footer, 404 and error pages, skip link, light and dark theme if the direction calls for both. 2026-12-26. Navigation comes with the second main page. |
 
-## Phase 2: Discover
+## Phase 2: Catalogue
+
+Titles are films and TV shows.
 
 | ID | Task | Priority | Status | Notes |
 | --- | --- | --- | --- | --- |
-| S-01 | Search with suggestions | P1 | To do | Films and people, debounced, stale answers dropped, `/` shortcut, full keyboard use. |
-| S-02 | Discover page with filters in the URL | P1 | To do | Genre, year, length, rating with a minimum vote count, language, service. Typed search parameters; invalid ones are ignored. |
-| S-03 | Film grid with "Load more" | P1 | To do | Fixed poster ratio, focus moves to the first new film, scroll position kept on return. |
-| S-04 | People pages | P1 | To do | Portrait, biography, films by role and year. |
-| S-05 | Home page | P1 | In progress | Leads with Tonight once phase 3 exists; until then trending and new on your services. 2026-12-26: interim page with three trending films. |
-| S-06 | Poster moves into the film page | P2 | To do | View transition, off with reduced motion. |
-| S-07 | Metadata, sitemap and canonical links | P2 | To do | Title and description per film; filtered views are not indexed. |
+| S-01 | Search | P1 | To do | Films, shows and people while typing, debounced, stale answers dropped, `/` shortcut, full keyboard use. |
+| S-02 | Filters in the URL | P1 | To do | Genre, decade, length, rating with a minimum vote count, language. Typed search parameters; invalid ones are ignored. |
+| S-03 | Title grid with "Load more" | P1 | To do | Fixed poster ratio, focus moves to the first new title, length and scroll position kept on return. |
+| S-04 | People pages | P1 | To do | Portrait, biography, films and shows by role and year. |
+| S-05 | Home page | P1 | In progress | Leads into the catalogue: trending, in cinemas, on TV, top rated, genres. 2026-12-26: interim page with three trending films. |
+| S-06 | Poster moves into the title page | P2 | To do | From every list, not only the home page. View transition, off with reduced motion. |
+| S-07 | Metadata, sitemap and canonical links | P2 | To do | Title and description per page; filtered views are not indexed. |
+| S-08 | Lists | P1 | To do | Films: popular, top rated, in cinemas, upcoming. TV: popular, top rated, on air this week ([DEC-14](DECISIONS.md#dec-14-lists-are-filtered-views)). |
+| S-09 | TV show, season and episode pages | P1 | To do | Show page like the film page, plus seasons. Episodes are listed on the season page. |
+| S-10 | Full cast and crew | P1 | To do | Own page per title, crew by department. |
+| S-11 | Image gallery and all videos | P1 | To do | Own page per title. Images open large; YouTube is contacted only after a click. |
+| S-12 | Film series pages | P1 | To do | All films of a series in order. |
+| S-13 | Genre pages | P1 | To do | The browse page with a genre chosen, linked from the home page and every title. |
+| S-14 | Filter by streaming service | P1 | To do | Needs the region and services of F-05. |
 
-## Phase 3: Tonight
-
-| ID | Task | Priority | Status | Notes |
-| --- | --- | --- | --- | --- |
-| T-01 | Mood rules | P1 | To do | Six to eight moods as genre, keyword and length rules in one typed file. Check each by reading its first 40 results. |
-| T-02 | Picker | P1 | To do | Pure function: candidates in, three different picks with reasons out. A seed makes it repeatable. Unit tests. |
-| T-03 | Tonight page | P1 | To do | Start and end time, services, mood. "Ends at 22:48" in the user's time zone, past midnight included. |
-| T-04 | No good match | P1 | To do | Name the condition that excludes the most films and offer to relax it. |
-| T-05 | Lights down | P1 | In progress | The app's signature moment, see [DESIGN.md](DESIGN.md#lights-down). 2026-12-26: works from the film page. Remaining: from Tonight. |
-| T-06 | Double bill | P2 | To do | Two films and a break within the time, joined by a person, director or keyword. At most 50 TMDB calls per request (free plan). |
-| T-07 | Reroll one pick | P2 | To do | Replace a single film, never repeat one already shown. |
-
-## Phase 4: Library
+## Phase 3: Library
 
 | ID | Task | Priority | Status | Notes |
 | --- | --- | --- | --- | --- |
@@ -60,6 +57,18 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | L-06 | Refresh stored film data | P1 | To do | Keeps to the 6 month limit (DEC-07). |
 | L-07 | Tonight uses the library | P1 | To do | Skips watched films; option to pick only from the watchlist. |
 | L-08 | Viewing statistics | P3 | To do | Per month, genre, decade and person. |
+
+## Phase 4: Tonight
+
+| ID | Task | Priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| T-01 | Mood rules | P1 | To do | Six to eight moods as genre, keyword and length rules in one typed file. Check each by reading its first 40 results. |
+| T-02 | Picker | P1 | To do | Pure function: candidates in, three different picks with reasons out. A seed makes it repeatable. Unit tests. |
+| T-03 | Tonight page | P1 | To do | Start and end time, services, mood. "Ends at 22:48" in the user's time zone, past midnight included. |
+| T-04 | No good match | P1 | To do | Name the condition that excludes the most films and offer to relax it. |
+| T-05 | Lights down | P1 | In progress | The app's signature moment, see [DESIGN.md](DESIGN.md#lights-down). 2026-12-26: works from the film page. Remaining: from Tonight. |
+| T-06 | Double bill | P2 | To do | Two films and a break within the time, joined by a person, director or keyword. At most 50 TMDB calls per request (free plan). |
+| T-07 | Reroll one pick | P2 | To do | Replace a single film, never repeat one already shown. |
 
 ## Phase 5: Rooms
 
@@ -89,9 +98,11 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 
 | ID | Idea | Notes |
 | --- | --- | --- |
-| I-01 | TV shows | "One episode or three?" fits Tonight well. Decide after phase 4. |
+| I-01 | TV in Tonight | TV shows are in the catalogue (DEC-13). "One episode or three?" would fit Tonight well. |
 | I-02 | More interface languages | TMDB has translated titles and descriptions. Sibling apps use Paraglide. Cheaper to decide before phase 2 adds much text. |
 | I-03 | Room shown on a TV | A large read-only view of the room for the shared screen. |
 | I-04 | Marathon planner | A film series over an evening or weekend, with breaks. |
 | I-05 | Browse by poster colour | Depends on F-07 and needs stored colours, which count as cached TMDB data. |
 | I-06 | "Not tonight" list | Hide a film for a month without marking it watched. |
+| I-07 | Episode tracking | Mark episodes as watched and show the next one. Depends on the library. |
+| I-08 | Pages for studios, networks and keywords | Discover accepts all three as filters. |

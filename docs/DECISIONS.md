@@ -10,6 +10,8 @@ Newest last. A changed decision keeps its entry and points to the one that repla
 
 ## DEC-02: A deciding tool, not a catalogue
 
+**Replaced by [DEC-13](#dec-13-a-film-and-tv-catalogue-with-tonight-as-one-feature).**
+
 2026-12-26, proposed to the owner. The app is built around choosing a film for tonight, alone or together. A general TMDB browser is a common portfolio project; this has a clear problem and gives a reason for realtime features.
 
 ## DEC-03: No AI features
@@ -44,6 +46,8 @@ Depends on RISK-1 in [ARCHITECTURE.md](ARCHITECTURE.md#risks). Alternative: the 
 
 ## DEC-10: MVP before the CPU measurement
 
+**The scope of the MVP changed with [DEC-13](#dec-13-a-film-and-tv-catalogue-with-tonight-as-one-feature); the postponed measurement stands.**
+
 2026-12-26, owner. The test deployment of F-02 waits until the MVP is finished, and the MVP puts a strong emphasis on how the app looks and feels. MVP is read as phases 1 to 3: film page, Discover and Tonight (proposed to the owner).
 
 RISK-1 therefore stays open while pages are built. Film data comes from route loaders, so a page can move its rendering to the browser with one route option (`ssr: 'data-only'`) if the limit turns out to be a problem.
@@ -57,3 +61,20 @@ The colours are read in the browser from the smallest poster, so nothing derived
 ## DEC-12: Invented films without a token
 
 2026-12-26. In development without `TMDB_ACCESS_TOKEN`, the server functions answer with invented films and drawn artwork. This lets the interface be built and shown without a token or TMDB data. The production build leaves them out.
+
+## DEC-13: A film and TV catalogue, with Tonight as one feature
+
+2026-12-26, owner. The app is a general catalogue of films and TV shows built on TMDB: lists, search, filters, genre and series pages, full credits, galleries, videos, seasons and episodes. "What are we watching tonight?" becomes one feature inside it, not the reason the app exists.
+
+What follows from it (proposed to the owner):
+
+- The MVP is phases 1 and 2: Foundation and Catalogue.
+- The library moves ahead of Tonight. A watchlist belongs to a catalogue, and Tonight can then use it.
+- Films and TV shows are equal everywhere, so data that refers to a title holds its kind as well as its ID.
+- Still out of scope: public reviews, accounts and cloud sync ([SPEC.md](SPEC.md#out-of-scope)).
+
+## DEC-14: Lists are filtered views
+
+2026-12-26. TMDB documents its lists (popular, top rated, now playing, upcoming, on the air) as presets of its discover endpoint. The app therefore has one browse page each for films and TV, where a list and the filters combine: top rated Korean dramas are one address. A genre page is the browse page with a genre chosen.
+
+"Load more" is a page count in the address, so returning to a list or sharing it restores the same length. The limit is 10 pages (200 titles), one TMDB request each; past that, filters are the better tool.

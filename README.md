@@ -4,18 +4,21 @@
 
 Author: **Ákos Kappel**
 
-What are we watching tonight? Movie Night turns the time you have, the streaming services you pay for and the mood you are in into a short list with reasons, and lets everyone on the sofa vote from their own phone. When you agree, the lights go down.
+A catalogue of films and TV shows that lets the pictures speak: every title fills the page with the colours of its own poster. Look something up, find the next thing to watch, see where it streams in your country, and when an evening needs an answer, let Tonight pick three.
 
-**Status:** early development. The app has a placeholder page; the features below are planned. See the [roadmap](docs/ROADMAP.md).
+**Status:** early development. See the [roadmap](docs/ROADMAP.md) for what is built and what is next.
 
-## Planned features
+## Features
 
+- **Browse:** popular, top rated, in cinemas, upcoming and on air, combined with filters that live in the URL.
+- **Films and TV shows:** trailers, cast and crew, images, seasons and episodes, series, and where to watch.
+- **Search and people:** films, shows and people in one search, with biographies and complete credits.
+
+Planned:
+
+- **Library:** watchlist, viewings, ratings and collections kept in your browser, with Letterboxd import.
 - **Tonight:** three films that fit your evening, each with its reason and the time it ends.
 - **Rooms:** share a link, vote in secret on your own phones, see the match together. No accounts.
-- **Double bill:** two films that fit one evening and belong together.
-- **Discover:** search and filters that live in the URL, with streaming availability for your country.
-- **Library:** watchlist, viewings, ratings and collections kept in your browser, with Letterboxd import.
-- **Six degrees:** a daily puzzle that connects two actors through their films.
 
 ## Stack
 

@@ -21,7 +21,7 @@ One Worker serves the app, the server functions and the room class. TanStack Sta
 
 | State | Place |
 | --- | --- |
-| Filters, search, the Tonight question | URL |
+| Lists, filters, search, number of loaded pages, the Tonight question | URL |
 | Film data from the server | Route loaders; TanStack Query once a view needs more than its loader |
 | Library, settings | Dexie |
 | Room | Its Durable Object; the browser only shows the last snapshot |
@@ -57,14 +57,15 @@ The page is the same for everyone in a region and never contains personal data, 
 
 | Table | Key | Fields |
 | --- | --- | --- |
-| `films` | TMDB ID | title, year, runtime, genre IDs, poster path, `fetchedAt` |
-| `entries` | film ID | `watchlistedAt`, `rating` |
-| `viewings` | UUID | film ID, date, note |
+| `titles` | kind + TMDB ID | title, year, runtime, genre IDs, poster path, `fetchedAt` |
+| `entries` | kind + TMDB ID | `watchlistedAt`, `rating` |
+| `viewings` | UUID | kind + TMDB ID, date, note |
 | `collections` | UUID | name, created |
-| `collectionFilms` | collection ID + film ID | position |
+| `collectionTitles` | collection ID + kind + TMDB ID | position |
 | `settings` | name | region, services, theme |
 
-- `films` is a copy of TMDB data and may be deleted and fetched again at any time. The other tables belong to the user and refer to films by ID.
+- Films and TV shows have separate ID ranges at TMDB, so the kind is part of every key.
+- `titles` is a copy of TMDB data and may be deleted and fetched again at any time. The other tables belong to the user and refer to titles by kind and ID.
 - Copies older than 5 months are refreshed when the app opens, and removed if that fails until 6 months. The ID stays, so the user loses nothing.
 - Every write goes through one store module, which the import uses too.
 

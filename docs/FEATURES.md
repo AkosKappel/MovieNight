@@ -7,12 +7,16 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | Feature | Phase | Status | Backlog |
 | --- | --- | --- | --- |
 | [Film page](#film-page) | 1 | In progress | F-08 |
-| [Discover and search](#discover-and-search) | 2 | Planned | S-01 to S-03 |
+| [Browse](#browse) | 2 | Planned | S-02, S-03, S-05, S-08, S-13, S-14 |
+| [Search](#search) | 2 | Planned | S-01 |
+| [TV shows](#tv-shows) | 2 | Planned | S-09 |
+| [Credits, images and videos](#credits-images-and-videos) | 2 | Planned | S-10, S-11 |
+| [Film series](#film-series) | 2 | Planned | S-12 |
 | [People](#people) | 2 | Planned | S-04 |
-| [Tonight](#tonight) | 3 | In progress | T-01 to T-05, T-07 |
-| [Double bill](#double-bill) | 3 | Planned | T-06 |
-| [Library](#library) | 4 | Planned | L-01 to L-04, L-06 to L-08 |
-| [Letterboxd import](#letterboxd-import) | 4 | Planned | L-05 |
+| [Library](#library) | 3 | Planned | L-01 to L-04, L-06 to L-08 |
+| [Letterboxd import](#letterboxd-import) | 3 | Planned | L-05 |
+| [Tonight](#tonight) | 4 | In progress | T-01 to T-05, T-07 |
+| [Double bill](#double-bill) | 4 | Planned | T-06 |
 | [Rooms](#rooms) | 5 | Planned | R-01 to R-08 |
 | [Six degrees](#six-degrees) | 6 | Planned | X-01 |
 
@@ -24,18 +28,41 @@ Backdrop, poster, length, genres, age rating for the region, overview, trailer, 
 - Availability names the country and credits JustWatch. "Not available to stream in Slovakia" is an answer, not an empty box.
 - A film with no backdrop, trailer or overview still looks finished.
 
-## Discover and search
+## Browse
 
-Search films and people from any page. Filter by genre, year, length, rating, language and service.
+One page for films and one for TV. A list (popular, top rated, in cinemas, upcoming, on air this week) combines with filters for genre, decade, length, rating and language.
 
-- Filters live in the URL; opening the link shows the same view.
-- A minimum number of votes keeps obscure films with one perfect rating off the top.
-- Active filters are visible and can be removed one by one.
-- When nothing matches, the page suggests which filter to drop.
+- List, filters and length live in the URL; opening the link shows the same view.
+- The heading says what is shown: "Top rated thriller films".
+- A minimum number of votes keeps obscure titles with one perfect rating off the top.
+- In cinemas and upcoming use release dates of the visitor's region.
+- When nothing matches, the page offers to drop each active filter.
+
+## Search
+
+Films, shows and people in one search, from any page.
+
+- Results follow the typing; an old answer never replaces a newer one.
+- `/` opens the search. The query is in the URL.
+
+## TV shows
+
+The film page's layout with what matters for a show: years, status, seasons and the next episode. Each season has a page with its episodes: picture, date, length and description.
+
+## Credits, images and videos
+
+Each film and show has a page with the full cast and the crew by department, and one with all images and videos.
+
+- Images open large and can be paged with the arrow keys.
+- Videos load from YouTube only after a click, and their tiles do not contact YouTube either.
+
+## Film series
+
+All films of a series in order of release, reached from any of them.
 
 ## People
 
-Portrait, biography and films, grouped by role and sorted by year.
+Portrait, biography, best-known titles, and all films and shows grouped by role and sorted by year.
 
 ## Tonight
 
