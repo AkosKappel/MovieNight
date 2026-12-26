@@ -1,5 +1,152 @@
 @import "tailwindcss";
+@import "@fontsource-variable/familjen-grotesk";
+
+/* The app itself is neutral: `ground`. A film brings `film`, `film-ink` and
+   `film-deep`, read from its poster (src/lib/palette.ts). Until they are known,
+   and without a poster, the neutral values below apply. */
+@theme inline {
+  --font-sans: "Familjen Grotesk Variable", system-ui, sans-serif;
+  --color-ground: light-dark(#ffffff, #161316);
+  --color-ground-ink: light-dark(#141014, #f6f2f5);
+  --color-chip: light-dark(#f0eeef, #2a262a);
+  --color-film: var(--film);
+  --color-film-ink: var(--film-ink);
+  --color-film-deep: var(--film-deep);
+  --radius-panel: 1.875rem;
+  --radius-art: 1.25rem;
+  --radius-button: 1.125rem;
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Registered, so that they can be animated. */
+@property --film {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3f3c40;
+}
+@property --film-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f7f4f6;
+}
+@property --film-deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1b181c;
+}
 
 :root {
   color-scheme: light dark;
+}
+
+@layer base {
+  body {
+    @apply bg-ground font-medium text-[1.0625rem] text-ground-ink leading-normal antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-balance font-bold leading-none tracking-[-0.035em];
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+@utility film-colours {
+  transition:
+    --film 600ms ease,
+    --film-ink 600ms ease,
+    --film-deep 600ms ease;
+}
+
+/* The side space grows on ultrawide screens, where the content stops growing. */
+@utility gutter {
+  padding-inline: max(clamp(1rem, 2.4vw, 2.5rem), (100% - 110rem) / 2);
+}
+
+/* Lights down: the film's colour rises over the page, then its picture opens up.
+   With reduced motion it is a plain fade to the same end. */
+.lights-down {
+  opacity: 0;
+  transition:
+    opacity 300ms,
+    overlay 300ms allow-discrete,
+    display 300ms allow-discrete;
+}
+.lights-down[open] {
+  opacity: 1;
+  background-color: var(--film-deep);
+}
+@starting-style {
+  .lights-down[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lights-down {
+    opacity: 1;
+    clip-path: inset(100% 0 0 round var(--radius-panel));
+    transition:
+      clip-path 900ms cubic-bezier(0.7, 0, 0.15, 1),
+      background-color 1400ms 700ms,
+      overlay 900ms allow-discrete,
+      display 900ms allow-discrete;
+  }
+  .lights-down[open] {
+    clip-path: inset(0);
+  }
+  .lights-down-art {
+    opacity: 0;
+    scale: 1.2;
+    transition:
+      scale 2200ms cubic-bezier(0.1, 0.7, 0.1, 1) 300ms,
+      opacity 1000ms 400ms;
+  }
+  .lights-down-text {
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition: 700ms 1100ms;
+  }
+  .lights-down[open] :is(.lights-down-art, .lights-down-text) {
+    opacity: 1;
+    scale: 1;
+    translate: 0;
+  }
+  @starting-style {
+    .lights-down[open] {
+      opacity: 1;
+      clip-path: inset(100% 0 0 round var(--radius-panel));
+      background-color: var(--film);
+    }
+    .lights-down[open] .lights-down-art {
+      opacity: 0;
+      scale: 1.2;
+    }
+    .lights-down[open] .lights-down-text {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+}
+
+/* The poster travels from the list to the film page. */
+::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
 }

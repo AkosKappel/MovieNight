@@ -2,26 +2,26 @@
 
 *Updated 2026-12-26*
 
-**Phase:** 1, Foundation ([roadmap](ROADMAP.md)). The app runs locally with a placeholder page.
+**Phase:** 1, Foundation ([roadmap](ROADMAP.md)). The home page, film page, lights down and credits work locally in the chosen direction, Film colour, with invented films.
 
 ## Next step
 
-**F-06** in the [backlog](BACKLOG.md#phase-1-foundation): the owner picks one of three prototypes. Then build the app shell (F-11) and the film page (F-08) in that direction, with an invented film until the token is there.
+**F-05** in the [backlog](BACKLOG.md#phase-1-foundation): region and services. Then Discover (phase 2) and Tonight (phase 3), which complete the MVP ([DEC-10](DECISIONS.md#dec-10-mvp-before-the-cpu-measurement)).
 
-The goal is the MVP, with a strong emphasis on UI and UX. The measurement of F-02 comes after it ([DEC-10](DECISIONS.md#dec-10-mvp-before-the-cpu-measurement)).
+Once the token is there, first check the film page, the poster colours and trending with real films (F-04, F-07, F-08).
 
 ## Waiting for the owner
 
 | What | Needed for |
 | --- | --- |
-| TMDB API read access token for this project, put in `.dev.vars` (see [OPERATIONS.md](OPERATIONS.md#settings)) | F-04 (live check), F-08 with real films |
+| TMDB API read access token for this project, put in `.dev.vars` (see [OPERATIONS.md](OPERATIONS.md#settings)) | Live checks of F-04, F-07, F-08 and S-05 |
 | GitHub repository `AkosKappel/MovieNight` and the first push | F-03 (CI) |
 | Permission to deploy a test page to a public `workers.dev` address, and a Cloudflare login for the `cf` CLI on this machine | F-02 |
-| Choice of visual direction from the prototypes | F-06 |
 | Production secret and domain in Cloudflare | F-09 |
 
 ## Done so far
 
+- 2026-12-26: visual direction chosen (F-06); poster colours, film page, app shell, credits, lights down and an interim home page built.
 - 2026-12-26: TMDB client for the film page (F-04), prototypes of three visual directions (F-06).
 - 2026-12-26: F-02 prepared and measured locally.
 - 2026-12-26: F-01, the app with its checks, tests and build.

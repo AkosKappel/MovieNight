@@ -1,0 +1,74 @@
+import type { RefObject } from 'react'
+
+import { formatEnd } from '@/lib/format'
+import { imageSet, imageUrl } from '@/lib/image'
+import { useNow } from '@/lib/use-now'
+import type { Film } from '@/server/tmdb/film'
+
+/** The moment after choosing: everything but the film goes dark. */
+export function LightsDown({
+  film,
+  ref,
+}: {
+  film: Film
+  ref: RefObject<HTMLDialogElement | null>
+}) {
+  const now = useNow()
+  const service = film.availability?.stream[0]?.name
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="lights-down-title"
+      className="lights-down m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-film text-white backdrop:bg-transparent"
+    >
+      <LightsDownArt film={film} />
+      <div className="lights-down-text absolute inset-x-0 bottom-0 flex flex-wrap items-end gap-x-12 gap-y-5 px-[clamp(1.25rem,4vw,3.5rem)] pb-[max(2rem,5vh)]">
+        <h2
+          id="lights-down-title"
+          className="flex-[1_1_60%] text-[clamp(3.25rem,min(11vw,20vh),11rem)] leading-[0.86] tracking-[-0.06em]"
+        >
+          {film.title}
+        </h2>
+        {(service || film.runtime) && (
+          <p className="text-xl leading-tight">
+            {service && `On ${service}`}
+            {service && film.runtime && ', '}
+            {film.runtime && now && (
+              <>
+                {service ? 'ends at' : 'Ends at'}
+                <strong className="block text-[3.4rem] leading-none tracking-[-0.05em]">
+                  {formatEnd(now, film.runtime)}
+                </strong>
+              </>
+            )}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={() => ref.current?.close()}
+          className="min-h-14 rounded-button px-6 font-bold inset-ring-2 inset-ring-white hover:bg-white hover:text-black"
+        >
+          Lights on
+        </button>
+      </div>
+    </dialog>
+  )
+}
+
+function LightsDownArt({ film }: { film: Film }) {
+  const image = film.backdrop ?? film.poster
+  if (!image) return null
+  return (
+    <div className="lights-down-art absolute inset-0">
+      <img
+        src={imageUrl(image, 'w1280')}
+        srcSet={imageSet(image, ['w780', 'w1280'])}
+        sizes="100vw"
+        alt=""
+        loading="lazy"
+        className="size-full object-cover"
+      />
+      <div className="absolute inset-0 bg-linear-to-b from-transparent from-20% to-film-deep to-95%" />
+    </div>
+  )
+}

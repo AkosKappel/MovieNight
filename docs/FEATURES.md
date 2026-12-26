@@ -2,14 +2,14 @@
 
 What each feature does and when it counts as working. Work items are in [BACKLOG.md](BACKLOG.md).
 
-**Status:** Planned | In progress | Shipped. Everything is **Planned** as of 2026-12-26.
+**Status:** Planned | In progress | Shipped. Shipped means deployed.
 
 | Feature | Phase | Status | Backlog |
 | --- | --- | --- | --- |
-| [Film page](#film-page) | 1 | Planned | F-08 |
+| [Film page](#film-page) | 1 | In progress | F-08 |
 | [Discover and search](#discover-and-search) | 2 | Planned | S-01 to S-03 |
 | [People](#people) | 2 | Planned | S-04 |
-| [Tonight](#tonight) | 3 | Planned | T-01 to T-05, T-07 |
+| [Tonight](#tonight) | 3 | In progress | T-01 to T-05, T-07 |
 | [Double bill](#double-bill) | 3 | Planned | T-06 |
 | [Library](#library) | 4 | Planned | L-01 to L-04, L-06 to L-08 |
 | [Letterboxd import](#letterboxd-import) | 4 | Planned | L-05 |

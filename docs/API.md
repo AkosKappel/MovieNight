@@ -61,7 +61,8 @@ Draft. All read-only except `createRoom`.
 
 | Function | Input | Returns |
 | --- | --- | --- |
-| `getFilm` | film ID, region | Film page data |
+| `getFilm` (built) | film ID | Film page data and the region it is for |
+| `getTrending` (built) | | Three films for the home page |
 | `getPerson` | person ID | Person and films |
 | `search` | text | Up to 8 films and people |
 | `discover` | filters, page | Film cards, whether there are more |

@@ -47,3 +47,13 @@ Depends on RISK-1 in [ARCHITECTURE.md](ARCHITECTURE.md#risks). Alternative: the 
 2026-12-26, owner. The test deployment of F-02 waits until the MVP is finished, and the MVP puts a strong emphasis on how the app looks and feels. MVP is read as phases 1 to 3: film page, Discover and Tonight (proposed to the owner).
 
 RISK-1 therefore stays open while pages are built. Film data comes from route loaders, so a page can move its rendering to the browser with one route option (`ssr: 'data-only'`) if the limit turns out to be a problem.
+
+## DEC-11: Film colour
+
+2026-12-26, owner chose it from three prototypes (the others: Velvet, Marquee). The app is neutral and each film floods its area with the colours of its poster. Details in [DESIGN.md](DESIGN.md#direction-film-colour).
+
+The colours are read in the browser from the smallest poster, so nothing derived from TMDB images is stored. The cost: a film is grey for a moment on the first visit.
+
+## DEC-12: Invented films without a token
+
+2026-12-26. In development without `TMDB_ACCESS_TOKEN`, the server functions answer with invented films and drawn artwork. This lets the interface be built and shown without a token or TMDB data. The production build leaves them out.

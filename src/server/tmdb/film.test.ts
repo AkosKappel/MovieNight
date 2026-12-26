@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { fetchFilm } from './film'
+import { fetchFilm, fetchTrending } from './film'
 
 // Invented film: no TMDB data is committed.
 const service = (id: number, priority: number) => ({
@@ -85,6 +85,8 @@ test('turns the TMDB answer into our own film', async () => {
   expect(film).toMatchObject({
     title: 'The Lighthouse Timetable',
     tagline: null,
+    poster: 'https://image.tmdb.org/t/p/{size}/poster.jpg',
+    backdrop: null,
     year: 2019,
     certification: '12',
     trailerKey: 'official',
@@ -127,6 +129,20 @@ test('marks missing facts as unknown', async () => {
     trailerKey: null,
     availability: null,
   })
+})
+
+test('lists trending films', async () => {
+  fetchMock.mockImplementation(answer({ results: [lighthouse] }))
+  expect(await fetchTrending('secret')).toEqual([
+    {
+      id: 1,
+      title: 'The Lighthouse Timetable',
+      overview: 'A station keeper follows the last train.',
+      year: 2019,
+      rating: 7.6,
+      poster: 'https://image.tmdb.org/t/p/{size}/poster.jpg',
+    },
+  ])
 })
 
 test('waits and retries once when TMDB limits us', async () => {

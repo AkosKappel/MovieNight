@@ -41,6 +41,10 @@ Checked 2026-12-26. Parts of Cloudflare's guides still describe the older setup.
 | Deploys | From GitHub Actions on `main` (planned) |
 | Documentation | Row in `~/projects/infra/apps/README.md` under "Hosted elsewhere", to add with F-09 |
 
+## Without a TMDB token
+
+`pnpm dev` then shows five invented films (`src/server/sample-films.ts`). Film 5 has everything missing, for checking gaps. A production build without the token shows the error page.
+
 ## Free plan limits
 
 Checked 2026-12-26 ([Workers](https://developers.cloudflare.com/workers/platform/limits/), [Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/)). The daily ones apply to the whole account, which also runs `portfolio-assistant`.

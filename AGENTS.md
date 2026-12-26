@@ -1,9 +1,5 @@
 # Movie Night
 
-A web app that answers "what are we watching tonight?", alone or as a group voting from their phones. The workspace rules in `~/projects/AGENTS.md` apply; this file adds what is specific to Movie Night.
-
-## Start here
-
 1. Read [docs/STATUS.md](docs/STATUS.md): where the project stands and what comes next.
 2. Open the next item in [docs/BACKLOG.md](docs/BACKLOG.md) and the feature it names in [docs/FEATURES.md](docs/FEATURES.md).
 3. Read the other documents when the item needs them; [docs/README.md](docs/README.md) says what each one holds.

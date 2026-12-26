@@ -1,6 +1,6 @@
 # Architecture
 
-Planned structure as of 2026-12-26. Built so far: the app frame with a placeholder page (`src/router.tsx`, `src/routes/`) and the TMDB client (`src/server/tmdb/`). Correct this document as the code takes shape.
+Planned structure as of 2026-12-26. Built so far: home, film page and credits (`src/routes/`, `src/components/`), poster colours (`src/lib/palette.ts`), server functions (`src/server/films.functions.ts`) and the TMDB client (`src/server/tmdb/`). Correct this document as the code takes shape.
 
 ## Overview
 
@@ -22,7 +22,7 @@ One Worker serves the app, the server functions and the room class. TanStack Sta
 | State | Place |
 | --- | --- |
 | Filters, search, the Tonight question | URL |
-| Film data from the server | TanStack Query |
+| Film data from the server | Route loaders; TanStack Query once a view needs more than its loader |
 | Library, settings | Dexie |
 | Room | Its Durable Object; the browser only shows the last snapshot |
 | Open dialogs and the like | React state |
@@ -35,6 +35,8 @@ This covers everything, so there is no separate state library.
 src/
   routes/        pages and their loaders
   components/    shared interface parts
+  lib/           small shared helpers: formats, image sizes, poster colours
+  samples/       drawn artwork for the invented films, development only
   features/      tonight, rooms, library, import: logic with its own components
   server/        TMDB client, caching, room Durable Object
   server.ts      Worker entry (from R-01)
@@ -44,7 +46,7 @@ Rules that decide something (mood rules, picker, double bill, combining preferen
 
 ## Data flow for a film page
 
-1. The route loader calls a server function with the film ID and region.
+1. The route loader calls a server function with the film ID. The server takes the region from the country Cloudflare reports, Slovakia if unknown (F-05 makes it a choice).
 2. The server returns the cached answer or asks TMDB once, using `append_to_response`.
 3. Zod checks the parts we use, and the server sends the browser our own smaller shape, not TMDB's.
 4. The browser adds what the library knows about the film.

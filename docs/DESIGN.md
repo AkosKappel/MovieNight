@@ -1,6 +1,13 @@
 # Design
 
-The direction is not chosen yet (F-06). This file holds what any direction must respect, and later the tokens.
+## Direction: Film colour
+
+The app itself is neutral, white or near-black with the system's theme. Each film floods its own area with a colour from its poster: a panel on the home page, the whole of the film page, the room when the lights go down.
+
+- One typeface in one weight range, very large and tight. Size makes the hierarchy, not decoration.
+- Large rounded panels hold a picture with a smaller radius. No shadows, borders or gradients around content.
+- The home page shows three films, not rows of them: tall panels side by side on a desktop, a deck to swipe on a phone.
+- A film without a poster has no placeholder on its own page; the title takes the space. In lists it shows an empty screen in a beam of light.
 
 ## Idea
 
@@ -21,7 +28,7 @@ About two seconds, can be skipped, never blocks input. With reduced motion it is
 ## Layout
 
 - Phone first: rooms and Tonight are used from the sofa, with one hand.
-- Posters keep 2:3 and backdrops 16:9. Space is reserved before the image loads.
+- Posters keep 2:3 and backdrops 16:9, except where the poster is a panel's picture: home page, and the film page on a phone. Space is reserved before the image loads.
 - On ultrawide screens the content stops growing; only the backdrop continues.
 - Text over an image always sits on a scrim that guarantees contrast.
 
@@ -49,4 +56,14 @@ Short and plain, a little warm. "Ends at 22:48." "Nothing under 90 minutes on yo
 
 ## Tokens
 
-To be filled by F-06: typefaces, colours, spacing, radii.
+Defined in `src/styles.css`.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| Typeface | Familjen Grotesk, self-hosted | Everything |
+| `ground`, `ground-ink` | White and near-black, swapped in the dark theme | The app around the films |
+| `film` | The poster's most vivid colour, lightness limited | A film's area |
+| `film-ink` | Very light or very dark tint of `film`, at least 4.5:1 on it | Text and buttons on `film` |
+| `film-deep` | Very dark shade of `film`, with white text | Lower part of the film page, lights down |
+| `rounded-panel`, `rounded-art`, `rounded-button` | 30, 20 and 18 px | Panels, pictures in them, buttons |
+| `gutter` | 16 to 40 px, more on ultrawide screens | Side space |

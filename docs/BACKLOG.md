@@ -17,12 +17,12 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | F-03 | CI | P1 | To do | GitHub Actions: check, typecheck, unit tests, build, end-to-end tests with axe. Needs the GitHub repository (owner). |
 | F-04 | TMDB client on the server | P1 | In progress | Bearer token from a secret, Zod for the responses we use, caching, 429 handling, typed errors. Unit tests on small invented fixtures. See [API.md](API.md#tmdb-endpoints). 2026-12-26: client and film request written and tested with an invented film. Left: check against the real API and that Cloudflare caches the answers, which need the token and a deployment. |
 | F-05 | Region and services settings | P2 | To do | Region guessed from the request's country (Cloudflare provides it), changeable. Saved in the browser. |
-| F-06 | Choose the visual direction | P1 | In progress | Two or three throwaway prototypes of the film page; the owner picks. Record tokens in [DESIGN.md](DESIGN.md). 2026-12-26: three clickable prototypes (Film colour, Velvet, Marquee) shown to the owner, each with Tonight, a film page and lights down. Waits for the choice. |
-| F-07 | Colours from the poster | P2 | To do | First check that `image.tmdb.org` sends CORS headers. If not, fall back to a fixed palette before considering an image proxy. Contrast must hold for any poster. 2026-12-26: the image server sends CORS headers, seen on a missing image; confirm with a real poster. |
-| F-08 | Film page | P1 | To do | Details, trailer on click, cast and crew, availability with JustWatch credit, collection, similar films. Loading, empty and error states. |
+| F-06 | Choose the visual direction | P1 | Done | Two or three throwaway prototypes of the film page; the owner picks. Record tokens in [DESIGN.md](DESIGN.md). 2026-12-26: three clickable prototypes (Film colour, Velvet, Marquee) shown to the owner, each with Tonight, a film page and lights down. The owner chose Film colour ([DEC-11](DECISIONS.md#dec-11-film-colour)). |
+| F-07 | Colours from the poster | P2 | In progress | First check that `image.tmdb.org` sends CORS headers. If not, fall back to a fixed palette before considering an image proxy. Contrast must hold for any poster. 2026-12-26: the image server sends CORS headers, seen on a missing image; confirm with a real poster. 2026-12-26: colours are read in the browser and always pass 4.5:1 (unit test). Remaining: confirm with real posters. |
+| F-08 | Film page | P1 | In progress | Details, trailer on click, cast and crew, availability with JustWatch credit, collection, similar films. Loading, empty and error states. 2026-12-26: the page is built and checked with invented films, one of them with everything missing. Remaining: check with real films, link the collection. |
 | F-09 | Production deployment | P1 | To do | Custom domain, production secret, deploy from CI. Update `~/projects/infra/apps/README.md` ("Hosted elsewhere"). |
-| F-10 | Credits page and footer notice | P1 | To do | Must be live with the first public deployment that shows TMDB data. |
-| F-11 | App shell | P1 | To do | Header, navigation, footer, 404 and error pages, skip link, light and dark theme if the direction calls for both. |
+| F-10 | Credits page and footer notice | P1 | Done | Must be live with the first public deployment that shows TMDB data. 2026-12-26. |
+| F-11 | App shell | P1 | Done | Header, navigation, footer, 404 and error pages, skip link, light and dark theme if the direction calls for both. 2026-12-26. Navigation comes with the second main page. |
 
 ## Phase 2: Discover
 
@@ -32,7 +32,7 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | S-02 | Discover page with filters in the URL | P1 | To do | Genre, year, length, rating with a minimum vote count, language, service. Typed search parameters; invalid ones are ignored. |
 | S-03 | Film grid with "Load more" | P1 | To do | Fixed poster ratio, focus moves to the first new film, scroll position kept on return. |
 | S-04 | People pages | P1 | To do | Portrait, biography, films by role and year. |
-| S-05 | Home page | P1 | To do | Leads with Tonight once phase 3 exists; until then trending and new on your services. |
+| S-05 | Home page | P1 | In progress | Leads with Tonight once phase 3 exists; until then trending and new on your services. 2026-12-26: interim page with three trending films. |
 | S-06 | Poster moves into the film page | P2 | To do | View transition, off with reduced motion. |
 | S-07 | Metadata, sitemap and canonical links | P2 | To do | Title and description per film; filtered views are not indexed. |
 
@@ -44,7 +44,7 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | T-02 | Picker | P1 | To do | Pure function: candidates in, three different picks with reasons out. A seed makes it repeatable. Unit tests. |
 | T-03 | Tonight page | P1 | To do | Start and end time, services, mood. "Ends at 22:48" in the user's time zone, past midnight included. |
 | T-04 | No good match | P1 | To do | Name the condition that excludes the most films and offer to relax it. |
-| T-05 | Lights down | P1 | To do | The app's signature moment, see [DESIGN.md](DESIGN.md#lights-down). |
+| T-05 | Lights down | P1 | In progress | The app's signature moment, see [DESIGN.md](DESIGN.md#lights-down). 2026-12-26: works from the film page. Remaining: from Tonight. |
 | T-06 | Double bill | P2 | To do | Two films and a break within the time, joined by a person, director or keyword. At most 50 TMDB calls per request (free plan). |
 | T-07 | Reroll one pick | P2 | To do | Replace a single film, never repeat one already shown. |
 

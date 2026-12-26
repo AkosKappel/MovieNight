@@ -14,6 +14,7 @@
     "deploy": "cf deploy"
   },
   "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^6.0.0",
     "@tanstack/react-router": "^1.172.1",
     "@tanstack/react-start": "^1.170.3",
     "react": "^19.3.1",

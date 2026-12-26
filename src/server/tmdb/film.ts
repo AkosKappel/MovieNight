@@ -2,11 +2,16 @@ import { z } from 'zod'
 
 import { requestTmdb } from './client'
 
-const image = z.string().nullable()
+/** Becomes an address with a `{size}` to fill in, see src/lib/image.ts. */
+const image = z
+  .string()
+  .nullable()
+  .transform((path) => path && `https://image.tmdb.org/t/p/{size}${path}`)
 
 const listedFilm = z.object({
   id: z.number(),
   title: z.string(),
+  overview: z.string().nullable(),
   poster_path: image,
   release_date: z.string().optional(),
   vote_average: z.number(),
@@ -118,8 +123,8 @@ export async function fetchFilm(id: number, region: string, token: string) {
     votes: film.vote_count,
     certification: certificationIn(region, film.release_dates.results),
     genres: film.genres.map((genre) => genre.name),
-    posterPath: film.poster_path,
-    backdropPath: film.backdrop_path,
+    poster: film.poster_path,
+    backdrop: film.backdrop_path,
     trailerKey: pickTrailer(film.videos.results),
     cast: film.credits.cast
       .toSorted((a, b) => a.order - b.order)
@@ -128,21 +133,39 @@ export async function fetchFilm(id: number, region: string, token: string) {
         id: person.id,
         name: person.name,
         character: person.character || null,
-        photoPath: person.profile_path,
+        photo: person.profile_path,
       })),
     crew: groupCrew(film.credits.crew),
     availability: availabilityIn(region, film['watch/providers'].results),
     collection: film.belongs_to_collection,
     similar: film.recommendations.results
       .slice(0, SIMILAR_SHOWN)
-      .map((other) => ({
-        id: other.id,
-        title: other.title,
-        year: yearOf(other.release_date),
-        posterPath: other.poster_path,
-        rating: other.vote_average || null,
-      })),
+      .map(toListedFilm),
   }
+}
+
+export type ListedFilm = ReturnType<typeof toListedFilm>
+
+function toListedFilm(film: z.output<typeof listedFilm>) {
+  return {
+    id: film.id,
+    title: film.title,
+    overview: film.overview || null,
+    year: yearOf(film.release_date),
+    rating: film.vote_average || null,
+    poster: film.poster_path,
+  }
+}
+
+/** Films people look at most this week. */
+export async function fetchTrending(token: string) {
+  const { results } = await requestTmdb({
+    path: '/trending/movie/week',
+    schema: z.object({ results: z.array(listedFilm) }),
+    cacheSeconds: 6 * 60 * 60,
+    token,
+  })
+  return results.map(toListedFilm)
 }
 
 type FilmResponse = z.output<typeof filmResponse>
@@ -163,7 +186,7 @@ function certificationIn(
   )
 }
 
-function pickTrailer(videos: FilmResponse['videos']['results']) {
+function pickTrailer(videos: FilmResponse['videos']['results']): string | null {
   const trailers = videos.filter(
     (video) => video.site === 'YouTube' && video.type === 'Trailer',
   )
@@ -206,7 +229,7 @@ function availabilityIn(
       .map((entry) => ({
         id: entry.provider_id,
         name: entry.provider_name,
-        logoPath: entry.logo_path,
+        logo: entry.logo_path,
       }))
 
   return {
