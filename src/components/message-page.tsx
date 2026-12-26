@@ -1,6 +1,7 @@
 import { Link, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
+import { useOnline } from '@/lib/offline'
 import { m } from '@/paraglide/messages.js'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
@@ -50,8 +51,24 @@ export function NotFoundPage() {
   )
 }
 
+/** Plain links, because the page can also be shown without scripts. */
+export function OfflinePage() {
+  return (
+    <MessagePage
+      title={m.offline_title()}
+      text={m.offline_text()}
+      action={
+        <a href="/library" className={button}>
+          {m.offline_action()}
+        </a>
+      }
+    />
+  )
+}
+
 export function ErrorPage() {
   const router = useRouter()
+  if (!useOnline()) return <OfflinePage />
   return (
     <MessagePage
       title={m.error_title()}

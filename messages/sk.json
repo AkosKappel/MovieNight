@@ -834,5 +834,11 @@
   "statistics_ratings": "Vaše hodnotenia",
   "statistics_decades": "Kedy vznikli",
   "statistics_decade": "{decade}. roky",
-  "statistics_makers": "Režiséri a tvorcovia, ku ktorým sa vraciate"
+  "statistics_makers": "Režiséri a tvorcovia, ku ktorým sa vraciate",
+  "offline_title": "Ste offline",
+  "offline_text": "Knižnica funguje aj teraz, rovnako ako stránky, ktoré ste už otvorili. Na ostatné treba pripojenie.",
+  "offline_action": "Otvoriť knižnicu",
+  "install_heading": "Nainštalovať aplikáciu",
+  "install_text": "Movie Night dostane vlastnú ikonu a okno a knižnica sa otvorí aj bez pripojenia.",
+  "install_button": "Nainštalovať"
 }

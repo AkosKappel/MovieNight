@@ -816,5 +816,11 @@
   "statistics_ratings": "Your ratings",
   "statistics_decades": "When they were made",
   "statistics_decade": "{decade}s",
-  "statistics_makers": "Directors and creators you return to"
+  "statistics_makers": "Directors and creators you return to",
+  "offline_title": "You are offline",
+  "offline_text": "Your library still works, and so do the pages you opened before. The rest needs a connection.",
+  "offline_action": "Open my library",
+  "install_heading": "Install the app",
+  "install_text": "Movie Night gets its own icon and window, and your library opens without a connection.",
+  "install_button": "Install"
 }

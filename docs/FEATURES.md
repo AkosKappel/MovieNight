@@ -19,6 +19,9 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [Double bill](#double-bill) | 4 | Built | T-06 |
 | [Rooms](#rooms) | 5 | Built | R-01 to R-08 |
 | [Six degrees](#six-degrees) | 6 | Built | X-01 |
+| [Sharing](#sharing) | 6 | Built | X-02 |
+| [Statistics and calendar](#statistics-and-calendar) | 6 | Built | L-08, X-03 |
+| [Installed and offline](#installed-and-offline) | 6 | Built | X-04 |
 
 ## Film page
 
@@ -121,3 +124,7 @@ A chosen film, a match and a double bill can be shared as a picture in the film'
 ## Statistics and calendar
 
 The library adds up what was seen, by month or year, rating, decade, genre and maker. Dates still to come on the watchlist can be saved as a calendar file.
+
+## Installed and offline
+
+The app installs from the browser, and the settings offer it where the browser allows. The library's pages and those visited before open without a connection; any other address says so and leads to the library.

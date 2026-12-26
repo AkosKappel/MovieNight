@@ -1,6 +1,7 @@
 import { createFileRoute, useHydrated, useRouter } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 
+import { mainButton } from '@/components/library-page'
 import { Select } from '@/components/select'
 import { useShowAll } from '@/components/show-all'
 import { SiteFooter } from '@/components/site-footer'
@@ -8,6 +9,7 @@ import { SiteHeader } from '@/components/site-header'
 import { byName, regionName } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import { imageUrl } from '@/lib/image'
+import { useInstall } from '@/lib/offline'
 import { setTheme, themes, useTheme } from '@/lib/theme'
 import { m } from '@/paraglide/messages.js'
 import { getLocale, locales, setLocale } from '@/paraglide/runtime.js'
@@ -35,6 +37,7 @@ export const Route = createFileRoute('/settings')({
 function SettingsPage() {
   const router = useRouter()
   const theme = useTheme()
+  const install = useInstall()
   // A choice made before the script runs would be lost.
   const hydrated = useHydrated()
   const { regions, available, ...saved } = Route.useLoaderData()
@@ -102,6 +105,17 @@ function SettingsPage() {
             onChange={setTheme}
           />
         </div>
+        {install && (
+          <section className="grid justify-items-start gap-4">
+            <h2 className={heading}>{m.install_heading()}</h2>
+            <p className="-mt-4 max-w-[60ch] text-lg text-pretty">
+              {m.install_text()}
+            </p>
+            <button type="button" className={mainButton} onClick={install}>
+              {m.install_button()}
+            </button>
+          </section>
+        )}
         <section className="grid justify-items-start">
           <h2 className={heading}>{m.settings_country()}</h2>
           <Select

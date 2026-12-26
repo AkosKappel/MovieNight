@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as DegreesRouteImport } from './routes/degrees'
 import { Route as FilmsRouteImport } from './routes/films'
+import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as PeopleRouteImport } from './routes/people'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -61,6 +62,11 @@ const DegreesRoute = DegreesRouteImport.update({
 const FilmsRoute = FilmsRouteImport.update({
   id: '/films',
   path: '/films',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfflineRoute = OfflineRouteImport.update({
+  id: '/offline',
+  path: '/offline',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PeopleRoute = PeopleRouteImport.update({
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/credits': typeof CreditsRoute
   '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
+  '/offline': typeof OfflineRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -250,6 +257,7 @@ export interface FileRoutesByTo {
   '/credits': typeof CreditsRoute
   '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
+  '/offline': typeof OfflineRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -283,6 +291,7 @@ export interface FileRoutesById {
   '/credits': typeof CreditsRoute
   '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
+  '/offline': typeof OfflineRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -320,6 +329,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/degrees'
     | '/films'
+    | '/offline'
     | '/people'
     | '/search'
     | '/settings'
@@ -355,6 +365,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/degrees'
     | '/films'
+    | '/offline'
     | '/people'
     | '/search'
     | '/settings'
@@ -387,6 +398,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/degrees'
     | '/films'
+    | '/offline'
     | '/people'
     | '/search'
     | '/settings'
@@ -423,6 +435,7 @@ export interface RootRouteChildren {
   CreditsRoute: typeof CreditsRoute
   DegreesRoute: typeof DegreesRoute
   FilmsRoute: typeof FilmsRoute
+  OfflineRoute: typeof OfflineRoute
   PeopleRoute: typeof PeopleRoute
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
@@ -471,6 +484,13 @@ declare module '@tanstack/react-router' {
       path: '/films'
       fullPath: '/films'
       preLoaderRoute: typeof FilmsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/offline': {
+      id: '/offline'
+      path: '/offline'
+      fullPath: '/offline'
+      preLoaderRoute: typeof OfflineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/people': {
@@ -732,6 +752,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreditsRoute: CreditsRoute,
   DegreesRoute: DegreesRoute,
   FilmsRoute: FilmsRoute,
+  OfflineRoute: OfflineRoute,
   PeopleRoute: PeopleRoute,
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,

@@ -7,6 +7,8 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  // Tells the browser when to store the offline pages again.
+  define: { __BUILD__: JSON.stringify(Date.now().toString(36)) },
   plugins: [
     // Messages in `messages/<locale>.json`. The language is the one chosen in the
     // settings (cookie), else the browser's, else English. Addresses carry no language.

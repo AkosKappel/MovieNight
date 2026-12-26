@@ -802,5 +802,11 @@
   "statistics_ratings": "Az Ön értékelései",
   "statistics_decades": "Mikor készültek",
   "statistics_decade": "{decade}-es évek",
-  "statistics_makers": "Rendezők és alkotók, akikhez visszatér"
+  "statistics_makers": "Rendezők és alkotók, akikhez visszatér",
+  "offline_title": "Nincs kapcsolat",
+  "offline_text": "A könyvtára most is működik, ahogy a korábban megnyitott oldalak is. A többihez kapcsolat kell.",
+  "offline_action": "A könyvtáram megnyitása",
+  "install_heading": "Az alkalmazás telepítése",
+  "install_text": "A Movie Night saját ikont és ablakot kap, a könyvtára pedig kapcsolat nélkül is megnyílik.",
+  "install_button": "Telepítés"
 }

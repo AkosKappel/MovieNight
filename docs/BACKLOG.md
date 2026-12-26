@@ -23,7 +23,7 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | F-09 | Production deployment | P1 | To do | Custom domain, production secret, deploy from CI. Update `~/projects/infra/apps/README.md` ("Hosted elsewhere"). |
 | F-10 | Credits page and footer notice | P1 | Done | Must be live with the first public deployment that shows TMDB data. 2026-12-26. |
 | F-11 | App shell | P1 | Done | Header, navigation, footer, 404 and error pages, skip link, light and dark theme if the direction calls for both. 2026-12-26. 2026-12-26: navigation to Films, TV and Search added. |
-| F-12 | Security headers and content security policy | P1 | To do | Nonce for the scripts in the page. |
+| F-12 | Security headers and content security policy | P1 | Done | Nonce for the scripts in the page. 2026-12-26. Set in src/lib/security-headers.ts and public/_headers. |
 | F-13 | Settings page | P2 | Done | Language, theme, country and services in one place. 2026-12-26. Language and appearance added to the page for country and services. |
 | F-14 | Interface languages | P1 | Done | English, Slovak and Hungarian, with TMDB's titles and descriptions in the same language and English where a translation is missing. Was idea I-02. 2026-12-26. Paraglide, language from a cookie or the browser ([DEC-18](DECISIONS.md#dec-18-languages-without-language-addresses)). |
 
@@ -107,7 +107,7 @@ Titles are films and TV shows.
 | X-01 | Six degrees puzzle | P2 | Done | The player builds the path; the server only checks each step, so no path search is needed. Pairs chosen by hand. 2026-12-26. Sixty pairs with a known shortest way. |
 | X-02 | Share images | P2 | Done | Film, double bill and match. Check the CPU limit first. 2026-12-26. Drawn in the browser, so no server CPU time. |
 | X-03 | Release calendar | P3 | Done | Watchlist release dates for the user's region as an `.ics` file. 2026-12-26. |
-| X-04 | Installable app with an offline library | P3 | To do | |
+| X-04 | Installable app with an offline library | P3 | Done | 2026-12-26. Hand-written service worker; the library and visited pages open without a connection. |
 | X-05 | README screenshots and case study | P1 | To do | Lead with the problem. Lives in `~/projects/portfolio`. |
 | X-06 | Final accessibility and performance pass | P1 | To do | Against the quality bar in [SPEC.md](SPEC.md#quality-bar). |
 | X-07 | End-to-end tests | P1 | To do | Playwright with axe against a build with invented titles; tests never call TMDB. |

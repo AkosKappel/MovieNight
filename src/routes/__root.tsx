@@ -4,10 +4,13 @@ import {
   ScriptOnce,
   Scripts,
 } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect } from 'react'
 
 import { Notices } from '@/components/notices'
+import { SITE_URL } from '@/lib/head'
+import { setUpOffline } from '@/lib/offline'
 import { posterColoursScript } from '@/lib/poster-colours'
+import { contentSecurityPolicy } from '@/lib/security-headers'
 import { themeScript } from '@/lib/theme'
 import { m } from '@/paraglide/messages.js'
 import { getLocale } from '@/paraglide/runtime.js'
@@ -28,13 +31,35 @@ export const Route = createRootRoute({
       },
       { property: 'og:site_name', content: 'Movie Night' },
       { property: 'og:type', content: 'website' },
+      { property: 'og:image', content: `${SITE_URL}/preview.png` },
+      {
+        name: 'theme-color',
+        content: '#ffffff',
+        media: '(prefers-color-scheme: light)',
+      },
+      {
+        name: 'theme-color',
+        content: '#161316',
+        media: '(prefers-color-scheme: dark)',
+      },
     ],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'manifest', href: '/manifest.webmanifest' },
+    ],
   }),
+  // Not in development, where Vite's own scripts carry no nonce.
+  headers: ({ ssr }) =>
+    import.meta.env.PROD && ssr?.nonce
+      ? { 'Content-Security-Policy': contentSecurityPolicy(ssr.nonce) }
+      : undefined,
   shellComponent: RootDocument,
 })
 
 function RootDocument({ children }: { children: ReactNode }) {
+  useEffect(setUpOffline, [])
   return (
     // The theme script sets `data-theme` before React starts.
     <html lang={getLocale()} suppressHydrationWarning>

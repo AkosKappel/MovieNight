@@ -1,11 +1,21 @@
 import { createRouter } from '@tanstack/react-router'
 
+import { createIsomorphicFn } from '@tanstack/react-start'
+
 import { ErrorPage, NotFoundPage } from './components/message-page'
 import { routeTree } from './routeTree.gen'
+
+// A fresh one for every page the server renders, see security-headers.ts.
+const ssrOptions = createIsomorphicFn().server(() => ({
+  nonce: btoa(
+    String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))),
+  ),
+}))
 
 export function getRouter() {
   return createRouter({
     routeTree,
+    ssr: ssrOptions(),
     scrollRestoration: true,
     defaultPreload: 'intent',
     defaultStaleTime: 5 * 60 * 1000,

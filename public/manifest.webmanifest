@@ -1,0 +1,28 @@
+{
+  "id": "/",
+  "name": "Movie Night",
+  "short_name": "Movie Night",
+  "description": "Films and TV shows: where to watch them, what to watch tonight and what you have seen.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#161316",
+  "theme_color": "#161316",
+  "categories": ["entertainment"],
+  "icons": [
+    { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    {
+      "src": "/icon-maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Tonight", "url": "/tonight" },
+    { "name": "Library", "url": "/library" },
+    { "name": "Vote together", "url": "/room" }
+  ]
+}

@@ -2,6 +2,7 @@ import { env, exports } from 'cloudflare:workers'
 import handler, { createServerEntry } from '@tanstack/react-start/server-entry'
 
 import { roomCode } from '@/lib/room'
+import { securityHeaders } from '@/lib/security-headers'
 import { paraglideMiddleware } from '@/paraglide/server.js'
 
 export { Room } from '@/server/room/room'
@@ -13,9 +14,20 @@ export default createServerEntry({
   fetch: (request, options) => {
     const code = socketPath.exec(new URL(request.url).pathname)?.[1]
     if (code) return openSocket(request, code)
-    return paraglideMiddleware(request, () => handler.fetch(request, options))
+    return withHeaders(
+      paraglideMiddleware(request, () => handler.fetch(request, options)),
+    )
   },
 })
+
+async function withHeaders(answer: Promise<Response>) {
+  const { body, status, statusText, headers } = await answer
+  const all = new Headers(headers)
+  for (const [name, value] of Object.entries(securityHeaders)) {
+    all.set(name, value)
+  }
+  return new Response(body, { status, statusText, headers: all })
+}
 
 async function openSocket(request: Request, text: string) {
   const { origin, host } = new URL(request.url)
