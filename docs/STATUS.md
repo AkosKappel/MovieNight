@@ -6,7 +6,7 @@
 
 ## Next step
 
-S-16 (poster colours sooner on the first visit), then S-06 (poster moves into the title page from every list) and S-07 (metadata, sitemap) in the [backlog](BACKLOG.md#phase-2-catalogue). They complete the features of the MVP. After that: CI (F-03), the CPU measurement (F-02) and the deployment (F-09).
+S-06 (poster moves into the title page from every list) and S-07 (metadata, sitemap) in the [backlog](BACKLOG.md#phase-2-catalogue). They complete the features of the MVP. After that: CI (F-03), the CPU measurement (F-02) and the deployment (F-09).
 
 ## Waiting for the owner
 
@@ -18,6 +18,7 @@ S-16 (poster colours sooner on the first visit), then S-06 (poster moves into th
 
 ## Done so far
 
+- 2026-12-26: poster colours appear before the app has loaded (S-16).
 - 2026-12-26: country and streaming services with a filter (F-05, S-14); everything checked with real data (S-15, F-07, F-08).
 - 2026-12-26: the catalogue for films and TV (S-01 to S-05, S-08 to S-13).
 - 2026-12-26: visual direction chosen (F-06); poster colours, film page, app shell, credits, lights down and an interim home page built.

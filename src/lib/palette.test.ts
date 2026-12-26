@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest'
 
-import { paletteFrom } from './palette'
+import { createPaletteFrom } from './palette'
+import { type PosterColours, posterColoursScript } from './poster-colours'
+
+const paletteFrom = createPaletteFrom()
 
 const rgb = (hex: string) =>
   [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
@@ -48,4 +51,39 @@ test('a black and white poster gets neutral colours', () => {
   const pixels = [...fill('#101010', 50), ...fill('#e8e8e8', 50)]
   expect(paletteFrom(pixels).film).toBe('#3f3c40')
   expect(paletteFrom([]).film).toBe('#3f3c40')
+})
+
+test('the script in the page works without anything around it', async () => {
+  const pixels = fill('#0d4a5a', 2400)
+  const card = {
+    dataset: { poster: 'poster.jpg' },
+    style: new Map<string, string>(),
+  }
+  const page = {
+    querySelectorAll: () => [
+      { ...card, style: { setProperty: card.style.set.bind(card.style) } },
+    ],
+    createElement: () => ({
+      getContext: () => ({
+        drawImage() {},
+        getImageData: () => ({ data: pixels }),
+      }),
+    }),
+  }
+  class Picture {
+    decode = async () => {}
+  }
+  const scope: { posterColours?: PosterColours } = {}
+  new Function('window', 'document', 'Image', posterColoursScript)(
+    scope,
+    page,
+    Picture,
+  )
+  const palette = await scope.posterColours?.read('poster.jpg')
+  expect(palette).toEqual(paletteFrom(pixels))
+  expect(Object.fromEntries(card.style)).toEqual({
+    '--film': palette?.film,
+    '--film-ink': palette?.ink,
+    '--film-deep': palette?.deep,
+  })
 })

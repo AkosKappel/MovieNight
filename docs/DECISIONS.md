@@ -88,3 +88,16 @@ The service filter itself is in the address like every other filter, so a shared
 ## DEC-16: Czech release dates for Slovakia
 
 2026-12-26. TMDB has few Slovak release dates: 5 films in cinemas on this day, against 73 for Czechia, with the biggest films missing. Both countries mostly show the same films at the same time, so Slovak visitors get the lists by Czech dates. Streaming availability stays Slovak. Other small countries can have the same gap; they are added when someone notices.
+
+## DEC-17: Poster colours from a script in the page
+
+2026-12-26. The colours used to wait for the whole app script, so a first visit began grey. Now about 5 KB of script inside each page reads them as soon as the HTML is there, and the app goes on with the same results. The script is the source of our own functions (`src/lib/poster-colours.ts`), so there is one implementation; those functions must not use anything from outside themselves, which a unit test checks.
+
+Measured on the production build served locally without compression, on the in cinemas list and a show page, from the first byte to the last coloured title:
+
+| | Before | After |
+| --- | --- | --- |
+| Desktop | 2.2 to 2.6 s | 1.4 to 1.7 s |
+| Phone, simulated (4 times slower processor, 1.6 Mbit/s) | 9.5 to 12 s | 4.9 to 6.6 s |
+
+Tried without a measurable gain, so left out: an early connection to the image server, high priority for the samples, no fade from grey.

@@ -1,6 +1,12 @@
-import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router'
+import {
+  createRootRoute,
+  HeadContent,
+  ScriptOnce,
+  Scripts,
+} from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
+import { posterColoursScript } from '@/lib/poster-colours'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
@@ -34,6 +40,7 @@ function RootDocument({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         {children}
+        <ScriptOnce>{posterColoursScript}</ScriptOnce>
         <Scripts />
       </body>
     </html>

@@ -45,7 +45,7 @@ Titles are films and TV shows.
 | S-13 | Genre pages | P1 | Done | The browse page with a genre chosen, linked from the home page and every title. 2026-12-26. |
 | S-14 | Filter by streaming service | P1 | Done | Needs the region and services of F-05. 2026-12-26. One service or all of the visitor's own. Not offered for in cinemas and upcoming. |
 | S-15 | Check the catalogue with real data | P1 | Done | Built and tested with invented titles only. Needs the TMDB token. Check every list, filter, season page (`append_to_response=season/N` is not in the reference), search, long names and missing data. 2026-12-26. Every page works, seasons included. Changed after seeing real data: rankings need more votes, Slovak cinema lists use Czech dates ([DEC-16](DECISIONS.md#dec-16-czech-release-dates-for-slovakia)), soaps left out of TV lists, long galleries start folded. |
-| S-16 | Poster colours sooner on the first visit | P1 | To do | Colours are read only after the whole app script has loaded. Production build measured locally on 2026-12-26, uncompressed scripts: all colours after 1.6 to 3.4 s on a desktop, 8 s to over 14 s on a simulated slow phone. Loading the samples with high priority made no clear difference. Next idea: a small inline script that reads them before the app starts. Measure again with compression. |
+| S-16 | Poster colours sooner on the first visit | P1 | Done | 2026-12-26. A small script in the page reads them before the app has loaded ([DEC-17](DECISIONS.md#dec-17-poster-colours-from-a-script-in-the-page)). |
 
 ## Phase 3: Library
 

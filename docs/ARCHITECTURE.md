@@ -1,6 +1,6 @@
 # Architecture
 
-Planned structure as of 2026-12-26. Built so far: the catalogue pages (`src/routes/`, `src/components/`), lists and filters (`src/lib/browse.ts`), poster colours (`src/lib/palette.ts`), server functions (`src/server/titles.functions.ts`), the TMDB client (`src/server/tmdb/`) and the choice between TMDB and invented titles (`src/server/source.ts`). Correct this document as the code takes shape.
+Planned structure as of 2026-12-26. Built so far: the catalogue pages (`src/routes/`, `src/components/`), lists and filters (`src/lib/browse.ts`), poster colours (`src/lib/palette.ts`, `src/lib/poster-colours.ts`), server functions (`src/server/titles.functions.ts`), the TMDB client (`src/server/tmdb/`) and the choice between TMDB and invented titles (`src/server/source.ts`). Correct this document as the code takes shape.
 
 ## Overview
 
@@ -87,7 +87,7 @@ Messages: [API.md](API.md#room-protocol).
 - Room codes are random and creation and joining are rate limited. A code is the only key to a room, and a room holds nothing worth more than that.
 - Each participant gets a random token for reconnecting. It is never sent to the others.
 - Names and notes are shown as text, never as HTML.
-- The content security policy allows only our own origin, `image.tmdb.org` and `www.youtube-nocookie.com`.
+- The content security policy allows only our own origin, `image.tmdb.org` and `www.youtube-nocookie.com`. The script written into the page ([DEC-17](DECISIONS.md#dec-17-poster-colours-from-a-script-in-the-page)) needs a nonce or hash there.
 - Trailers load after a click, so YouTube learns nothing before that.
 
 ## Risks
