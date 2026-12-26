@@ -50,33 +50,47 @@ export function EveningFilm({
   details,
   start,
   reason,
+  dim = false,
+  wide = false,
   children,
 }: {
   film: ListedTitle
   details: EveningDetails | undefined
   start: string
   reason: ReactNode
+  /** Turns the lights down at once, without waiting for the button. */
+  dim?: boolean
+  /** Poster and text side by side where there is room. */
+  wide?: boolean
   /** Buttons beside "Watch this". */
   children?: ReactNode
 }) {
   const lightsDown = useRef<HTMLDialogElement>(null)
+  const ready = dim && details !== undefined
+  useEffect(() => {
+    if (ready) lightsDown.current?.showModal()
+  }, [ready])
   return (
     <FilmColours
       poster={film.poster}
-      className="group flex h-full w-full flex-col rounded-panel p-3"
+      className={`group flex h-full w-full flex-col rounded-panel p-3 ${wide ? 'lg:grid lg:grid-cols-2 lg:items-center' : ''}`}
     >
       <div className="relative">
         <Poster
           poster={film.poster}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 92vw"
           eager
-          className="aspect-4/5 w-full rounded-art"
+          className={`aspect-4/5 w-full rounded-art ${wide ? 'lg:max-h-[42rem]' : ''}`}
         />
         <CardMarks title={film} />
       </div>
-      <div className="flex flex-1 flex-col gap-3 px-2 pt-5 pb-2 sm:px-3">
+      <div
+        className={`flex flex-1 flex-col gap-3 px-2 pt-5 pb-2 sm:px-3 ${wide ? 'lg:px-[clamp(2rem,4vw,4rem)]' : ''}`}
+      >
         <p className="text-lg leading-tight">{reason}</p>
-        <h2 className="text-[clamp(2rem,3.1vw,3.25rem)] leading-[0.98] [overflow-wrap:anywhere]">
+        <h2
+          className={`leading-[0.96] [overflow-wrap:anywhere] ${wide ? 'text-[clamp(2.25rem,5.4vw,6rem)] tracking-[-0.05em]' : 'text-[clamp(2rem,3.1vw,3.25rem)]'}`}
+        >
           <TitleLink
             title={film}
             className="decoration-4 underline-offset-8 hover:underline"
@@ -96,7 +110,9 @@ export function EveningFilm({
             </strong>
           )}
         </p>
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
+        <div
+          className={`flex flex-wrap items-center gap-2 pt-2 ${wide ? '' : 'mt-auto'}`}
+        >
           <button
             type="button"
             disabled={!details}

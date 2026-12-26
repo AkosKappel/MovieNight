@@ -91,13 +91,13 @@ Titles are films and TV shows.
 
 | ID | Task | Priority | Status | Notes |
 | --- | --- | --- | --- | --- |
-| R-01 | Room Durable Object | P1 | To do | SQLite storage, hibernating WebSockets, expiry by alarm. Protocol in [API.md](API.md#room-protocol). |
-| R-02 | Create and join | P1 | To do | Link, code and QR code. |
-| R-03 | Combine everyone's services, time and vetoes | P1 | To do | Pure function with unit tests. |
-| R-04 | Secret voting | P1 | To do | Others see that you voted, never what. The server must not send it. |
-| R-05 | Match on every screen | P1 | To do | Lights down together. Without a match, show the closest films. |
-| R-06 | Reconnect | P1 | To do | A locked phone comes back to the same seat and state. |
-| R-07 | Limits against abuse | P1 | To do | People, films, message size and rate, room creation, code guessing. |
+| R-01 | Room Durable Object | P1 | Done | SQLite storage, hibernating WebSockets, expiry by alarm. Protocol in [API.md](API.md#room-protocol). 2026-12-26. |
+| R-02 | Create and join | P1 | Done | Link, code and QR code. 2026-12-26. |
+| R-03 | Combine everyone's services, time and vetoes | P1 | Done | Pure function with unit tests. 2026-12-26. |
+| R-04 | Secret voting | P1 | Done | Others see that you voted, never what. The server must not send it. 2026-12-26. |
+| R-05 | Match on every screen | P1 | Done | Lights down together. Without a match, show the closest films. 2026-12-26. |
+| R-06 | Reconnect | P1 | Done | A locked phone comes back to the same seat and state. 2026-12-26. |
+| R-07 | Limits against abuse | P1 | Done | People, films, message size and rate, room creation, code guessing. 2026-12-26. Rate limit bindings for creating and entering. |
 | R-08 | End-to-end test with several browsers | P1 | To do | Two contexts reach a match; one drops and returns. |
 
 ## Phase 6: Extras and launch

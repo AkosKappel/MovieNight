@@ -168,3 +168,26 @@
 ::-webkit-search-cancel-button {
   filter: grayscale(1);
 }
+
+/* The film being voted on: it follows the finger and arrives from below. */
+.ballot-poster {
+  translate: var(--drag, 0);
+  rotate: calc(var(--drag, 0px) / 1px * 0.03deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ballot {
+    animation: ballot 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .ballot-poster {
+    transition:
+      translate 0.12s ease-out,
+      rotate 0.12s ease-out;
+  }
+}
+@keyframes ballot {
+  from {
+    translate: 0 1.5rem;
+    scale: 0.97;
+    opacity: 0.4;
+  }
+}

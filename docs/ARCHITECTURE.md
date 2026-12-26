@@ -81,6 +81,7 @@ Dexie on IndexedDB, in `src/library/`. A key is the kind and TMDB ID, such as `f
 One Durable Object per room, addressed by the room code. It runs one event at a time, so votes cannot race each other.
 
 - WebSockets use the hibernation API: an idle room costs no duration.
+- Its rules are pure functions (`src/server/room/rules.ts`), tested without the Workers runtime.
 - Everything a room needs is in its SQLite storage, because memory is lost when it hibernates.
 - An alarm set at creation deletes the whole storage 24 hours later.
 - The server decides the phase and the result. Clients send intentions and draw snapshots.
@@ -112,7 +113,7 @@ Messages: [API.md](API.md#room-protocol).
 | Level | Tool | Covers |
 | --- | --- | --- |
 | Unit | Vitest | Pure rules, TMDB response parsing, library store with `fake-indexeddb` |
-| Room | Vitest in the Workers runtime (check the current Cloudflare guide) | Protocol, reconnect, expiry, limits |
+| Room | Vitest on the pure rules, Playwright for the object and its connections | Protocol, secrecy, reconnect, limits |
 | End to end | Playwright with axe | Main journeys on desktop and mobile, rooms with two browsers |
 
 Tests never call TMDB. Fixtures use invented films, so no TMDB data is committed.

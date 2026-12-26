@@ -85,42 +85,39 @@ Built, in `src/server/titles.functions.ts`. All read-only except `saveSettings`.
 | `getEvening` | minutes, mood, whether any service will do | Films to choose from, or which condition to give up |
 | `getSeconds` | the same, first film | Films that share a director, actor or theme with it and fit in after it |
 | `getPicks` | up to 3 films | Length, services and picture |
+| `createRoom` | none | Code of a new room |
+| `getRoom` | code | Services to choose from, or nothing if there is no such room |
 | `matchFilms` | up to 10 names with years | The film it surely is, and films to choose from (Letterboxd import) |
 | `getSettings` | | Region and services, and all there are to choose from |
 | `saveSettings` | region, services | Sets the cookies |
-
-Draft:
-
-| Function | Input | Returns |
-| --- | --- | --- |
-| `createRoom` | region | Room code, host token |
 
 Errors have a code (`not_found`, `rate_limited`, `upstream`, `invalid`); the interface owns the wording.
 
 ## Room protocol
 
-Draft. JSON over one WebSocket per participant, validated with Zod on both sides. Address: `/rooms/{code}/socket`.
+JSON over one WebSocket per phone, validated with Zod (`src/lib/room.ts`). Address: `/rooms/{code}/socket`. The rules are pure functions in `src/server/room/rules.ts`; `src/server/room/room.ts` is the Durable Object around them.
 
-Phases: `lobby` → `voting` → `result`. The host can return from `result` to `lobby` for another round.
+Phases: `lobby` → `voting` → `result`. The host can go back to `lobby` for another round.
 
-| From the client | Contents | Allowed |
+| From the phone | Contents | Allowed |
 | --- | --- | --- |
-| `join` | name, token if returning | Always first |
+| `join` | name, token | Always first |
 | `preferences` | services, latest end, vetoed genres | `lobby` |
-| `start` | none | `lobby`, host |
+| `start` | none | `lobby`, host, at least two people |
 | `vote` | film ID, yes or no | `voting`; can be changed until finished |
-| `finish` | none | `voting` |
-| `again` | none | `result`, host |
+| `finish` | none | `voting`, with a vote for every film |
+| `again` | none | `voting` and `result`, host |
+| `leave` | none | Always; gives up the seat |
 
-| From the server | Contents |
-| --- | --- |
-| `state` | Full snapshot for this participant: phase, people with name and progress, films, own votes, result |
-| `error` | Code; the connection stays open unless the room is gone or full |
+The room answers every change with a snapshot for each phone: phase, people with their progress, the combined wishes, film IDs, this person's own votes and the result. Snapshots are small and make reconnecting the same as joining. `ping` gets `pong` without waking the room.
 
-- The server answers every change with a new `state` for everyone. Snapshots are small and make reconnecting the same as joining.
-- Others' votes are never sent. After voting, the result has the matched film, or the closest films with the number of yes votes.
-- In a room of two, "one yes" gives the other vote away. The no-match result therefore hides counts for two people.
-- If the host leaves, the person who joined next becomes host.
-- Someone disconnected for over 2 minutes no longer blocks the result.
+- The token is made by the phone and is the key to its seat. It is never sent to anyone else.
+- The room keeps film IDs only. Each phone loads the titles in its own language.
+- Others' votes are never sent. The result has the films everyone said yes to, or the closest films with their number of yes votes.
+- In a room of two, "one yes" gives the other vote away. Without a match, two people therefore only see their own choices.
+- The host is the first person to join who is still there.
+- Someone gone for over 2 minutes no longer blocks the result, and at least two people must have finished.
+- Films from earlier rounds are not offered again while there are others.
+- The connection is closed for good with 4004 (no such room), 4009 (full) or 4029 (too many messages).
 
-Starting limits: 8 people, 12 films, names up to 24 characters, messages up to 1 KB, 24 hours of life.
+Limits: 8 people, 12 films, names up to 24 characters, messages up to 1 KB and 60 in 10 seconds, 24 hours of life. For one address and minute: 10 new rooms, 120 visits to a room or connections.

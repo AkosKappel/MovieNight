@@ -10,6 +10,7 @@ import {
   tvFilters,
 } from '@/lib/browse'
 import { eveningFilters } from '@/lib/evening'
+import { FILMS_PER_ROUND } from '@/lib/room'
 import { readSettings, settings, writeSettings } from './settings'
 import { getSource, type Source } from './source'
 import { TmdbError } from './tmdb/client'
@@ -175,7 +176,7 @@ export const getSeconds = createServerFn({ method: 'GET' })
 
 /** What the evening shows of the films it suggests. */
 export const getPicks = createServerFn({ method: 'GET' })
-  .validator(z.array(id).min(1).max(3))
+  .validator(z.array(id).min(1).max(FILMS_PER_ROUND))
   .handler(async ({ data }) => {
     const source = await getSource()
     const { region, services } = readSettings()

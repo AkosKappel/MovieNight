@@ -18,6 +18,8 @@ export interface EveningFilters {
   mood?: MoodName
   /** Streaming services, any of which will do. */
   services: number[]
+  /** Genres nobody wants to see. */
+  vetoes?: number[]
 }
 
 /** A film that could be suggested, with what the picker needs to know. */
@@ -33,7 +35,7 @@ const PAGES = [1, 2]
 
 /** Good films that fit the evening. */
 export const eveningParams = (
-  { minutes, mood, services }: EveningFilters,
+  { minutes, mood, services, vetoes = [] }: EveningFilters,
   region: string,
 ) => ({
   include_adult: 'false',
@@ -43,7 +45,9 @@ export const eveningParams = (
   'with_runtime.lte': String(minutes),
   ...(mood && {
     with_genres: moods[mood].genres.join('|'),
-    without_genres: moods[mood].without.join(','),
+  }),
+  ...((mood || vetoes.length > 0) && {
+    without_genres: [...(mood ? moods[mood].without : []), ...vetoes].join(),
   }),
   // At home, so nothing that is only in cinemas.
   watch_region: region,

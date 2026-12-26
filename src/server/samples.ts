@@ -608,11 +608,12 @@ export const samples: Source = {
     }
   },
 
-  async evening({ minutes, mood, services }) {
+  async evening({ minutes, mood, services, vetoes = [] }) {
     const pool = catalogue.film.filter(
       (film) =>
         (film.runtime ?? 999) <= minutes &&
         fitsMood(film.genre ? [film.genre] : [], mood) &&
+        !vetoes.includes(film.genre ?? 0) &&
         (services.length === 0 ||
           streaming.some(({ id }) => services.includes(id))),
     )

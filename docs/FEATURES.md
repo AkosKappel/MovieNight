@@ -17,7 +17,7 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [Letterboxd import](#letterboxd-import) | 3 | In progress | L-05 |
 | [Tonight](#tonight) | 4 | In progress | T-01 to T-05, T-07 |
 | [Double bill](#double-bill) | 4 | In progress | T-06 |
-| [Rooms](#rooms) | 5 | Planned | R-01 to R-08 |
+| [Rooms](#rooms) | 5 | In progress | R-01 to R-08 |
 | [Six degrees](#six-degrees) | 6 | Planned | X-01 |
 
 ## Film page
@@ -104,7 +104,7 @@ One person creates a room and shares a link, code or QR code. Everyone sets thei
 - No account: a name is enough.
 - Votes stay secret. Others see who has finished, not what they chose.
 - A match is a film everyone said yes to. All screens go dark together.
-- Without a match, the room shows the films that came closest.
+- Without a match, the room shows the films that came closest. Two people see only their own choices, because a count would give the other vote away.
 - A dropped phone returns to its place.
 - The room and everything in it is deleted 24 hours after its creation.
 

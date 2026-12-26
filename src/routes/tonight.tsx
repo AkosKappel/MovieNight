@@ -11,6 +11,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { ThreePicks } from '@/components/three-picks'
 import { textLink } from '@/components/title-sections'
+import { chip, Toggle } from '@/components/toggle'
 import {
   BREAK_MINUTES,
   DEFAULT_LENGTH,
@@ -141,6 +142,9 @@ function TonightPage() {
               >
                 {m.double_title()}
               </Toggle>
+              <Link to="/room" className={chip}>
+                {m.room_title()}
+              </Link>
             </div>
             <div className="-mx-(--gutter) flex [scrollbar-width:none] gap-2 overflow-x-auto px-(--gutter) py-1 *:shrink-0 sm:flex-wrap">
               <Toggle on={!mood} onClick={() => change({ mood: undefined })}>
@@ -290,26 +294,5 @@ function Time({
         className="min-h-14 rounded-button bg-chip px-3 sm:px-4"
       />
     </label>
-  )
-}
-
-function Toggle({
-  on,
-  onClick,
-  children,
-}: {
-  on: boolean
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className="min-h-12 rounded-button bg-chip px-5 font-bold aria-pressed:bg-ground-ink aria-pressed:text-ground"
-    >
-      {children}
-    </button>
   )
 }
