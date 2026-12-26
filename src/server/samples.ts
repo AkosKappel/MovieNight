@@ -340,7 +340,7 @@ export const samples: Source = {
       ...season,
       poster: season.poster ?? show.poster,
       overview: text.tv,
-      show: { id, title: show.title, seasons },
+      show: { ...toListed(show), seasons },
       episodes: episodeNames.slice(0, season.episodes).map((name, i) => ({
         id: i + 1,
         number: i + 1,
@@ -571,6 +571,39 @@ export const samples: Source = {
       crew: [],
       previous: number > 1 ? number - 1 : null,
       next: number < episodes.length ? number + 1 : null,
+    }
+  },
+
+  async facts(kind, id) {
+    const title = find(kind, id)
+    const bare = isBare(title)
+    return {
+      ...toListed(title),
+      runtime: bare ? null : 105,
+      genres: title.genre ? [title.genre] : [],
+      makers: bare ? [] : [{ id: cast[0].id, name: cast[0].name }],
+      date: title.year ? `${title.year}-03-21` : null,
+      ...(kind === 'tv' && {
+        inProduction: false,
+        seasons: [
+          { number: 1, episodes: 8 },
+          { number: 2, episodes: 8 },
+        ],
+        lastAired: { season: 2, number: 8 },
+      }),
+    }
+  },
+
+  async match({ name, year }) {
+    const matches = catalogue.film
+      .filter((film) => film.title.toLowerCase().includes(name.toLowerCase()))
+      .map(toListed)
+    const sure = matches.filter(
+      (film) => film.title === name && film.year === year,
+    )
+    return {
+      sure: sure.length === 1 ? sure[0] : null,
+      candidates: matches.slice(0, 5),
     }
   },
 }

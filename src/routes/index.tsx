@@ -1,18 +1,16 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
 
 import { FilmColours } from '@/components/film-colours'
 import { GenreLinks } from '@/components/genre-links'
+import { HomeLibrary } from '@/components/home-library'
+import { HomeSection } from '@/components/home-section'
 import { Poster } from '@/components/poster'
+import { CardMarks } from '@/components/save-button'
 import { Scroller } from '@/components/scroller'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { StripCard, TitleLink } from '@/components/title-link'
-import {
-  PersonLink,
-  sectionHeading,
-  textLink,
-} from '@/components/title-sections'
+import { PersonLink, textLink } from '@/components/title-sections'
 import { formatRating } from '@/lib/format'
 import { SITE_URL } from '@/lib/head'
 import { m } from '@/paraglide/messages.js'
@@ -55,7 +53,7 @@ function HomePage() {
           </ul>
         </div>
         <div className="grid grid-cols-1 gap-[clamp(3.5rem,8vw,7rem)] pt-8 pb-16">
-          <Section
+          <HomeSection
             heading={m.home_cinemas()}
             titles={cinemas}
             more={
@@ -73,8 +71,9 @@ function HomePage() {
                 <StripCard key={title.id} title={title} />
               ))}
             </Scroller>
-          </Section>
-          <Section
+          </HomeSection>
+          <HomeLibrary />
+          <HomeSection
             heading={m.home_mine()}
             titles={mine}
             more={
@@ -89,14 +88,14 @@ function HomePage() {
               ))}
             </Scroller>
             <p className="gutter text-sm">{m.justwatch()}</p>
-          </Section>
+          </HomeSection>
           <section aria-labelledby="genres" className="grid gap-5 gutter">
             <h2 id="genres" className="sr-only">
               {m.home_genres()}
             </h2>
             <GenreLinks kind="film" />
           </section>
-          <Section
+          <HomeSection
             heading={m.home_tv()}
             titles={onAir}
             more={
@@ -110,8 +109,8 @@ function HomePage() {
                 <StripCard key={title.id} title={title} />
               ))}
             </Scroller>
-          </Section>
-          <Section
+          </HomeSection>
+          <HomeSection
             heading={m.home_top()}
             titles={topRated}
             more={
@@ -125,8 +124,8 @@ function HomePage() {
             }
           >
             <Ranking titles={topRated} />
-          </Section>
-          <Section
+          </HomeSection>
+          <HomeSection
             heading={m.home_upcoming()}
             titles={upcoming}
             more={
@@ -144,8 +143,8 @@ function HomePage() {
                 <StripCard key={title.id} title={title} />
               ))}
             </Scroller>
-          </Section>
-          <Section
+          </HomeSection>
+          <HomeSection
             heading={m.people_popular()}
             titles={people}
             more={
@@ -164,35 +163,11 @@ function HomePage() {
                 </li>
               ))}
             </Scroller>
-          </Section>
+          </HomeSection>
         </div>
       </main>
       <SiteFooter />
     </>
-  )
-}
-
-function Section({
-  heading,
-  titles,
-  more,
-  children,
-}: {
-  heading: string
-  /** Without any, the section is left out. */
-  titles: unknown[]
-  more: ReactNode
-  children: ReactNode
-}) {
-  if (titles.length === 0) return null
-  return (
-    <section aria-label={heading} className="grid grid-cols-1 gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-1 gutter">
-        <h2 className={sectionHeading}>{heading}</h2>
-        {more}
-      </div>
-      {children}
-    </section>
   )
 }
 
@@ -273,6 +248,7 @@ function TrendingPanel({
             </span>
           </div>
         </div>
+        <CardMarks title={title} />
       </FilmColours>
     </li>
   )

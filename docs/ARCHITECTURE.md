@@ -60,18 +60,21 @@ The film data is the same for everyone in a region. The page also marks the visi
 
 ## Library in the browser
 
+Dexie on IndexedDB, in `src/library/`. A key is the kind and TMDB ID, such as `film-603`: films and TV shows have separate ID ranges at TMDB.
+
 | Table | Key | Fields |
 | --- | --- | --- |
-| `titles` | kind + TMDB ID | title, year, runtime, genre IDs, poster path, `fetchedAt` |
-| `entries` | kind + TMDB ID | `watchlistedAt`, `rating` |
-| `viewings` | UUID | kind + TMDB ID, date, note |
-| `collections` | UUID | name, created |
-| `collectionTitles` | collection ID + kind + TMDB ID | position |
+| `titles` | key | What a card shows, plus runtime, genre IDs, makers, next date, seasons, language, `fetchedAt` |
+| `entries` | key | `watchlistedAt`, `rating` from 1 to 10, `hiddenUntil` |
+| `viewings` | UUID | key, date or none, note |
+| `episodes` | key | Episodes seen, by season |
+| `collections` | UUID | name, created, keys in the user's order |
+| `jobs` | name | An unfinished Letterboxd import |
 
-- Films and TV shows have separate ID ranges at TMDB, so the kind is part of every key.
-- `titles` is a copy of TMDB data and may be deleted and fetched again at any time. The other tables belong to the user and refer to titles by kind and ID.
-- Copies older than 5 months are refreshed when the app opens, and removed if that fails until 6 months. The ID stays, so the user loses nothing.
-- Every write goes through one store module, which the import uses too.
+- `titles` is a copy of TMDB data and may be deleted and fetched again at any time. The other tables belong to the user.
+- A title saved from a card starts with what the card shows. `refresh.ts` fetches the rest, ten titles per request, and renews copies after 5 months, after a change of language, and weekly for what is still to come. A copy that cannot be renewed is deleted after 6 months; the user's own data stays.
+- Every write goes through `db.ts`, and its result takes the change back. That is what "Undo" calls.
+- The database code loads after the page. `useLibrary()` gives components the whole library and updates in every open tab.
 
 ## Rooms
 

@@ -15,6 +15,7 @@ import { SiteHeader } from './site-header'
 import { TitleDetails } from './title-details'
 import { Cast, SimilarTitles, textLink, WhereToWatch } from './title-sections'
 import { VideoTile } from './video-tile'
+import { YourTitle } from './your-title'
 
 export type AnyTitle = Film | Show
 
@@ -68,13 +69,18 @@ export function TitlePage({
                   ? m.title_no_overview_film()
                   : m.title_no_overview_show())}
             </p>
-            <button
-              type="button"
-              onClick={() => lightsDown.current?.showModal()}
-              className="mt-7 min-h-14 rounded-button bg-film-ink px-7 font-bold text-film duration-150 hover:scale-103 active:scale-97 motion-safe:transition-transform"
+            <YourTitle
+              title={title}
+              seasons={title.kind === 'tv' ? title.seasons : undefined}
             >
-              {m.title_watch_tonight()}
-            </button>
+              <button
+                type="button"
+                onClick={() => lightsDown.current?.showModal()}
+                className="min-h-14 rounded-button bg-film-ink px-7 font-bold text-film duration-150 hover:scale-103 active:scale-97 motion-safe:transition-transform"
+              >
+                {m.title_watch_tonight()}
+              </button>
+            </YourTitle>
           </div>
         </div>
         <dl className="flex flex-wrap gap-x-9 gap-y-4 gutter py-9">

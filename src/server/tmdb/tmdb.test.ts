@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { fetchCredits } from './extras'
+import { matchFilm } from './facts'
 import { fetchCollection, fetchFilm } from './film'
 import { fetchSearch, fetchTitles, fetchTrending } from './lists'
 import { fetchPerson } from './person'
@@ -477,4 +478,25 @@ test('fills gaps in a translation from English', async () => {
     overview: 'In English.',
     similar: [{ id: 2, title: 'Cross' }],
   })
+})
+
+test('is only sure of a film when name and year leave no doubt', async () => {
+  const entry = (id: number, title: string, year: number) => ({
+    ...{ id, title, vote_average: 7, release_date: `${year}-05-01` },
+  })
+  fetchMock.mockImplementation(
+    answer({
+      results: [
+        entry(1, 'Low Tide', 1990),
+        entry(2, 'Low Tide!', 2021),
+        entry(3, 'Low Tide, High Ceiling', 2022),
+      ],
+    }),
+  )
+  const match = (year: number) =>
+    matchFilm({ name: 'Low tide', year }, session).then(({ sure }) => sure?.id)
+  expect(await match(2021)).toBe(2)
+  // Festival and cinema premieres can fall in different years.
+  expect(await match(2022)).toBe(2)
+  expect(await match(2005)).toBeUndefined()
 })

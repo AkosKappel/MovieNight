@@ -61,6 +61,12 @@ export function formatDate(date: string) {
   )
 }
 
+/** "2027-01" as "January 2027". */
+export const formatMonth = (month: string) =>
+  new Date(`${month}-01T00:00:00Z`).toLocaleDateString(intlLocale(), {
+    ...{ month: 'long', year: 'numeric', timeZone: 'UTC' },
+  })
+
 export const capitalize = (text: string) =>
   text.charAt(0).toLocaleUpperCase(intlLocale()) + text.slice(1)
 

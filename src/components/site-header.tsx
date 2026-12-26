@@ -2,11 +2,19 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
 
 import { m } from '@/paraglide/messages.js'
+import { Icon } from './icons'
 
 const item =
-  'flex min-h-11 items-center rounded-lg px-2 font-bold underline-offset-8 decoration-2 hover:underline aria-[current=page]:underline sm:px-3'
+  'flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.8125rem] font-bold underline-offset-8 decoration-2 aria-[current=page]:bg-film-ink aria-[current=page]:text-film sm:flex-none sm:flex-row sm:gap-2 sm:px-3 sm:text-[1.0625rem] sm:hover:underline sm:aria-[current=page]:bg-transparent sm:aria-[current=page]:text-current sm:aria-[current=page]:underline'
 
-/** Takes the colours of the page it stands on. */
+const links = [
+  { to: '/films', label: m.nav_films, icon: 'film' },
+  { to: '/tv', label: m.nav_tv, icon: 'tv' },
+  { to: '/library', label: m.nav_library, icon: 'library' },
+  { to: '/search', label: m.nav_search, icon: 'search' },
+] as const
+
+/** Takes the colours of the page it stands on. On a phone the links are at the bottom. */
 export function SiteHeader() {
   useSearchShortcut()
   return (
@@ -17,32 +25,25 @@ export function SiteHeader() {
       >
         Movie Night
       </Link>
-      <nav aria-label={m.nav_main()} className="-mr-2 flex sm:-mr-3">
-        <Link
-          to="/films"
-          className={item}
-          activeOptions={{ exact: true, includeSearch: false }}
-        >
-          {m.nav_films()}
-        </Link>
-        <Link
-          to="/tv"
-          className={item}
-          activeOptions={{ exact: true, includeSearch: false }}
-        >
-          {m.nav_tv()}
-        </Link>
-        <Link to="/search" className={item} aria-keyshortcuts="/">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 20 20"
-            className="stroke-2.5 mr-2 hidden size-5 fill-none stroke-current sm:block"
+      <nav
+        aria-label={m.nav_main()}
+        className="fixed inset-x-0 bottom-0 z-20 flex h-(--bar) items-start gap-1 bg-film px-2 pt-2 text-film-ink sm:static sm:-mr-3 sm:h-auto sm:gap-0 sm:bg-transparent sm:p-0 sm:text-inherit"
+      >
+        {links.map(({ to, label, icon }) => (
+          <Link
+            key={to}
+            to={to}
+            className={item}
+            aria-keyshortcuts={to === '/search' ? '/' : undefined}
+            activeOptions={{ exact: to !== '/library', includeSearch: false }}
           >
-            <circle cx="8.5" cy="8.5" r="6" />
-            <path d="m13 13 5 5" strokeLinecap="round" />
-          </svg>
-          {m.nav_search()}
-        </Link>
+            <Icon
+              name={icon}
+              className={`size-5 ${to === '/search' ? '' : 'sm:hidden'}`}
+            />
+            {label()}
+          </Link>
+        ))}
       </nav>
     </header>
   )

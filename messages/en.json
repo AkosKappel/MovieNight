@@ -409,5 +409,180 @@
   "episode_previous": "Previous episode",
   "episode_next": "Next episode",
   "episode_date": "First aired",
-  "episode_no_overview": "TMDB has no description of this episode yet."
+  "episode_no_overview": "TMDB has no description of this episode yet.",
+  "nav_library": "Library",
+  "undo": "Undo",
+  "cancel": "Cancel",
+  "watchlist": "Watchlist",
+  "watchlist_toggle": "On my watchlist: {title}",
+  "watchlist_added": "{title} is on your watchlist",
+  "watchlist_removed": "{title} is off your watchlist",
+  "watchlist_empty": "Save what you want to see with the bookmark on any film or show. It waits for you here.",
+  "watchlist_browse": "Browse films",
+  "watchlist_films_last": "the films last {time}",
+  "seen": "Seen",
+  "seen_again": "Seen again",
+  "seen_empty": "Mark a film as seen and it appears here, with its date, your rating and your notes. Coming from Letterboxd? Bring your diary along.",
+  "seen_undated": "Day unknown",
+  "viewing_added": "{title} is marked as seen",
+  "viewing_saved": "Diary updated",
+  "viewing_removed": "Viewing removed",
+  "viewing_remove": "Remove this viewing",
+  "viewing_date": "Seen on",
+  "viewing_note": "Note",
+  "your_rating": "Your rating",
+  "rating_saved": "Rated {rating} of 10",
+  "rating_removed": "Rating removed",
+  "rating_clear": "Remove rating",
+  "collections": "Collections",
+  "collections_intro": "Group titles your way: films for the grandparents, a Halloween marathon, everything by one director.",
+  "collection_add": "Add to a collection",
+  "in_collections": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "In {number} collection",
+        "countPlural=*": "In {number} collections"
+      }
+    }
+  ],
+  "collection_name": "Name of a new collection",
+  "collection_create": "Create",
+  "collection_created": "{name} created",
+  "collection_rename": "Rename",
+  "collection_renamed": "Collection renamed",
+  "collection_delete": "Delete collection",
+  "collection_deleted": "{name} deleted",
+  "collection_gone": "This collection does not exist in this browser.",
+  "collection_empty": "Nothing here yet. Open a film or show and choose “Add to a collection”.",
+  "collection_take_out": "Take out {title}",
+  "collection_taken_out": "{title} taken out",
+  "move_up": "Move {title} up",
+  "move_down": "Move {title} down",
+  "library_yours": "Your library",
+  "library_kind": "Films or TV",
+  "library_continue": "Continue watching",
+  "library_data": "Import and export",
+  "library_unavailable": "This browser does not let the site store anything, so the library cannot work here. Private windows often do this.",
+  "library_not_saved": "Not saved. This browser refused to store it.",
+  "library_delete": "Delete the library",
+  "library_delete_text": "Removes the watchlist, diary, ratings, collections and episodes from this browser.",
+  "library_deleted": "Library deleted",
+  "sort_added": "Added last",
+  "sort_shortest": "Shortest first",
+  "sort_title": "By title",
+  "count_titles": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} title",
+        "countPlural=*": "{number} titles"
+      }
+    }
+  ],
+  "count_viewings": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} viewing",
+        "countPlural=*": "{number} viewings"
+      }
+    }
+  ],
+  "added_watchlist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} on the watchlist",
+        "countPlural=*": "{number} on the watchlist"
+      }
+    }
+  ],
+  "added_ratings": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} rating",
+        "countPlural=*": "{number} ratings"
+      }
+    }
+  ],
+  "added_collections": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} collection",
+        "countPlural=*": "{number} collections"
+      }
+    }
+  ],
+  "import_done": "Added: {parts}",
+  "import_nothing_new": "Everything in this file is already here.",
+  "import_wrong_file": "This file cannot be read. Choose the one you exported.",
+  "backup_heading": "Your copy",
+  "backup_text": "The library lives only in this browser, and clearing the browser's data deletes it. Save a copy now and then, or use one to move to another device. Opening a copy adds what is missing and changes nothing else.",
+  "backup_save": "Save a copy",
+  "backup_open": "Open a copy",
+  "letterboxd_import": "Import from Letterboxd",
+  "letterboxd_heading": "From Letterboxd",
+  "letterboxd_text": "Brings your watchlist, diary, ratings, reviews and lists. Export your data at Letterboxd and choose the ZIP file here. It is read in your browser; only titles and years are sent to look the films up.",
+  "letterboxd_choose": "Choose the ZIP file",
+  "letterboxd_matching": "Looking up films: {done} of {all}",
+  "letterboxd_matched": "{found} of {all} films found",
+  "letterboxd_stopped": "The films could not be looked up. Nothing is lost.",
+  "letterboxd_doubtful": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} film is in doubt. Choose the right one, or leave it out.",
+        "countPlural=*": "{number} films are in doubt. Choose the right ones, or leave them out."
+      }
+    }
+  ],
+  "letterboxd_leave_out": "Leave out",
+  "letterboxd_unknown": "TMDB has no film with this name.",
+  "letterboxd_finish": "Add to my library",
+  "progress_episodes": "{seen} of {aired} episodes seen",
+  "progress_next": "Next: season {season}, episode {episode}",
+  "progress_mark": "Episode {episode} of {title} seen",
+  "progress_marked": "Season {season}, episode {episode} is marked as seen",
+  "season_seen": "Whole season seen",
+  "season_saved": "Season updated",
+  "home_watchlist_all": "Whole watchlist",
+  "home_because": "Because you liked {title}"
 }

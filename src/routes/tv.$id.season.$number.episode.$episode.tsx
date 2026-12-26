@@ -5,8 +5,11 @@ import { Galleries } from '@/components/gallery'
 import { Subpage } from '@/components/subpage'
 import { Fact, factLink } from '@/components/title-page'
 import { Cast, textLink } from '@/components/title-sections'
+import { EpisodesSeen } from '@/components/your-title'
 import { formatDate, formatRating, formatRuntime } from '@/lib/format'
 import { pageHead } from '@/lib/head'
+import { useNow } from '@/lib/use-now'
+import { today } from '@/library/library'
 import { m } from '@/paraglide/messages.js'
 import { getEpisode } from '@/server/titles.functions'
 
@@ -35,6 +38,7 @@ export const Route = createFileRoute('/tv/$id/season/$number/episode/$episode')(
 function EpisodePage() {
   const episode = Route.useLoaderData()
   const { show, season } = episode
+  const now = useNow()
   return (
     <Subpage
       poster={season.poster}
@@ -100,6 +104,15 @@ function EpisodePage() {
             {m.episode_previous()}
           </Neighbour>
           <Neighbour number={episode.next}>{m.episode_next()}</Neighbour>
+          <EpisodesSeen
+            show={show}
+            season={season.number}
+            episodes={
+              now && episode.date && episode.date <= today()
+                ? [episode.number]
+                : []
+            }
+          />
         </nav>
       </div>
       <Galleries

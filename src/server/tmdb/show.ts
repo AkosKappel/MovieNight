@@ -262,6 +262,8 @@ async function requestSeason(id: number, number: number, session: Session) {
         id: z.number(),
         name: z.string(),
         poster_path: image,
+        first_air_date: z.string().nullish(),
+        vote_average: z.number().optional(),
         seasons: z.array(season),
       })
       // TMDB leaves a season out when it does not exist.
@@ -283,8 +285,7 @@ async function requestSeason(id: number, number: number, session: Session) {
     poster: summary.poster_path ?? show.poster_path,
     overview: details.overview || null,
     show: {
-      id: show.id,
-      title: show.name,
+      ...toListed('tv', show),
       seasons: show.seasons.map(toSeason),
     },
     episodes: details.episodes.map((episode) => ({

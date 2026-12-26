@@ -1,10 +1,14 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 
 import { Subpage } from '@/components/subpage'
 import { textLink } from '@/components/title-sections'
+import { EpisodesSeen } from '@/components/your-title'
 import { formatDate, formatRating, formatRuntime } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import { imageSet, imageUrl } from '@/lib/image'
+import { useNow } from '@/lib/use-now'
+import { today } from '@/library/library'
 import { m } from '@/paraglide/messages.js'
 import { getSeason } from '@/server/titles.functions'
 import type { Season } from '@/server/tmdb/show'
@@ -25,6 +29,10 @@ export const Route = createFileRoute('/tv/$id/season/$number/')({
 function SeasonPage() {
   const season = Route.useLoaderData()
   const { show } = season
+  const now = useNow()
+  const aired = season.episodes
+    .filter(({ date }) => now && date && date <= today())
+    .map((episode) => episode.number)
   return (
     <Subpage
       poster={season.poster}
@@ -63,6 +71,9 @@ function SeasonPage() {
           ))}
         </nav>
       )}
+      <div className="-mt-8 -mb-6 gutter empty:hidden">
+        <EpisodesSeen show={show} season={season.number} episodes={aired} all />
+      </div>
       {season.episodes.length === 0 ? (
         <p className="gutter text-xl">{m.season_empty()}</p>
       ) : (
@@ -71,6 +82,13 @@ function SeasonPage() {
             <Episode
               key={episode.id}
               episode={episode}
+              seen={
+                <EpisodesSeen
+                  show={show}
+                  season={season.number}
+                  episodes={aired.filter((one) => one === episode.number)}
+                />
+              }
               params={{
                 id: show.id,
                 number: season.number,
@@ -86,9 +104,11 @@ function SeasonPage() {
 
 function Episode({
   episode,
+  seen,
   params,
 }: {
   episode: Season['episodes'][number]
+  seen: ReactNode
   params: { id: number; number: number; episode: number }
 }) {
   const facts = [
@@ -131,6 +151,7 @@ function Episode({
         {episode.overview && (
           <p className="mt-2 max-w-[60ch] text-pretty">{episode.overview}</p>
         )}
+        <div className="mt-3 empty:hidden">{seen}</div>
       </div>
     </li>
   )

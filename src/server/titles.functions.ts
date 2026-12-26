@@ -140,6 +140,47 @@ export const getHome = createServerFn({ method: 'GET' }).handler(async () => {
   }
 })
 
+/** For the library in the browser: ten requests to TMDB at most. */
+export const getFacts = createServerFn({ method: 'POST' })
+  .validator(z.array(title).min(1).max(10))
+  .handler(async ({ data }) => {
+    const source = await getSource()
+    const { region } = readSettings()
+    return Promise.all(
+      data.map(({ kind, id }) => source.facts(kind, id, region)),
+    )
+  })
+
+/** For the Letterboxd import: a film for each name and year, or films to choose from. */
+export const matchFilms = createServerFn({ method: 'POST' })
+  .validator(
+    z
+      .array(
+        z.object({
+          name: z.string().min(1).max(300),
+          year: z.number().int().nullable(),
+        }),
+      )
+      .min(1)
+      .max(10),
+  )
+  .handler(async ({ data }) => {
+    const source = await getSource()
+    return Promise.all(data.map((film) => source.match(film)))
+  })
+
+/** Titles like one the visitor liked. */
+export const getSimilar = createServerFn({ method: 'GET' })
+  .validator(title)
+  .handler(async ({ data: { kind, id } }) => {
+    const { region } = readSettings()
+    const { similar } =
+      kind === 'film'
+        ? await find((source) => source.film(id, region))
+        : await find((source) => source.show(id, region))
+    return similar
+  })
+
 export const getSettings = createServerFn({ method: 'GET' }).handler(
   async () => {
     const source = await getSource()

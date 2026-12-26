@@ -18,6 +18,9 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CollectionIdRouteImport } from './routes/collection.$id'
 import { Route as FilmIdRouteImport } from './routes/film.$id'
+import { Route as LibraryIndexRouteImport } from './routes/library.index'
+import { Route as LibraryDataRouteImport } from './routes/library.data'
+import { Route as LibrarySeenRouteImport } from './routes/library.seen'
 import { Route as PersonIdRouteImport } from './routes/person.$id'
 import { Route as TvIndexRouteImport } from './routes/tv.index'
 import { Route as TvIdRouteImport } from './routes/tv.$id'
@@ -25,6 +28,8 @@ import { Route as FilmIdIndexRouteImport } from './routes/film.$id.index'
 import { Route as FilmIdCreditsRouteImport } from './routes/film.$id.credits'
 import { Route as FilmIdImagesRouteImport } from './routes/film.$id.images'
 import { Route as FilmIdReviewsRouteImport } from './routes/film.$id.reviews'
+import { Route as LibraryCollectionsIndexRouteImport } from './routes/library.collections.index'
+import { Route as LibraryCollectionsIdRouteImport } from './routes/library.collections.$id'
 import { Route as TvIdIndexRouteImport } from './routes/tv.$id.index'
 import { Route as TvIdCreditsRouteImport } from './routes/tv.$id.credits'
 import { Route as TvIdImagesRouteImport } from './routes/tv.$id.images'
@@ -78,6 +83,21 @@ const FilmIdRoute = FilmIdRouteImport.update({
   path: '/film/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LibraryIndexRoute = LibraryIndexRouteImport.update({
+  id: '/library/',
+  path: '/library/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryDataRoute = LibraryDataRouteImport.update({
+  id: '/library/data',
+  path: '/library/data',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibrarySeenRoute = LibrarySeenRouteImport.update({
+  id: '/library/seen',
+  path: '/library/seen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PersonIdRoute = PersonIdRouteImport.update({
   id: '/person/$id',
   path: '/person/$id',
@@ -112,6 +132,16 @@ const FilmIdReviewsRoute = FilmIdReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
   getParentRoute: () => FilmIdRoute,
+} as any)
+const LibraryCollectionsIndexRoute = LibraryCollectionsIndexRouteImport.update({
+  id: '/library/collections/',
+  path: '/library/collections/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryCollectionsIdRoute = LibraryCollectionsIdRouteImport.update({
+  id: '/library/collections/$id',
+  path: '/library/collections/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const TvIdIndexRoute = TvIdIndexRouteImport.update({
   id: '/',
@@ -160,16 +190,21 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/collection/$id': typeof CollectionIdRoute
   '/film/$id': typeof FilmIdRouteWithChildren
+  '/library/data': typeof LibraryDataRoute
+  '/library/seen': typeof LibrarySeenRoute
   '/person/$id': typeof PersonIdRoute
   '/tv/$id': typeof TvIdRouteWithChildren
+  '/library/': typeof LibraryIndexRoute
   '/tv/': typeof TvIndexRoute
   '/film/$id/credits': typeof FilmIdCreditsRoute
   '/film/$id/images': typeof FilmIdImagesRoute
   '/film/$id/reviews': typeof FilmIdReviewsRoute
+  '/library/collections/$id': typeof LibraryCollectionsIdRoute
   '/tv/$id/credits': typeof TvIdCreditsRoute
   '/tv/$id/images': typeof TvIdImagesRoute
   '/tv/$id/reviews': typeof TvIdReviewsRoute
   '/film/$id/': typeof FilmIdIndexRoute
+  '/library/collections/': typeof LibraryCollectionsIndexRoute
   '/tv/$id/': typeof TvIdIndexRoute
   '/tv/$id/season/$number': typeof TvIdSeasonNumberRouteWithChildren
   '/tv/$id/season/$number/': typeof TvIdSeasonNumberIndexRoute
@@ -184,15 +219,20 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/collection/$id': typeof CollectionIdRoute
+  '/library/data': typeof LibraryDataRoute
+  '/library/seen': typeof LibrarySeenRoute
   '/person/$id': typeof PersonIdRoute
+  '/library': typeof LibraryIndexRoute
   '/tv': typeof TvIndexRoute
   '/film/$id/credits': typeof FilmIdCreditsRoute
   '/film/$id/images': typeof FilmIdImagesRoute
   '/film/$id/reviews': typeof FilmIdReviewsRoute
+  '/library/collections/$id': typeof LibraryCollectionsIdRoute
   '/tv/$id/credits': typeof TvIdCreditsRoute
   '/tv/$id/images': typeof TvIdImagesRoute
   '/tv/$id/reviews': typeof TvIdReviewsRoute
   '/film/$id': typeof FilmIdIndexRoute
+  '/library/collections': typeof LibraryCollectionsIndexRoute
   '/tv/$id': typeof TvIdIndexRoute
   '/tv/$id/season/$number': typeof TvIdSeasonNumberIndexRoute
   '/tv/$id/season/$number/episode/$episode': typeof TvIdSeasonNumberEpisodeEpisodeRoute
@@ -208,16 +248,21 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/collection/$id': typeof CollectionIdRoute
   '/film/$id': typeof FilmIdRouteWithChildren
+  '/library/data': typeof LibraryDataRoute
+  '/library/seen': typeof LibrarySeenRoute
   '/person/$id': typeof PersonIdRoute
   '/tv/$id': typeof TvIdRouteWithChildren
+  '/library/': typeof LibraryIndexRoute
   '/tv/': typeof TvIndexRoute
   '/film/$id/credits': typeof FilmIdCreditsRoute
   '/film/$id/images': typeof FilmIdImagesRoute
   '/film/$id/reviews': typeof FilmIdReviewsRoute
+  '/library/collections/$id': typeof LibraryCollectionsIdRoute
   '/tv/$id/credits': typeof TvIdCreditsRoute
   '/tv/$id/images': typeof TvIdImagesRoute
   '/tv/$id/reviews': typeof TvIdReviewsRoute
   '/film/$id/': typeof FilmIdIndexRoute
+  '/library/collections/': typeof LibraryCollectionsIndexRoute
   '/tv/$id/': typeof TvIdIndexRoute
   '/tv/$id/season/$number': typeof TvIdSeasonNumberRouteWithChildren
   '/tv/$id/season/$number/': typeof TvIdSeasonNumberIndexRoute
@@ -235,16 +280,21 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/collection/$id'
     | '/film/$id'
+    | '/library/data'
+    | '/library/seen'
     | '/person/$id'
     | '/tv/$id'
+    | '/library/'
     | '/tv/'
     | '/film/$id/credits'
     | '/film/$id/images'
     | '/film/$id/reviews'
+    | '/library/collections/$id'
     | '/tv/$id/credits'
     | '/tv/$id/images'
     | '/tv/$id/reviews'
     | '/film/$id/'
+    | '/library/collections/'
     | '/tv/$id/'
     | '/tv/$id/season/$number'
     | '/tv/$id/season/$number/'
@@ -259,15 +309,20 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sitemap.xml'
     | '/collection/$id'
+    | '/library/data'
+    | '/library/seen'
     | '/person/$id'
+    | '/library'
     | '/tv'
     | '/film/$id/credits'
     | '/film/$id/images'
     | '/film/$id/reviews'
+    | '/library/collections/$id'
     | '/tv/$id/credits'
     | '/tv/$id/images'
     | '/tv/$id/reviews'
     | '/film/$id'
+    | '/library/collections'
     | '/tv/$id'
     | '/tv/$id/season/$number'
     | '/tv/$id/season/$number/episode/$episode'
@@ -282,16 +337,21 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/collection/$id'
     | '/film/$id'
+    | '/library/data'
+    | '/library/seen'
     | '/person/$id'
     | '/tv/$id'
+    | '/library/'
     | '/tv/'
     | '/film/$id/credits'
     | '/film/$id/images'
     | '/film/$id/reviews'
+    | '/library/collections/$id'
     | '/tv/$id/credits'
     | '/tv/$id/images'
     | '/tv/$id/reviews'
     | '/film/$id/'
+    | '/library/collections/'
     | '/tv/$id/'
     | '/tv/$id/season/$number'
     | '/tv/$id/season/$number/'
@@ -308,9 +368,14 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CollectionIdRoute: typeof CollectionIdRoute
   FilmIdRoute: typeof FilmIdRouteWithChildren
+  LibraryDataRoute: typeof LibraryDataRoute
+  LibrarySeenRoute: typeof LibrarySeenRoute
   PersonIdRoute: typeof PersonIdRoute
   TvIdRoute: typeof TvIdRouteWithChildren
+  LibraryIndexRoute: typeof LibraryIndexRoute
   TvIndexRoute: typeof TvIndexRoute
+  LibraryCollectionsIdRoute: typeof LibraryCollectionsIdRoute
+  LibraryCollectionsIndexRoute: typeof LibraryCollectionsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -378,6 +443,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FilmIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/library/': {
+      id: '/library/'
+      path: '/library'
+      fullPath: '/library/'
+      preLoaderRoute: typeof LibraryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library/data': {
+      id: '/library/data'
+      path: '/library/data'
+      fullPath: '/library/data'
+      preLoaderRoute: typeof LibraryDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library/seen': {
+      id: '/library/seen'
+      path: '/library/seen'
+      fullPath: '/library/seen'
+      preLoaderRoute: typeof LibrarySeenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/person/$id': {
       id: '/person/$id'
       path: '/person/$id'
@@ -426,6 +512,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/film/$id/reviews'
       preLoaderRoute: typeof FilmIdReviewsRouteImport
       parentRoute: typeof FilmIdRoute
+    }
+    '/library/collections/': {
+      id: '/library/collections/'
+      path: '/library/collections'
+      fullPath: '/library/collections/'
+      preLoaderRoute: typeof LibraryCollectionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library/collections/$id': {
+      id: '/library/collections/$id'
+      path: '/library/collections/$id'
+      fullPath: '/library/collections/$id'
+      preLoaderRoute: typeof LibraryCollectionsIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/tv/$id/': {
       id: '/tv/$id/'
@@ -537,9 +637,14 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   CollectionIdRoute: CollectionIdRoute,
   FilmIdRoute: FilmIdRouteWithChildren,
+  LibraryDataRoute: LibraryDataRoute,
+  LibrarySeenRoute: LibrarySeenRoute,
   PersonIdRoute: PersonIdRoute,
   TvIdRoute: TvIdRouteWithChildren,
+  LibraryIndexRoute: LibraryIndexRoute,
   TvIndexRoute: TvIndexRoute,
+  LibraryCollectionsIdRoute: LibraryCollectionsIdRoute,
+  LibraryCollectionsIndexRoute: LibraryCollectionsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -2,6 +2,7 @@ import type { Filters, Kind, Search, SubjectType } from '@/lib/browse'
 import { getLocale } from '@/paraglide/runtime.js'
 import type { Session } from './tmdb/client'
 import { fetchCredits, fetchMedia, fetchReviews } from './tmdb/extras'
+import { fetchFacts, matchFilm } from './tmdb/facts'
 import { fetchCollection, fetchFilm } from './tmdb/film'
 import {
   fetchSearch,
@@ -31,6 +32,10 @@ const tmdb = (session: Session) => ({
   episode: (id: number, season: number, number: number) =>
     fetchEpisode(id, season, number, session),
   reviews: (kind: Kind, id: number) => fetchReviews(kind, id, session),
+  facts: (kind: Kind, id: number, region: string) =>
+    fetchFacts(kind, id, region, session),
+  match: (film: { name: string; year: number | null }) =>
+    matchFilm(film, session),
   subject: (type: SubjectType, id: number) => fetchSubject(type, id, session),
 })
 

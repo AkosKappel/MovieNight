@@ -409,5 +409,173 @@
   "episode_previous": "Előző epizód",
   "episode_next": "Következő epizód",
   "episode_date": "Bemutató",
-  "episode_no_overview": "A TMDB-n még nincs leírás erről az epizódról."
+  "episode_no_overview": "A TMDB-n még nincs leírás erről az epizódról.",
+  "nav_library": "Könyvtár",
+  "undo": "Visszavonás",
+  "cancel": "Mégse",
+  "watchlist": "Megnézendő",
+  "watchlist_toggle": "Megnézendő: {title}",
+  "watchlist_added": "{title} felkerült a megnézendők közé",
+  "watchlist_removed": "{title} lekerült a megnézendők közül",
+  "watchlist_empty": "Mentse el a könyvjelzővel bármelyik filmnél vagy sorozatnál, amit meg szeretne nézni. Itt fogja várni.",
+  "watchlist_browse": "Filmek böngészése",
+  "watchlist_films_last": "a filmek hossza {time}",
+  "seen": "Láttam",
+  "seen_again": "Újra láttam",
+  "seen_empty": "Jelölje meg, hogy látott egy filmet, és itt jelenik meg a dátummal, az értékelésével és a jegyzeteivel. Letterboxdról érkezik? Hozza magával a naplóját.",
+  "seen_undated": "Ismeretlen nap",
+  "viewing_added": "{title} megjelölve látottként",
+  "viewing_saved": "Napló frissítve",
+  "viewing_removed": "Bejegyzés törölve",
+  "viewing_remove": "Bejegyzés törlése",
+  "viewing_date": "Megnézve ekkor",
+  "viewing_note": "Jegyzet",
+  "your_rating": "Az Ön értékelése",
+  "rating_saved": "Értékelés: {rating} / 10",
+  "rating_removed": "Értékelés törölve",
+  "rating_clear": "Értékelés törlése",
+  "collections": "Gyűjtemények",
+  "collections_intro": "Csoportosítsa a címeket kedve szerint: filmek a nagyszülőknek, halloweeni maraton, egy rendező összes filmje.",
+  "collection_add": "Gyűjteménybe",
+  "in_collections": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} gyűjteményben"
+      }
+    }
+  ],
+  "collection_name": "A gyűjtemény neve",
+  "collection_create": "Létrehozás",
+  "collection_created": "{name} létrehozva",
+  "collection_rename": "Átnevezés",
+  "collection_renamed": "Gyűjtemény átnevezve",
+  "collection_delete": "Gyűjtemény törlése",
+  "collection_deleted": "{name} törölve",
+  "collection_gone": "Ez a gyűjtemény nem létezik ebben a böngészőben.",
+  "collection_empty": "Még üres. Nyisson meg egy filmet vagy sorozatot, és válassza a „Gyűjteménybe” gombot.",
+  "collection_take_out": "{title} kivétele",
+  "collection_taken_out": "{title} kikerült a gyűjteményből",
+  "move_up": "{title} feljebb",
+  "move_down": "{title} lejjebb",
+  "library_yours": "Az Ön könyvtára",
+  "library_kind": "Filmek vagy sorozatok",
+  "library_continue": "Folytatás",
+  "library_data": "Importálás és exportálás",
+  "library_unavailable": "Ez a böngésző nem engedi, hogy az oldal bármit tároljon, ezért a könyvtár itt nem működik. Privát ablakban ez gyakori.",
+  "library_not_saved": "Nem sikerült menteni. A böngésző elutasította a tárolást.",
+  "library_delete": "Könyvtár törlése",
+  "library_delete_text": "Eltávolítja ebből a böngészőből a listát, a naplót, az értékeléseket, a gyűjteményeket és az epizódokat.",
+  "library_deleted": "Könyvtár törölve",
+  "sort_added": "Utoljára hozzáadott",
+  "sort_shortest": "Legrövidebb elöl",
+  "sort_title": "Cím szerint",
+  "count_titles": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} cím"
+      }
+    }
+  ],
+  "count_viewings": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} megtekintés"
+      }
+    }
+  ],
+  "added_watchlist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} megnézendő"
+      }
+    }
+  ],
+  "added_ratings": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} értékelés"
+      }
+    }
+  ],
+  "added_collections": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} gyűjtemény"
+      }
+    }
+  ],
+  "import_done": "Hozzáadva: {parts}",
+  "import_nothing_new": "A fájl teljes tartalma már megvan.",
+  "import_wrong_file": "Ez a fájl nem olvasható. Azt válassza, amelyet exportált.",
+  "backup_heading": "Saját másolat",
+  "backup_text": "A könyvtár csak ebben a böngészőben létezik, és a böngésző adatainak törlésével elvész. Időnként mentsen róla másolatot, vagy vigye át vele egy másik eszközre. A másolat megnyitása pótolja a hiányzókat, mást nem módosít.",
+  "backup_save": "Másolat mentése",
+  "backup_open": "Másolat megnyitása",
+  "letterboxd_import": "Importálás a Letterboxdról",
+  "letterboxd_heading": "A Letterboxdról",
+  "letterboxd_text": "Áthozza a listáját, naplóját, értékeléseit, kritikáit és filmlistáit. Exportálja az adatait a Letterboxdon, és válassza ki itt a ZIP-fájlt. A böngészője olvassa be; a filmek kereséséhez csak a címek és az évek kerülnek elküldésre.",
+  "letterboxd_choose": "ZIP-fájl kiválasztása",
+  "letterboxd_matching": "Filmek keresése: {done} / {all}",
+  "letterboxd_matched": "Megtalált filmek: {found} / {all}",
+  "letterboxd_stopped": "A filmeket nem sikerült megkeresni. Semmi nem veszett el.",
+  "letterboxd_doubtful": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} filmnél nem egyértelmű a találat. Válassza ki a megfelelőt, vagy hagyja ki."
+      }
+    }
+  ],
+  "letterboxd_leave_out": "Kihagyás",
+  "letterboxd_unknown": "A TMDB nem ismer ilyen című filmet.",
+  "letterboxd_finish": "Hozzáadás a könyvtáramhoz",
+  "progress_episodes": "Látott epizódok: {seen} / {aired}",
+  "progress_next": "Következik: {season}. évad, {episode}. epizód",
+  "progress_mark": "{title}: {episode}. epizód láttam",
+  "progress_marked": "{season}. évad, {episode}. epizód megjelölve látottként",
+  "season_seen": "Az egész évadot láttam",
+  "season_saved": "Évad frissítve",
+  "home_watchlist_all": "A teljes lista",
+  "home_because": "Mert tetszett: {title}"
 }

@@ -63,17 +63,17 @@ Titles are films and TV shows.
 
 | ID | Task | Priority | Status | Notes |
 | --- | --- | --- | --- | --- |
-| L-01 | Database and store | P1 | To do | Dexie schema from [ARCHITECTURE.md](ARCHITECTURE.md#library-in-the-browser), tests with `fake-indexeddb`. |
-| L-02 | Watchlist, viewings and ratings | P1 | To do | A film can be watched more than once. Undo instead of confirmation. |
-| L-03 | Collections | P2 | To do | Create, rename, delete; order with buttons. |
-| L-04 | Export and import as a file | P1 | To do | Versioned JSON, validated; import merges and says what it did. |
-| L-05 | Letterboxd import | P1 | To do | Check the real export format first. Match by title and year, let the user settle doubtful matches, stay within TMDB's rate limit, resume after a reload. |
-| L-06 | Refresh stored film data | P1 | To do | Keeps to the 6 month limit (DEC-07). |
+| L-01 | Database and store | P1 | Done | Dexie schema from [ARCHITECTURE.md](ARCHITECTURE.md#library-in-the-browser), tests with `fake-indexeddb`. 2026-12-26. |
+| L-02 | Watchlist, viewings and ratings | P1 | Done | A film can be watched more than once. Undo instead of confirmation. 2026-12-26. |
+| L-03 | Collections | P2 | Done | Create, rename, delete; order with buttons. 2026-12-26. |
+| L-04 | Export and import as a file | P1 | Done | Versioned JSON, validated; import merges and says what it did. 2026-12-26. |
+| L-05 | Letterboxd import | P1 | Done | Check the real export format first. Match by title and year, let the user settle doubtful matches, stay within TMDB's rate limit, resume after a reload. 2026-12-26. The export's columns are not documented, so they are read by their headings; checked with a file made after the known format, not with a real export. |
+| L-06 | Refresh stored film data | P1 | Done | Keeps to the 6 month limit (DEC-07). 2026-12-26. Also renews upcoming films and running shows every week. |
 | L-07 | Tonight uses the library | P1 | To do | Skips watched films; option to pick only from the watchlist. |
 | L-08 | Viewing statistics | P3 | To do | Per month, genre, decade and person. |
-| L-09 | Episode tracking | P2 | To do | Mark episodes and seasons as watched, continue with the next one. Was idea I-07. |
-| L-10 | Suggestions from the library | P2 | To do | "Because you liked" on the home page, from TMDB's recommendations. |
-| L-11 | Watchlist button on every card | P1 | To do | Saves without opening the page; cards show what is saved and seen. |
+| L-09 | Episode tracking | P2 | Done | Mark episodes and seasons as watched, continue with the next one. Was idea I-07. 2026-12-26. |
+| L-10 | Suggestions from the library | P2 | Done | "Because you liked" on the home page, from TMDB's recommendations. 2026-12-26. "Because you liked" on the home page, after the latest title rated 8 or more. |
+| L-11 | Watchlist button on every card | P1 | Done | Saves without opening the page; cards show what is saved and seen. 2026-12-26. |
 
 ## Phase 4: Tonight
 

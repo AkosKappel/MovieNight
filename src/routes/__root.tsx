@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
+import { Notices } from '@/components/notices'
 import { posterColoursScript } from '@/lib/poster-colours'
 import { themeScript } from '@/lib/theme'
 import { m } from '@/paraglide/messages.js'
@@ -16,7 +17,10 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      {
+        name: 'viewport',
+        content: 'width=device-width, initial-scale=1, viewport-fit=cover',
+      },
       { title: 'Movie Night' },
       {
         name: 'description',
@@ -46,6 +50,7 @@ function RootDocument({ children }: { children: ReactNode }) {
           {m.skip_to_content()}
         </a>
         {children}
+        <Notices />
         <ScriptOnce>{posterColoursScript}</ScriptOnce>
         <Scripts />
       </body>

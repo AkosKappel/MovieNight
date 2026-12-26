@@ -36,9 +36,13 @@ Cache times are starting points.
 | `/tv/{id}` with `season/{number}` | Season page: show and episodes in one request. Not in the reference, works on 2026-12-26 | 1 day |
 | `/movie/{id}` with `credits`, `/tv/{id}` with `aggregate_credits` | Full cast and crew | 1 day |
 | `/movie/{id}` and `/tv/{id}` with `images,videos` | Images and videos | 1 day |
+| `/tv/{id}/season/{n}/episode/{n}` with `credits,images` | Episode page | 1 day |
+| `/movie/{id}/reviews`, `/tv/{id}/reviews` | Reviews, always in English | 1 day |
 | `/collection/{id}` | Film series | 7 days |
+| `/company/{id}`, `/network/{id}`, `/keyword/{id}` | Name and logo of a studio, network or theme | 7 days |
+| `/person/popular` | People | 1 day |
 | `/person/{id}` with `combined_credits` | People | 7 days |
-| `/search/multi` | Search | 1 hour |
+| `/search/multi` and the single searches | Search, Letterboxd import | 1 hour |
 | `/discover/movie`, `/discover/tv` | Browse, home; later Tonight and double bill | 6 hours |
 | `/trending/all/week` | Home | 6 hours |
 | `/watch/providers/movie`, `/watch/providers/tv`, `/watch/providers/regions` | Service and region choice | 7 days |
@@ -68,13 +72,17 @@ Built, in `src/server/titles.functions.ts`. All read-only except `saveSettings`.
 
 | Function | Input | Returns |
 | --- | --- | --- |
-| `getHome` | | Trending, in cinemas, on air and top rated |
+| `getHome` | | Everything on the home page |
 | `getTitles` | kind, filters, pages | Title cards, the total, whether there are more, services to filter by |
-| `searchAll` | text | Films and shows, people |
+| `searchAll` | text, type, pages | Titles, people, film series, studios or themes |
+| `getPeople` | pages | Popular people |
 | `getFilm`, `getShow` | ID | Page data and the region it is for |
 | `getSeason` | show ID, season number | Season with its episodes |
 | `getCollection`, `getPerson` | ID | Page data |
-| `getCredits`, `getMedia` | kind, ID | Full cast and crew; images and videos |
+| `getCredits`, `getMedia`, `getReviews`, `getSimilar` | kind, ID | Page data |
+| `getEpisode` | show ID, season, number | Page data |
+| `getFacts` | up to 10 titles | What the library stores of them, or null for one TMDB no longer has |
+| `matchFilms` | up to 10 names with years | The film it surely is, and films to choose from (Letterboxd import) |
 | `getSettings` | | Region and services, and all there are to choose from |
 | `saveSettings` | region, services | Sets the cookies |
 
@@ -84,7 +92,6 @@ Draft:
 | --- | --- | --- |
 | `getTonight` | time window, region, services, mood, excluded IDs, seed | Three picks with reasons, or what to relax |
 | `getDoubleBill` | the same, optional first film | Two films, the link, the timetable |
-| `matchFilms` | up to 20 titles with years | Candidates per title (Letterboxd import) |
 | `createRoom` | region | Room code, host token |
 
 Errors have a code (`not_found`, `rate_limited`, `upstream`, `invalid`); the interface owns the wording.

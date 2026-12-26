@@ -415,5 +415,185 @@
   "episode_previous": "Predchádzajúca epizóda",
   "episode_next": "Ďalšia epizóda",
   "episode_date": "Premiéra",
-  "episode_no_overview": "TMDB zatiaľ nemá popis tejto epizódy."
+  "episode_no_overview": "TMDB zatiaľ nemá popis tejto epizódy.",
+  "nav_library": "Knižnica",
+  "undo": "Vrátiť späť",
+  "cancel": "Zrušiť",
+  "watchlist": "Chcem vidieť",
+  "watchlist_toggle": "Chcem vidieť: {title}",
+  "watchlist_added": "{title} je medzi titulmi, ktoré chcete vidieť",
+  "watchlist_removed": "{title} už nie je medzi titulmi, ktoré chcete vidieť",
+  "watchlist_empty": "Čo chcete vidieť, uložte záložkou pri ktoromkoľvek filme alebo seriáli. Počká vás to tu.",
+  "watchlist_browse": "Prezerať filmy",
+  "watchlist_films_last": "filmy trvajú {time}",
+  "seen": "Videné",
+  "seen_again": "Videné znova",
+  "seen_empty": "Označte film ako videný a objaví sa tu s dátumom, vaším hodnotením a poznámkami. Prechádzate z Letterboxdu? Vezmite si denník so sebou.",
+  "seen_undated": "Neznámy deň",
+  "viewing_added": "{title} je označené ako videné",
+  "viewing_saved": "Denník upravený",
+  "viewing_removed": "Záznam odstránený",
+  "viewing_remove": "Odstrániť tento záznam",
+  "viewing_date": "Videné dňa",
+  "viewing_note": "Poznámka",
+  "your_rating": "Vaše hodnotenie",
+  "rating_saved": "Hodnotenie {rating} z 10",
+  "rating_removed": "Hodnotenie odstránené",
+  "rating_clear": "Odstrániť hodnotenie",
+  "collections": "Zbierky",
+  "collections_intro": "Zoskupte si tituly po svojom: filmy pre starých rodičov, halloweensky maratón, všetko od jedného režiséra.",
+  "collection_add": "Pridať do zbierky",
+  "in_collections": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "V {number} zbierke",
+        "countPlural=*": "V {number} zbierkach"
+      }
+    }
+  ],
+  "collection_name": "Názov zbierky",
+  "collection_create": "Vytvoriť",
+  "collection_created": "Zbierka {name} je vytvorená",
+  "collection_rename": "Premenovať",
+  "collection_renamed": "Zbierka premenovaná",
+  "collection_delete": "Vymazať zbierku",
+  "collection_deleted": "Zbierka {name} je vymazaná",
+  "collection_gone": "Táto zbierka v tomto prehliadači neexistuje.",
+  "collection_empty": "Zatiaľ tu nič nie je. Otvorte film alebo seriál a zvoľte „Pridať do zbierky“.",
+  "collection_take_out": "Vybrať {title}",
+  "collection_taken_out": "{title} je mimo zbierky",
+  "move_up": "Posunúť {title} vyššie",
+  "move_down": "Posunúť {title} nižšie",
+  "library_yours": "Vaša knižnica",
+  "library_kind": "Filmy alebo seriály",
+  "library_continue": "Pokračovať v pozeraní",
+  "library_data": "Import a export",
+  "library_unavailable": "Tento prehliadač nedovoľuje stránke nič ukladať, takže knižnica tu nemôže fungovať. Často je to tak v súkromných oknách.",
+  "library_not_saved": "Neuložené. Prehliadač to odmietol uložiť.",
+  "library_delete": "Vymazať knižnicu",
+  "library_delete_text": "Odstráni z tohto prehliadača zoznam, denník, hodnotenia, zbierky a epizódy.",
+  "library_deleted": "Knižnica vymazaná",
+  "sort_added": "Naposledy pridané",
+  "sort_shortest": "Od najkratších",
+  "sort_title": "Podľa názvu",
+  "count_titles": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} titul",
+        "countPlural=few": "{number} tituly",
+        "countPlural=*": "{number} titulov"
+      }
+    }
+  ],
+  "count_viewings": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} zhliadnutie",
+        "countPlural=few": "{number} zhliadnutia",
+        "countPlural=*": "{number} zhliadnutí"
+      }
+    }
+  ],
+  "added_watchlist": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} titul, ktorý chcete vidieť",
+        "countPlural=few": "{number} tituly, ktoré chcete vidieť",
+        "countPlural=*": "{number} titulov, ktoré chcete vidieť"
+      }
+    }
+  ],
+  "added_ratings": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} hodnotenie",
+        "countPlural=few": "{number} hodnotenia",
+        "countPlural=*": "{number} hodnotení"
+      }
+    }
+  ],
+  "added_collections": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} zbierka",
+        "countPlural=few": "{number} zbierky",
+        "countPlural=*": "{number} zbierok"
+      }
+    }
+  ],
+  "import_done": "Pridané: {parts}",
+  "import_nothing_new": "Všetko z tohto súboru tu už je.",
+  "import_wrong_file": "Tento súbor sa nedá prečítať. Vyberte ten, ktorý ste exportovali.",
+  "backup_heading": "Vaša kópia",
+  "backup_text": "Knižnica žije len v tomto prehliadači a vymazaním jeho údajov zmizne. Občas si uložte kópiu alebo ňou knižnicu preneste do iného zariadenia. Otvorenie kópie doplní, čo chýba, a nič iné nezmení.",
+  "backup_save": "Uložiť kópiu",
+  "backup_open": "Otvoriť kópiu",
+  "letterboxd_import": "Importovať z Letterboxdu",
+  "letterboxd_heading": "Z Letterboxdu",
+  "letterboxd_text": "Prenesie zoznam, denník, hodnotenia, recenzie a zoznamy filmov. Exportujte si údaje na Letterboxde a vyberte tu súbor ZIP. Číta sa vo vašom prehliadači; na vyhľadanie filmov sa posielajú len názvy a roky.",
+  "letterboxd_choose": "Vybrať súbor ZIP",
+  "letterboxd_matching": "Vyhľadávajú sa filmy: {done} z {all}",
+  "letterboxd_matched": "Nájdené filmy: {found} z {all}",
+  "letterboxd_stopped": "Filmy sa nepodarilo vyhľadať. O nič ste neprišli.",
+  "letterboxd_doubtful": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Pri {number} filme to nie je isté. Vyberte ten správny alebo ho vynechajte.",
+        "countPlural=*": "Pri {number} filmoch to nie je isté. Vyberte tie správne alebo ich vynechajte."
+      }
+    }
+  ],
+  "letterboxd_leave_out": "Vynechať",
+  "letterboxd_unknown": "TMDB nemá film s týmto názvom.",
+  "letterboxd_finish": "Pridať do mojej knižnice",
+  "progress_episodes": "Videné epizódy: {seen} z {aired}",
+  "progress_next": "Ďalej: {season}. séria, {episode}. epizóda",
+  "progress_mark": "{title}: {episode}. epizóda videná",
+  "progress_marked": "{season}. séria, {episode}. epizóda je označená ako videná",
+  "season_seen": "Celá séria videná",
+  "season_saved": "Séria upravená",
+  "home_watchlist_all": "Celý zoznam",
+  "home_because": "Pretože sa vám páči {title}"
 }

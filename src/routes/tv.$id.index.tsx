@@ -5,6 +5,7 @@ import { Poster } from '@/components/poster'
 import { cardGrid, cardSizes } from '@/components/title-link'
 import { Fact, TitlePage, TitlePending } from '@/components/title-page'
 import { sectionHeading } from '@/components/title-sections'
+import { ShowProgress } from '@/components/your-title'
 import { formatDate } from '@/lib/format'
 import { titleHead } from '@/lib/title-head'
 import { m } from '@/paraglide/messages.js'
@@ -73,6 +74,7 @@ function Seasons({ show }: { show: Show }) {
       <h2 id="seasons" className={sectionHeading}>
         {m.seasons()}
       </h2>
+      <ShowProgress show={show} />
       <ul className={cardGrid}>
         {seasons.map((season) => (
           <li key={season.number}>

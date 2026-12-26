@@ -13,8 +13,8 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [Credits, images and videos](#credits-images-and-videos) | 2 | In progress | S-10, S-11 |
 | [Film series](#film-series) | 2 | In progress | S-12 |
 | [People](#people) | 2 | In progress | S-04 |
-| [Library](#library) | 3 | Planned | L-01 to L-04, L-06 to L-08 |
-| [Letterboxd import](#letterboxd-import) | 3 | Planned | L-05 |
+| [Library](#library) | 3 | In progress | L-01 to L-04, L-06 to L-11 |
+| [Letterboxd import](#letterboxd-import) | 3 | In progress | L-05 |
 | [Tonight](#tonight) | 4 | In progress | T-01 to T-05, T-07 |
 | [Double bill](#double-bill) | 4 | Planned | T-06 |
 | [Rooms](#rooms) | 5 | Planned | R-01 to R-08 |

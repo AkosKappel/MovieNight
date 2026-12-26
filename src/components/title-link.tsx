@@ -7,6 +7,7 @@ import { m } from '@/paraglide/messages.js'
 import type { ListedTitle } from '@/server/tmdb/shared'
 import { FilmColours } from './film-colours'
 import { Poster } from './poster'
+import { CardMarks } from './save-button'
 
 export function TitleLink({
   title,
@@ -51,32 +52,36 @@ export function TitleCard({
 }) {
   const detail = note ?? title.year
   return (
-    <TitleLink title={title} className="group block h-full rounded-3xl">
-      <FilmColours
+    <FilmColours
+      poster={title.poster}
+      className="group relative flex h-full flex-col rounded-3xl p-2 duration-200 ease-settle hover:-translate-y-1 motion-safe:transition-transform"
+    >
+      <Poster
         poster={title.poster}
-        className="flex h-full flex-col rounded-3xl p-2 duration-200 ease-settle group-hover:-translate-y-1 motion-safe:transition-transform"
-      >
-        <Poster
-          poster={title.poster}
-          sizes={sizes}
-          className="aspect-2/3 w-full rounded-2xl"
-        />
-        <div className="flex flex-1 flex-col justify-between gap-2 px-2 pt-3 pb-2">
-          <h3 className="text-[1.2rem] leading-[1.05] [overflow-wrap:anywhere]">
+        sizes={sizes}
+        className="aspect-2/3 w-full rounded-2xl"
+      />
+      <div className="flex flex-1 flex-col justify-between gap-2 px-2 pt-3 pb-2">
+        <h3 className="text-[1.2rem] leading-[1.05] [overflow-wrap:anywhere]">
+          <TitleLink
+            title={title}
+            className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-ground-ink"
+          >
             {title.title}
-          </h3>
-          <p className="flex min-h-6 items-baseline justify-between gap-3 leading-tight">
-            <span>{detail}</span>
-            {title.rating && (
-              <span className="font-bold">
-                <span className="sr-only">{m.rated()} </span>
-                {formatRating(title.rating)}
-              </span>
-            )}
-          </p>
-        </div>
-      </FilmColours>
-    </TitleLink>
+          </TitleLink>
+        </h3>
+        <p className="flex min-h-6 items-baseline justify-between gap-3 leading-tight">
+          <span>{detail}</span>
+          {title.rating && (
+            <span className="font-bold">
+              <span className="sr-only">{m.rated()} </span>
+              {formatRating(title.rating)}
+            </span>
+          )}
+        </p>
+      </div>
+      <CardMarks title={title} />
+    </FilmColours>
   )
 }
 
