@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { type ReactNode, useRef } from 'react'
 
+import { genres } from '@/lib/browse'
 import { formatEnd, formatRuntime } from '@/lib/format'
 import { useNow } from '@/lib/use-now'
 import type { Film } from '@/server/tmdb/film'
@@ -19,11 +20,14 @@ export type AnyTitle = Film | Show
 export function TitlePage({
   title,
   region,
+  services,
   facts,
   children,
 }: {
   title: AnyTitle
   region: string
+  /** The visitor's own streaming services. */
+  services: number[]
   facts?: ReactNode
   children?: ReactNode
 }) {
@@ -77,7 +81,7 @@ export function TitlePage({
                     search={{ genre: genre.id }}
                     className={factLink}
                   >
-                    {genre.name}
+                    {genres[title.kind][genre.id] ?? genre.name}
                   </Link>
                 </span>
               ))}
@@ -118,7 +122,11 @@ export function TitlePage({
               </div>
             )}
             <div>
-              <WhereToWatch availability={title.availability} region={region} />
+              <WhereToWatch
+                availability={title.availability}
+                region={region}
+                mine={services}
+              />
               {hasMedia && !title.trailerKey && (
                 <MediaLink kind={title.kind} params={params} />
               )}

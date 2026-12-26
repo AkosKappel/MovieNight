@@ -197,13 +197,7 @@ function common(title: Sample) {
       ? null
       : {
           link: 'https://www.themoviedb.org',
-          stream:
-            title.id === 4
-              ? []
-              : [
-                  { id: 1, name: 'Filmhaus', logo: null },
-                  { id: 2, name: 'Lumen', logo: null },
-                ],
+          stream: title.id === 4 ? [] : streaming,
           rent: [{ id: 3, name: 'Kiosk', logo: null }],
           buy: [{ id: 3, name: 'Kiosk', logo: null }],
         },
@@ -238,17 +232,26 @@ const episodeNames = [
 ]
 
 function matches(title: Sample, filters: Filters) {
-  const { genre, decade, rating, length, language } = filters
+  const { genre, decade, rating, length, language, services } = filters
   const runtime = title.runtime ?? 0
   return (
     (!genre || title.genre === genre) &&
     (!decade || Math.floor((title.year ?? 0) / 10) * 10 === decade) &&
     (!rating || (title.rating ?? 0) >= rating) &&
     (!language || language === 'en') &&
+    (!services ||
+      (title.id !== 4 &&
+        !isBare(title) &&
+        streaming.some(({ id }) => services.includes(id)))) &&
     (!length ||
       { short: runtime < 90, medium: true, long: runtime > 120 }[length])
   )
 }
+
+const streaming = [
+  { id: 1, name: 'Filmhaus', logo: null },
+  { id: 2, name: 'Lumen', logo: null },
+]
 
 export const samples: Source = {
   async film(id): Promise<Film> {
@@ -453,6 +456,14 @@ export const samples: Source = {
       catalogue.film[2],
       catalogue.film[1],
     ].map((title) => ({ ...toListed(title), overview: title.overview }))
+  },
+
+  async services() {
+    return streaming
+  },
+
+  async regions() {
+    return ['CZ', 'DE', 'GB', 'SK', 'US']
   },
 
   async search(query) {

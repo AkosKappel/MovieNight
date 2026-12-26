@@ -18,8 +18,11 @@ const regions = new Intl.DisplayNames('en', { type: 'region' })
 // Names that need an article in a sentence. Rare ones may be missing.
 const withArticle = new Set(['AE', 'BS', 'DO', 'GB', 'MV', 'NL', 'PH', 'US'])
 
+export const regionName = (region: string) => regions.of(region) ?? region
+
+/** For use in a sentence. */
 export function formatRegion(region: string) {
-  const name = regions.of(region) ?? region
+  const name = regionName(region)
   return withArticle.has(region) ? `the ${name}` : name
 }
 

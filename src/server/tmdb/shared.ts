@@ -80,12 +80,23 @@ export function pickTrailer({
   return (trailers.find((video) => video.official) ?? trailers[0])?.key ?? null
 }
 
-const provider = z.object({
+export const provider = z.object({
   provider_id: z.number(),
   provider_name: z.string(),
   logo_path: image,
   display_priority: z.number(),
 })
+export interface Service {
+  id: number
+  name: string
+  logo: string | null
+}
+export const toService = (entry: z.output<typeof provider>): Service => ({
+  id: entry.provider_id,
+  name: entry.provider_name,
+  logo: entry.logo_path,
+})
+
 export const watchProviders = z.object({
   results: z.record(
     z.string(),
@@ -116,11 +127,7 @@ export function availabilityIn(
       ).values(),
     ]
       .sort((a, b) => a.display_priority - b.display_priority)
-      .map((entry) => ({
-        id: entry.provider_id,
-        name: entry.provider_name,
-        logo: entry.logo_path,
-      }))
+      .map(toService)
 
   return {
     link: country.link,

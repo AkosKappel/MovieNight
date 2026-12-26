@@ -30,12 +30,13 @@ Backdrop, poster, length, genres, age rating for the region, overview, trailer, 
 
 ## Browse
 
-One page for films and one for TV. A list (popular, top rated, in cinemas, upcoming, on air this week) combines with filters for genre, decade, length, rating and language.
+One page for films and one for TV. A list (popular, top rated, in cinemas, upcoming, on air this week) combines with filters for streaming service, genre, decade, length, rating and language.
 
 - List, filters and length live in the URL; opening the link shows the same view.
 - The heading says what is shown: "Top rated thriller films".
 - A minimum number of votes keeps obscure titles with one perfect rating off the top.
 - In cinemas and upcoming use release dates of the visitor's region.
+- The country and the visitor's own streaming services are chosen once, on "Where you watch". Title pages mark the services they have.
 - When nothing matches, the page offers to drop each active filter.
 
 ## Search

@@ -24,7 +24,7 @@ export const Route = createFileRoute('/tv/$id/')({
 })
 
 function ShowPage() {
-  const { title: show, region } = Route.useLoaderData()
+  const { title: show, region, services } = Route.useLoaderData()
   const next = show.nextEpisode
   return (
     // A new show starts with closed dialogs.
@@ -32,6 +32,7 @@ function ShowPage() {
       key={show.id}
       title={show}
       region={region}
+      services={services}
       facts={
         <>
           {show.year && (

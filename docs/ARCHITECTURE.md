@@ -23,7 +23,8 @@ One Worker serves the app, the server functions and the room class. TanStack Sta
 | --- | --- |
 | Lists, filters, search, number of loaded pages, the Tonight question | URL |
 | Film data from the server | Route loaders; TanStack Query once a view needs more than its loader |
-| Library, settings | Dexie |
+| Library | Dexie |
+| Region, streaming services | Cookies, read by the server ([DEC-15](DECISIONS.md#dec-15-region-and-services-in-cookies)) |
 | Room | Its Durable Object; the browser only shows the last snapshot |
 | Open dialogs and the like | React state |
 
@@ -46,12 +47,12 @@ Rules that decide something (mood rules, picker, double bill, combining preferen
 
 ## Data flow for a film page
 
-1. The route loader calls a server function with the film ID. The server takes the region from the country Cloudflare reports, Slovakia if unknown (F-05 makes it a choice).
+1. The route loader calls a server function with the film ID. The server takes the region from the visitor's settings, otherwise from the country Cloudflare reports, Slovakia if unknown (`src/server/settings.ts`).
 2. The server returns the cached answer or asks TMDB once, using `append_to_response`.
 3. Zod checks the parts we use, and the server sends the browser our own smaller shape, not TMDB's.
 4. The browser adds what the library knows about the film.
 
-The page is the same for everyone in a region and never contains personal data, so it can be cached.
+The film data is the same for everyone in a region. The page also marks the visitor's own services, so a cache of whole pages would have to leave those out.
 
 ## Library in the browser
 
@@ -62,7 +63,6 @@ The page is the same for everyone in a region and never contains personal data, 
 | `viewings` | UUID | kind + TMDB ID, date, note |
 | `collections` | UUID | name, created |
 | `collectionTitles` | collection ID + kind + TMDB ID | position |
-| `settings` | name | region, services, theme |
 
 - Films and TV shows have separate ID ranges at TMDB, so the kind is part of every key.
 - `titles` is a copy of TMDB data and may be deleted and fetched again at any time. The other tables belong to the user and refer to titles by kind and ID.

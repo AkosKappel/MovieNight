@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { formatRegion } from '@/lib/format'
 import { imageUrl } from '@/lib/image'
 import type { Film } from '@/server/tmdb/film'
-import type { Credit, ListedTitle } from '@/server/tmdb/shared'
+import type { Credit, ListedTitle, Service } from '@/server/tmdb/shared'
 import { Portrait } from './portrait'
 import { Scroller } from './scroller'
 import { cardGrid, cardSizes, TitleCard } from './title-link'
@@ -62,9 +62,11 @@ export function PersonLink({ person }: { person: Credit }) {
 export function WhereToWatch({
   availability,
   region,
+  mine,
 }: {
   availability: Film['availability']
   region: string
+  mine: number[]
 }) {
   const place = formatRegion(region)
   const { stream = [], rent = [], buy = [] } = availability ?? {}
@@ -74,7 +76,7 @@ export function WhereToWatch({
         Where to watch
       </h2>
       <dl className="grid gap-5">
-        <Services label={`Stream in ${place}`} services={stream}>
+        <Services label={`Stream in ${place}`} services={stream} mine={mine}>
           Not available to stream in {place}.
         </Services>
         {rent.length > 0 && <Services label="Rent" services={rent} />}
@@ -91,6 +93,9 @@ export function WhereToWatch({
           </a>
         )}
       </p>
+      <Link to="/settings" className={`justify-self-start ${textLink}`}>
+        Change country or services
+      </Link>
     </section>
   )
 }
@@ -98,10 +103,12 @@ export function WhereToWatch({
 function Services({
   label,
   services,
+  mine = [],
   children,
 }: {
   label: string
-  services: { id: number; name: string; logo: string | null }[]
+  services: Service[]
+  mine?: number[]
   children?: ReactNode
 }) {
   return (
@@ -112,7 +119,7 @@ function Services({
           {services.map((service) => (
             <span
               key={service.id}
-              className="flex min-h-12 items-center gap-3 rounded-2xl bg-white/12 px-4 font-bold"
+              className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 font-bold ${mine.includes(service.id) ? 'bg-film text-film-ink' : 'bg-white/12'}`}
             >
               {service.logo && (
                 <img
@@ -123,6 +130,9 @@ function Services({
                 />
               )}
               {service.name}
+              {mine.includes(service.id) && (
+                <span className="font-medium">you have it</span>
+              )}
             </span>
           ))}
         </dd>

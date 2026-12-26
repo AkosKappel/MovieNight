@@ -3,6 +3,7 @@ import { fetchCredits, fetchMedia } from './tmdb/extras'
 import { fetchCollection, fetchFilm } from './tmdb/film'
 import { fetchSearch, fetchTitles, fetchTrending } from './tmdb/lists'
 import { fetchPerson } from './tmdb/person'
+import { fetchRegions, fetchServices } from './tmdb/services'
 import { fetchSeason, fetchShow } from './tmdb/show'
 
 const tmdb = (token: string) => ({
@@ -16,6 +17,8 @@ const tmdb = (token: string) => ({
   titles: (kind: Kind, filters: Filters, region: string) =>
     fetchTitles(kind, filters, region, token),
   trending: () => fetchTrending(token),
+  services: (region: string) => fetchServices(region, token),
+  regions: () => fetchRegions(token),
   search: (query: string) => fetchSearch(query, token),
 })
 

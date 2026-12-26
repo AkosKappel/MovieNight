@@ -1,6 +1,12 @@
 import { z } from 'zod'
 
-import { allowsDecade, type Filters, type Kind, MAX_PAGES } from '@/lib/browse'
+import {
+  allowsDecade,
+  allowsServices,
+  type Filters,
+  type Kind,
+  MAX_PAGES,
+} from '@/lib/browse'
 import { requestTmdb } from './client'
 import {
   HOUR,
@@ -13,11 +19,21 @@ import {
 
 const NEWS = '10763'
 const TALK = '10767'
+const SOAP = '10766'
 const DOCUMENTARY = '99'
 const TV_FILM = '10770'
 /** How long a film counts as being in cinemas, and how far ahead "upcoming" looks. */
 const CINEMA_DAYS = 45
 const UPCOMING_DAYS = 120
+/** TMDB knows hardly any Slovak release dates, and Czech cinemas show the same films. */
+const CINEMA_REGION: Record<string, string> = { SK: 'CZ' }
+
+/** Votes a title needs for a ranking, so that a few early fans cannot lead it. */
+function votesNeeded(kind: Kind, { genre, decade, length, language }: Filters) {
+  if (language) return 50
+  if (genre || decade || length) return 500
+  return kind === 'film' ? 3000 : 2000
+}
 
 /** The query for TMDB's discover endpoint. */
 export function discoverParams(
@@ -26,7 +42,7 @@ export function discoverParams(
   region: string,
   today: Date,
 ) {
-  const { list, genre, decade, length, rating, language } = filters
+  const { list, genre, decade, length, rating, language, services } = filters
   const day = (offset: number) =>
     new Date(today.getTime() + offset * DAY_MS).toISOString().slice(0, 10)
   const params: Record<string, string> = {
@@ -34,14 +50,15 @@ export function discoverParams(
     sort_by: list === 'top-rated' ? 'vote_average.desc' : 'popularity.desc',
   }
 
-  if (list === 'top-rated') params['vote_count.gte'] = '300'
-  else if (rating) params['vote_count.gte'] = '50'
+  if (list === 'top-rated') {
+    params['vote_count.gte'] = String(votesNeeded(kind, filters))
+  } else if (rating) params['vote_count.gte'] = '50'
   if (rating) params['vote_average.gte'] = String(rating)
 
   if (genre) params.with_genres = String(genre)
-  // Daily news and talk shows would fill every TV list. For top rated films
+  // Daily news, talk shows and soaps would fill every TV list. For top rated films
   // TMDB leaves these out too.
-  else if (kind === 'tv') params.without_genres = `${NEWS},${TALK}`
+  else if (kind === 'tv') params.without_genres = `${NEWS},${TALK},${SOAP}`
   else if (list === 'top-rated') {
     params.without_genres = `${DOCUMENTARY},${TV_FILM}`
   }
@@ -62,7 +79,7 @@ export function discoverParams(
   if (list === 'in-cinemas' || list === 'upcoming') {
     const [from, to] =
       list === 'in-cinemas' ? [-CINEMA_DAYS, 0] : [1, UPCOMING_DAYS]
-    params.region = region
+    params.region = CINEMA_REGION[region] ?? region
     params.with_release_type = '2|3'
     params['release_date.gte'] = day(from)
     params['release_date.lte'] = day(to)
@@ -70,6 +87,11 @@ export function discoverParams(
   if (list === 'on-air') {
     params['air_date.gte'] = day(0)
     params['air_date.lte'] = day(7)
+  }
+  if (services && allowsServices(filters)) {
+    params.watch_region = region
+    params.with_watch_providers = services.join('|')
+    params.with_watch_monetization_types = 'flatrate|free|ads'
   }
   return params
 }

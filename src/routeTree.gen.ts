@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as FilmsRouteImport } from './routes/films'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as CollectionIdRouteImport } from './routes/collection.$id'
 import { Route as FilmIdRouteImport } from './routes/film.$id'
 import { Route as PersonIdRouteImport } from './routes/person.$id'
@@ -44,6 +45,11 @@ const FilmsRoute = FilmsRouteImport.update({
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionIdRoute = CollectionIdRouteImport.update({
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/credits': typeof CreditsRoute
   '/films': typeof FilmsRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/collection/$id': typeof CollectionIdRoute
   '/film/$id': typeof FilmIdRouteWithChildren
   '/person/$id': typeof PersonIdRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/credits': typeof CreditsRoute
   '/films': typeof FilmsRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/collection/$id': typeof CollectionIdRoute
   '/person/$id': typeof PersonIdRoute
   '/tv': typeof TvIndexRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/credits': typeof CreditsRoute
   '/films': typeof FilmsRoute
   '/search': typeof SearchRoute
+  '/settings': typeof SettingsRoute
   '/collection/$id': typeof CollectionIdRoute
   '/film/$id': typeof FilmIdRouteWithChildren
   '/person/$id': typeof PersonIdRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/films'
     | '/search'
+    | '/settings'
     | '/collection/$id'
     | '/film/$id'
     | '/person/$id'
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/films'
     | '/search'
+    | '/settings'
     | '/collection/$id'
     | '/person/$id'
     | '/tv'
@@ -201,6 +212,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/films'
     | '/search'
+    | '/settings'
     | '/collection/$id'
     | '/film/$id'
     | '/person/$id'
@@ -220,6 +232,7 @@ export interface RootRouteChildren {
   CreditsRoute: typeof CreditsRoute
   FilmsRoute: typeof FilmsRoute
   SearchRoute: typeof SearchRoute
+  SettingsRoute: typeof SettingsRoute
   CollectionIdRoute: typeof CollectionIdRoute
   FilmIdRoute: typeof FilmIdRouteWithChildren
   PersonIdRoute: typeof PersonIdRoute
@@ -255,6 +268,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collection/$id': {
@@ -380,6 +400,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreditsRoute: CreditsRoute,
   FilmsRoute: FilmsRoute,
   SearchRoute: SearchRoute,
+  SettingsRoute: SettingsRoute,
   CollectionIdRoute: CollectionIdRoute,
   FilmIdRoute: FilmIdRouteWithChildren,
   PersonIdRoute: PersonIdRoute,

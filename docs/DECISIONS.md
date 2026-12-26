@@ -78,3 +78,13 @@ What follows from it (proposed to the owner):
 2026-12-26. TMDB documents its lists (popular, top rated, now playing, upcoming, on the air) as presets of its discover endpoint. The app therefore has one browse page each for films and TV, where a list and the filters combine: top rated Korean dramas are one address. A genre page is the browse page with a genre chosen.
 
 "Load more" is a page count in the address, so returning to a list or sharing it restores the same length. The limit is 10 pages (200 titles), one TMDB request each; past that, filters are the better tool.
+
+## DEC-15: Region and services in cookies
+
+2026-12-26. The chosen country and streaming services are kept in two cookies instead of the browser database planned before. The server needs them to render the right lists and availability at once; from the database, every page would first appear for the wrong country. They hold no personal data and last a year.
+
+The service filter itself is in the address like every other filter, so a shared link shows the same services to everyone, in the visitor's own country.
+
+## DEC-16: Czech release dates for Slovakia
+
+2026-12-26. TMDB has few Slovak release dates: 5 films in cinemas on this day, against 73 for Czechia, with the biggest films missing. Both countries mostly show the same films at the same time, so Slovak visitors get the lists by Czech dates. Streaming availability stays Slovak. Other small countries can have the same gap; they are added when someone notices.

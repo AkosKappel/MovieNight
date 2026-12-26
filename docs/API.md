@@ -33,7 +33,7 @@ Cache times are starting points.
 | --- | --- | --- |
 | `/movie/{id}` with `credits,videos,release_dates,watch/providers,recommendations` | Film page | 1 day |
 | `/tv/{id}` with the same, but `aggregate_credits` and `content_ratings` | TV show page | 1 day |
-| `/tv/{id}` with `season/{number}` | Season page: show and episodes in one request. Not in the reference, see S-15 | 1 day |
+| `/tv/{id}` with `season/{number}` | Season page: show and episodes in one request. Not in the reference, works on 2026-12-26 | 1 day |
 | `/movie/{id}` with `credits`, `/tv/{id}` with `aggregate_credits` | Full cast and crew | 1 day |
 | `/movie/{id}` and `/tv/{id}` with `images,videos` | Images and videos | 1 day |
 | `/collection/{id}` | Film series | 7 days |
@@ -41,7 +41,7 @@ Cache times are starting points.
 | `/search/multi` | Search | 1 hour |
 | `/discover/movie`, `/discover/tv` | Browse, home; later Tonight and double bill | 6 hours |
 | `/trending/all/week` | Home | 6 hours |
-| `/watch/providers/movie`, `/watch/providers/regions` (planned) | Service and region choice | 7 days |
+| `/watch/providers/movie`, `/watch/providers/tv`, `/watch/providers/regions` | Service and region choice | 7 days |
 
 Genre names and image sizes are fixed in `src/lib/browse.ts` and `src/lib/image.ts`.
 
@@ -58,21 +58,25 @@ Parameters of `/discover/movie` we use or plan to use, all confirmed in the refe
 | `certification_country`, `certification.lte` | Age limit |
 | `sort_by`, `page` | Order, more results |
 
+TMDB stops counting results at 20,001.
+
 For lists such as providers, a comma means AND and a pipe (`|`) means OR. "On any of my services" needs the pipe.
 
 ## Our server functions
 
-Built, in `src/server/titles.functions.ts`. All read-only. The region comes from the request.
+Built, in `src/server/titles.functions.ts`. All read-only except `saveSettings`. The region comes from the visitor's settings or the request.
 
 | Function | Input | Returns |
 | --- | --- | --- |
 | `getHome` | | Trending, in cinemas, on air and top rated |
-| `getTitles` | kind, filters, pages | Title cards, the total, whether there are more |
+| `getTitles` | kind, filters, pages | Title cards, the total, whether there are more, services to filter by |
 | `searchAll` | text | Films and shows, people |
 | `getFilm`, `getShow` | ID | Page data and the region it is for |
 | `getSeason` | show ID, season number | Season with its episodes |
 | `getCollection`, `getPerson` | ID | Page data |
 | `getCredits`, `getMedia` | kind, ID | Full cast and crew; images and videos |
+| `getSettings` | | Region and services, and all there are to choose from |
+| `saveSettings` | region, services | Sets the cookies |
 
 Draft:
 

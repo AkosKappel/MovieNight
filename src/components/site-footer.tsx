@@ -14,6 +14,12 @@ export function SiteFooter() {
         certified, or otherwise approved by TMDB.
       </p>
       <Link
+        to="/settings"
+        className="flex min-h-11 items-center underline underline-offset-4"
+      >
+        Where you watch
+      </Link>
+      <Link
         to="/credits"
         className="flex min-h-11 items-center underline underline-offset-4"
       >

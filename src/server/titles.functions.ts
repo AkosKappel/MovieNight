@@ -1,13 +1,12 @@
 import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { getRequestHeader } from '@tanstack/react-start/server'
 import { z } from 'zod'
 
 import { filmFilters, tvFilters } from '@/lib/browse'
+import { readSettings, settings, writeSettings } from './settings'
 import { getSource, type Source } from './source'
 import { TmdbError } from './tmdb/client'
 
-const DEFAULT_REGION = 'SK'
 const HOME_STRIP = 12
 const HOME_RANKING = 10
 
@@ -17,15 +16,23 @@ const title = z.object({ kind: z.enum(['film', 'tv']), id })
 export const getFilm = createServerFn({ method: 'GET' })
   .validator(id)
   .handler(async ({ data }) => {
-    const region = requestRegion()
-    return { title: await find((source) => source.film(data, region)), region }
+    const { region, services } = readSettings()
+    return {
+      title: await find((source) => source.film(data, region)),
+      region,
+      services,
+    }
   })
 
 export const getShow = createServerFn({ method: 'GET' })
   .validator(id)
   .handler(async ({ data }) => {
-    const region = requestRegion()
-    return { title: await find((source) => source.show(data, region)), region }
+    const { region, services } = readSettings()
+    return {
+      title: await find((source) => source.show(data, region)),
+      region,
+      services,
+    }
   })
 
 export const getSeason = createServerFn({ method: 'GET' })
@@ -57,9 +64,15 @@ export const getTitles = createServerFn({ method: 'GET' })
       z.object({ kind: z.literal('tv'), filters: tvFilters }),
     ]),
   )
-  .handler(async ({ data }) =>
-    (await getSource()).titles(data.kind, data.filters, requestRegion()),
-  )
+  .handler(async ({ data }) => {
+    const source = await getSource()
+    const { region, services } = readSettings()
+    const [result, available] = await Promise.all([
+      source.titles(data.kind, data.filters, region),
+      source.services(region),
+    ])
+    return { ...result, available, mine: services }
+  })
 
 export const searchAll = createServerFn({ method: 'GET' })
   .validator(z.string().trim().min(1).max(100))
@@ -67,7 +80,7 @@ export const searchAll = createServerFn({ method: 'GET' })
 
 export const getHome = createServerFn({ method: 'GET' }).handler(async () => {
   const source = await getSource()
-  const region = requestRegion()
+  const { region } = readSettings()
   const [trending, cinemas, onAir, topRated] = await Promise.all([
     source.trending(),
     source.titles('film', { list: 'in-cinemas' }, region),
@@ -82,6 +95,22 @@ export const getHome = createServerFn({ method: 'GET' }).handler(async () => {
   }
 })
 
+export const getSettings = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    const source = await getSource()
+    const { region, services } = readSettings()
+    const [regions, available] = await Promise.all([
+      source.regions(),
+      source.services(region),
+    ])
+    return { region, services, regions, available }
+  },
+)
+
+export const saveSettings = createServerFn({ method: 'POST' })
+  .validator(settings)
+  .handler(({ data }) => writeSettings(data))
+
 async function find<T>(ask: (source: Source) => Promise<T>) {
   try {
     return await ask(await getSource())
@@ -91,12 +120,4 @@ async function find<T>(ask: (source: Source) => Promise<T>) {
     }
     throw error
   }
-}
-
-/** Cloudflare adds the visitor's country; XX and T1 mean it is not known. */
-function requestRegion() {
-  const country = getRequestHeader('cf-ipcountry')
-  return country && /^[A-Z]{2}$/.test(country) && country !== 'XX'
-    ? country
-    : DEFAULT_REGION
 }

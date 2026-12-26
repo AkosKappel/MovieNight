@@ -23,13 +23,14 @@ export const Route = createFileRoute('/film/$id/')({
 })
 
 function FilmPage() {
-  const { title: film, region } = Route.useLoaderData()
+  const { title: film, region, services } = Route.useLoaderData()
   return (
     // A new film starts with closed dialogs.
     <TitlePage
       key={film.id}
       title={film}
       region={region}
+      services={services}
       facts={
         <>
           {film.year && <Fact label="Year">{film.year}</Fact>}

@@ -1,9 +1,10 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { type ReactNode, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { z } from 'zod'
 
 import {
   allowsDecade,
+  allowsServices,
   decades,
   type Filters,
   type filmFilters,
@@ -18,7 +19,8 @@ import {
   type tvFilters,
 } from '@/lib/browse'
 import { plural } from '@/lib/format'
-import type { ListedTitle } from '@/server/tmdb/shared'
+import type { ListedTitle, Service } from '@/server/tmdb/shared'
+import { Select } from './select'
 import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 import { cardGrid, cardSizes, TitleCard } from './title-link'
@@ -28,13 +30,56 @@ const searchOf = (filters: Filters) =>
   filters as z.infer<typeof filmFilters> & z.infer<typeof tvFilters>
 
 interface Choice {
-  key: 'genre' | 'decade' | 'length' | 'rating' | 'language'
+  key: 'genre' | 'decade' | 'length' | 'rating' | 'language' | 'services'
   any: string
-  options: { value: string | number; label: string }[]
+  options: { value: string | number | number[]; label: string }[]
 }
 
-function choicesFor(kind: Kind, filters: Filters): Choice[] {
+interface Services {
+  available: Service[]
+  /** The ones chosen on the settings page. */
+  mine: number[]
+}
+
+/** The visitor's own services together, then each one alone. */
+function serviceOptions(
+  { available, mine }: Services,
+  chosen: number[] | undefined,
+) {
+  const options = available.map(({ id, name }) => ({
+    value: [id],
+    label: name,
+  }))
+  if (mine.length > 0) options.unshift({ value: mine, label: 'My services' })
+  // A shared link can hold other people's services.
+  if (chosen && !options.some(({ value }) => `${value}` === `${chosen}`)) {
+    options.unshift({
+      value: chosen,
+      label: plural(chosen.length, 'service'),
+    })
+  }
+  // With a single service of their own, the first of the two entries stays.
+  return options.filter(
+    ({ value }, i) =>
+      i === options.findIndex((other) => `${other.value}` === `${value}`),
+  )
+}
+
+function choicesFor(
+  kind: Kind,
+  filters: Filters,
+  services: Services,
+): Choice[] {
   return [
+    ...(allowsServices(filters)
+      ? [
+          {
+            key: 'services' as const,
+            any: 'Any service',
+            options: serviceOptions(services, filters.services),
+          },
+        ]
+      : []),
     {
       key: 'genre',
       any: 'Any genre',
@@ -83,11 +128,11 @@ function choicesFor(kind: Kind, filters: Filters): Choice[] {
 export function BrowsePage({
   kind,
   filters,
-  result: { titles, total, hasMore },
+  result: { titles, total, hasMore, ...services },
 }: {
   kind: Kind
   filters: Filters
-  result: { titles: ListedTitle[]; total: number; hasMore: boolean }
+  result: { titles: ListedTitle[]; total: number; hasMore: boolean } & Services
 }) {
   const navigate = useNavigate()
   const loading = useRouterState({ select: (state) => state.isLoading })
@@ -96,9 +141,9 @@ export function BrowsePage({
   const firstNew = useRef<number>(null)
   const to = kind === 'film' ? '/films' : '/tv'
   const { pages = 1, ...withoutPages } = filters
-  const choices = choicesFor(kind, filters)
+  const choices = choicesFor(kind, filters, services)
   const active = choices.flatMap(({ key, options }) => {
-    const option = options.find(({ value }) => value === filters[key])
+    const option = options.find(({ value }) => `${value}` === `${filters[key]}`)
     return option ? [{ key, label: option.label }] : []
   })
 
@@ -153,8 +198,9 @@ export function BrowsePage({
             {choices.map(({ key, any, options }) => (
               <Select
                 key={key}
-                label={any}
-                value={filters[key] ?? ''}
+                label={any.replace('Any ', '')}
+                chosen={filters[key] !== undefined}
+                value={`${filters[key] ?? ''}`}
                 onChange={(value) =>
                   change({
                     [key]: options.find((option) => `${option.value}` === value)
@@ -162,18 +208,28 @@ export function BrowsePage({
                   })
                 }
               >
+                <option value="">{any}</option>
                 {options.map(({ value, label }) => (
-                  <option key={value} value={value}>
+                  <option key={`${value}`} value={`${value}`}>
                     {label}
                   </option>
                 ))}
               </Select>
             ))}
+            {services.mine.length === 0 && allowsServices(filters) && (
+              <Link
+                to="/settings"
+                className="flex min-h-12 shrink-0 items-center px-3 font-bold underline decoration-2 underline-offset-4"
+              >
+                Choose my services
+              </Link>
+            )}
           </section>
           <p role="status" className="gutter">
-            {loading
-              ? 'Loading'
-              : plural(total, kind === 'film' ? 'film' : 'show')}
+            {loading ? 'Loading' : countOf(total, kind)}
+            {filters.services &&
+              allowsServices(filters) &&
+              '. Availability from JustWatch.'}
           </p>
         </div>
         {titles.length > 0 ? (
@@ -245,37 +301,8 @@ export function BrowsePage({
   )
 }
 
-function Select({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string
-  value: string | number
-  onChange: (value: string) => void
-  children: ReactNode
-}) {
-  return (
-    <span
-      className={`relative shrink-0 rounded-button ${value === '' ? 'bg-chip' : 'bg-ground-ink text-ground'}`}
-    >
-      <select
-        aria-label={label.replace('Any ', '')}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="min-h-12 cursor-pointer appearance-none rounded-button bg-inherit pr-11 pl-5 font-bold"
-      >
-        <option value="">{label}</option>
-        {children}
-      </select>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 12 8"
-        className="stroke-2.5 pointer-events-none absolute top-1/2 right-4 w-3 -translate-y-1/2 fill-none stroke-current"
-      >
-        <path d="m1 1 5 5 5-5" />
-      </svg>
-    </span>
-  )
+/** TMDB stops counting just past 20,000. */
+const countOf = (total: number, kind: Kind) => {
+  const noun = kind === 'film' ? 'film' : 'show'
+  return total > 20_000 ? `Over 20,000 ${noun}s` : plural(total, noun)
 }

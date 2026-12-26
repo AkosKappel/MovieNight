@@ -92,6 +92,7 @@ const oneOf = (allowed: number[]) =>
   optional(z.number().refine((value) => allowed.includes(value)))
 
 const shared = {
+  services: optional(z.array(z.number().int().positive()).min(1).max(50)),
   decade: oneOf(decades),
   rating: oneOf(ratings),
   language: optional(z.enum(languageCodes)),
@@ -116,11 +117,17 @@ export interface Filters {
   length?: keyof typeof lengths
   rating?: number
   language?: string
+  /** Streaming services, any of which will do. */
+  services?: number[]
   pages?: number
 }
 
 /** These lists are about release dates already. */
 export const allowsDecade = ({ list }: Filters) => !list || list === 'top-rated'
+
+/** What is in cinemas is not on a streaming service yet. */
+export const allowsServices = ({ list }: Filters) =>
+  list !== 'in-cinemas' && list !== 'upcoming'
 
 /** Such as "Top rated crime shows" or "Horror films in cinemas". */
 export function headingFor(kind: Kind, { list, genre }: Filters) {

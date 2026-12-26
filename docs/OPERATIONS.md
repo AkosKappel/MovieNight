@@ -10,6 +10,8 @@ Nothing is deployed yet.
 
 Get the token at <https://www.themoviedb.org/settings/api>: register the app as a personal, non-commercial project and copy the "API Read Access Token". Never print or commit its value.
 
+Every secret must also be declared under `env` in `cloudflare.config.ts`, otherwise the Worker never receives it.
+
 ## Local setup
 
 Node.js 24 and pnpm (version pinned in `package.json`):
@@ -19,7 +21,7 @@ pnpm install
 pnpm dev
 ```
 
-No token is needed yet. All commands: [AGENTS.md](../AGENTS.md#commands).
+It also runs [without a token](#without-a-tmdb-token). All commands: [AGENTS.md](../AGENTS.md#commands).
 
 The owner works remotely and cannot open localhost links: show results as screenshots.
 

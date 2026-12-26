@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { FilmColours } from '@/components/film-colours'
 import { Portrait } from '@/components/portrait'
+import { useShowAll } from '@/components/show-all'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import {
@@ -130,9 +131,8 @@ function Biography({ text }: { text: string | null }) {
 }
 
 function CreditList({ group }: { group: Person['credits'][number] }) {
-  const [all, setAll] = useState(false)
   const { department, titles } = group
-  const shown = all ? titles : titles.slice(0, CREDITS_SHOWN)
+  const { shown, button } = useShowAll(titles, CREDITS_SHOWN)
   return (
     <section aria-label={department} className="grid gap-4 gutter">
       <h2 className={sectionHeading}>{department}</h2>
@@ -158,15 +158,7 @@ function CreditList({ group }: { group: Person['credits'][number] }) {
           </li>
         ))}
       </ul>
-      {!all && titles.length > CREDITS_SHOWN && (
-        <button
-          type="button"
-          onClick={() => setAll(true)}
-          className="min-h-14 justify-self-start rounded-button bg-film px-7 font-bold text-film-ink"
-        >
-          Show all {titles.length}
-        </button>
-      )}
+      {button}
     </section>
   )
 }
