@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-import { requestTmdb, type Session } from './client'
+import type { Kind } from '@/lib/browse'
+import { requestTmdb, type Session, TmdbError } from './client'
 import {
   appendFor,
   availabilityIn,
@@ -9,6 +10,7 @@ import {
   genre,
   image,
   jobName,
+  type ListedTitle,
   listed,
   mergeJobs,
   pickTrailer,
@@ -172,6 +174,23 @@ export async function fetchRecommendations(path: string, session: Session) {
     session,
   })
   return answer.results
+}
+
+/** What TMDB recommends after a title; nothing for one it no longer has. */
+export async function fetchNext(
+  kind: Kind,
+  id: number,
+  session: Session,
+): Promise<ListedTitle[]> {
+  const load = (session: Session) =>
+    fetchRecommendations(`/${kind === 'film' ? 'movie' : 'tv'}/${id}`, session)
+  try {
+    const entries = await readable(await load(session), session, load)
+    return entries.map((entry) => toListed(kind, entry))
+  } catch (error) {
+    if (error instanceof TmdbError && error.code === 'not_found') return []
+    throw error
+  }
 }
 
 export function toCastCredit(

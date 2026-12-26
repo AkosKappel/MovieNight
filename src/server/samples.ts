@@ -588,10 +588,17 @@ export const samples: Source = {
       ...toListed(title),
       runtime: bare ? null : 105,
       genres: title.genre ? [title.genre] : [],
+      cast: bare ? [] : cast.map((person) => person.id),
+      streams:
+        bare || id === 4 ? [] : streaming.map(({ id, name }) => ({ id, name })),
       makers: bare ? [] : [{ id: cast[0].id, name: cast[0].name }],
       date: title.year ? `${title.year}-03-21` : null,
       ...(kind === 'tv' && {
-        inProduction: false,
+        inProduction: id % 2 === 1,
+        ...(id % 2 === 1 && {
+          date: '2099-01-08',
+          nextEpisode: { season: 3, number: 3 },
+        }),
         seasons: [
           { number: 1, episodes: 8 },
           { number: 2, episodes: 8 },
@@ -599,6 +606,17 @@ export const samples: Source = {
         lastAired: { season: 2, number: 8 },
       }),
     }
+  },
+
+  async next(kind, id) {
+    return catalogue[kind]
+      .filter((other) => other.id !== id)
+      .slice(id, id + 8)
+      .map(toListed)
+  },
+
+  async riddle() {
+    return samples.film(3, 'SK')
   },
 
   async match({ name, year }) {

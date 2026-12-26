@@ -1,11 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
 
-import { useLibrary } from '@/library/library'
-import { keyOf, type Library, type StoredTitle } from '@/library/types'
+import { today, useLibrary } from '@/library/library'
+import { readyToStream } from '@/library/streams'
+import type { Library } from '@/library/types'
+import { useSuggestions } from '@/library/use-suggestions'
 import { m } from '@/paraglide/messages.js'
-import { getSimilar } from '@/server/titles.functions'
-import type { ListedTitle } from '@/server/tmdb/shared'
 import { HomeSection } from './home-section'
 import { titlesOf } from './library-page'
 import { Scroller } from './scroller'
@@ -14,13 +13,15 @@ import { textLink } from './title-sections'
 import { ContinueCard, showsToContinue } from './your-title'
 
 const SHOWN = 12
-const LIKED = 8
+/** Fewer do not fill a row. */
+const ROW = 4
 
 /** What the library adds to the home page. Nothing for someone who keeps none. */
-export function HomeLibrary() {
+export function HomeLibrary({ services }: { services: number[] }) {
   const library = useLibrary()
   if (!library) return null
   const running = showsToContinue(library)
+  const ready = readyToStream(library, services, today()).slice(0, SHOWN)
   const saved = titlesOf(
     library,
     [...library.entries.values()]
@@ -31,7 +32,6 @@ export function HomeLibrary() {
       .slice(0, SHOWN)
       .map(({ key }) => key),
   )
-  const liked = lastLiked(library)
   return (
     <>
       <HomeSection heading={m.library_continue()} titles={running}>
@@ -41,6 +41,19 @@ export function HomeLibrary() {
           ))}
         </Scroller>
       </HomeSection>
+      <HomeSection heading={m.ready_title()} titles={ready}>
+        <Scroller label={m.ready_title()}>
+          {ready.map(({ title, service, isNew }) => (
+            <StripCard
+              key={title.key}
+              title={title}
+              note={isNew ? m.ready_new({ service }) : service}
+            />
+          ))}
+        </Scroller>
+        <p className="gutter text-sm">{m.justwatch()}</p>
+      </HomeSection>
+      <Suggestions library={library} />
       <HomeSection
         heading={m.watchlist()}
         titles={saved}
@@ -56,47 +69,56 @@ export function HomeLibrary() {
           ))}
         </Scroller>
       </HomeSection>
-      {liked && <Similar key={liked.key} to={liked} library={library} />}
     </>
   )
 }
 
-/** The latest title seen that the user rated highly. */
-function lastLiked(library: Library) {
-  const liked = titlesOf(
-    library,
-    [...library.entries.values()].flatMap(({ key, rating = 0 }) =>
-      rating >= LIKED ? key : [],
-    ),
-  )
-  const seenOn = ({ key }: StoredTitle) =>
-    library.viewings.get(key)?.[0]?.date ?? ''
-  return liked.toSorted((a, b) => seenOn(b).localeCompare(seenOn(a)))[0]
-}
-
-function Similar({ to, library }: { to: StoredTitle; library: Library }) {
-  const [titles, setTitles] = useState<ListedTitle[]>([])
-  const { kind, id } = to
-  useEffect(() => {
-    let current = true
-    getSimilar({ data: { kind, id } }).then(
-      (answer) => current && setTitles(answer),
-      // The page is complete without it.
-      () => {},
-    )
-    return () => {
-      current = false
-    }
-  }, [kind, id])
-  const unseen = titles.filter((title) => !library.viewings.has(keyOf(title)))
-  const heading = m.home_because({ title: to.title })
+/** One row about the title that says most of the user's taste, and one from all of them. */
+function Suggestions({ library }: { library: Library }) {
+  const { seeds, suggestions = [] } = useSuggestions(library)
+  const seed = seeds.find(({ why }) => why !== 'planned')
+  const close = suggestions
+    .filter(({ because }) => because === seed?.title)
+    .slice(0, SHOWN)
+  const row = close.length >= ROW ? close : []
+  const others = suggestions
+    .filter((suggestion) => !row.includes(suggestion))
+    .slice(0, SHOWN)
+  const heading =
+    seed &&
+    (seed.why === 'liked' ? m.home_because : m.home_watched)({
+      title: seed.title.title,
+    })
   return (
-    <HomeSection heading={heading} titles={unseen}>
-      <Scroller label={heading}>
-        {unseen.map((title) => (
-          <StripCard key={title.id} title={title} />
-        ))}
-      </Scroller>
-    </HomeSection>
+    <>
+      {heading && (
+        <HomeSection heading={heading} titles={row}>
+          <Scroller label={heading}>
+            {row.map(({ title }) => (
+              <StripCard key={`${title.kind}${title.id}`} title={title} />
+            ))}
+          </Scroller>
+        </HomeSection>
+      )}
+      <HomeSection
+        heading={m.home_also()}
+        titles={others.length >= ROW ? others : []}
+        more={
+          <Link to="/library/for-you" className={textLink}>
+            {m.home_also_all()}
+          </Link>
+        }
+      >
+        <Scroller label={m.home_also()}>
+          {others.map(({ title, because }) => (
+            <StripCard
+              key={`${title.kind}${title.id}`}
+              title={title}
+              note={m.foryou_like({ title: because.title })}
+            />
+          ))}
+        </Scroller>
+      </HomeSection>
+    </>
   )
 }

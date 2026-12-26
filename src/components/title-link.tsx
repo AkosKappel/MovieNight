@@ -93,10 +93,16 @@ export const cardSizes =
   '(min-width: 1280px) 19vw, (min-width: 1024px) 24vw, (min-width: 640px) 31vw, 46vw'
 
 /** A card of a fixed width, for a Scroller. */
-export function StripCard({ title }: { title: ListedTitle }) {
+export function StripCard({
+  title,
+  note,
+}: {
+  title: ListedTitle
+  note?: string
+}) {
   return (
     <li className="w-[clamp(10.5rem,17vw,15rem)] snap-start pt-1">
-      <TitleCard title={title} sizes="15rem" />
+      <TitleCard title={title} sizes="15rem" note={note} />
     </li>
   )
 }

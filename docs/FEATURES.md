@@ -21,8 +21,13 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [Rooms](#rooms) | 5 | Built | R-01 to R-08 |
 | [Six degrees](#six-degrees) | 6 | Built | X-01 |
 | [Sharing](#sharing) | 6 | Built | X-02 |
-| [Statistics and calendar](#statistics-and-calendar) | 6 | Built | L-08, X-03 |
+| [Statistics](#statistics) | 6 | Built | L-08 |
 | [Installed and offline](#installed-and-offline) | 6 | Built | X-04 |
+| [Suggestions](#suggestions) | 8 | Built | L-10, P-01 |
+| [What the library knows](#what-the-library-knows) | 8 | Built | P-03 to P-05 |
+| [Coming up](#coming-up) | 8 | Built | X-03, P-06 |
+| [Guess the film](#guess-the-film) | 8 | Built | P-07 |
+| [Seasons](#seasons) | 8 | Built | P-02 |
 
 ## Film page
 
@@ -128,10 +133,40 @@ Sixty pairs in `src/lib/degrees.ts`, each checked to have a way of the stated le
 
 A chosen film, a match and a double bill can be shared as a picture in the film's colours. The browser draws it.
 
-## Statistics and calendar
+## Statistics
 
-The library adds up what was seen, by month or year, rating, decade, genre and maker. Dates still to come on the watchlist can be saved as a calendar file.
+The library adds up what was seen, by month or year, rating, decade, genre and maker.
 
 ## Installed and offline
 
 The app installs from the browser, and the settings offer it where the browser allows. The library's pages and those visited before open without a connection; any other address says so and leads to the library.
+
+## Suggestions
+
+Films and shows that follow from the library, on the home page and on a page of their own.
+
+- They start from up to eight titles: well rated ones first, then seen ones, then the watchlist. Recent ones count more, and what was rated below 6 is no start.
+- Each suggestion names the title it comes from. What several titles lead to comes first, and no single title fills the list.
+- What is already seen, saved, rated or put off is left out.
+
+## What the library knows
+
+Small notes on other pages, only for someone who keeps a library and only from data in their browser.
+
+- **Cast lists** say where the visitor has seen someone before: "Seen in Heat and 1 more".
+- **Film series and people** show how many of the films are seen, and a person's page can hide those.
+- **The home page** lists what can be streamed from the watchlist on the visitor's services. A title that arrived in the last three weeks is marked as new.
+
+## Coming up
+
+Episodes and releases of titles on the watchlist and of shows being watched, by month, with the days left. Titles without a date are listed at the end. All dates can be saved as a calendar file.
+
+## Guess the film
+
+One film a day. The picture starts as six squares of colour and gets clearer after each of six tries, with a clue each time: decade, genre, country, director, lead actor. A wrong film says whether the right one is newer or older. The result can be shared without giving the film away.
+
+The films are in `src/lib/guess.ts`, chosen by hand: well known, and with a picture that does not show the title.
+
+## Seasons
+
+At Christmas, New Year, Valentine's Day, Easter and Halloween the home page gets a drawn panel with films for the occasion, and the moon in the logo holds a small sign. The dates are in `src/lib/festival.ts`. The settings switch it off.

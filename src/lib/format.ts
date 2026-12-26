@@ -83,3 +83,22 @@ export const capitalize = (text: string) =>
 
 export const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, intlLocale())
+
+/** Such as "Friday", for a day without a time. */
+export const formatWeekday = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString(intlLocale(), {
+    ...{ weekday: 'long', timeZone: 'UTC' },
+  })
+
+/** "Tomorrow", "In 12 days"; from two months on in months. */
+export function formatDaysUntil(day: string, today: string) {
+  const days = Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000)
+  const format = new Intl.RelativeTimeFormat(intlLocale(), { numeric: 'auto' })
+  return capitalize(
+    days < 60
+      ? format.format(days, 'day')
+      : days < 700
+        ? format.format(Math.round(days / 30.4), 'month')
+        : format.format(Math.round(days / 365), 'year'),
+  )
+}

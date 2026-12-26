@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { MoonStar, ThumbsUp, Waypoints } from 'lucide-react'
+import { MoonStar, ScanEye, ThumbsUp, Waypoints } from 'lucide-react'
 
+import { FestivalPanel } from '@/components/festival-panel'
 import { FilmColours } from '@/components/film-colours'
 import { GenreLinks } from '@/components/genre-links'
 import { HomeLibrary } from '@/components/home-library'
@@ -41,6 +42,8 @@ function HomePage() {
     people,
     mine,
     services,
+    festival,
+    festive,
   } = Route.useLoaderData()
   return (
     <>
@@ -58,6 +61,9 @@ function HomePage() {
           </ul>
         </div>
         <div className="grid grid-cols-1 gap-[clamp(3.5rem,8vw,7rem)] pt-8 pb-16">
+          {festival && festive.length > 0 && (
+            <FestivalPanel festival={festival} titles={festive} />
+          )}
           <HomeSection
             heading={m.home_cinemas()}
             titles={cinemas}
@@ -78,7 +84,7 @@ function HomePage() {
             </Scroller>
           </HomeSection>
           <Together />
-          <HomeLibrary />
+          <HomeLibrary services={services} />
           <HomeSection
             heading={m.home_mine()}
             titles={mine}
@@ -193,11 +199,17 @@ function Together() {
       name: m.degrees_title(),
       text: m.degrees_tile(),
     },
+    {
+      to: '/guess',
+      Icon: ScanEye,
+      name: m.guess_title(),
+      text: m.guess_tile(),
+    },
   ] as const
   return (
     <nav
       aria-label={m.home_together()}
-      className="grid gap-2.5 px-4 md:grid-cols-3 lg:mx-auto lg:w-full lg:max-w-[112rem] lg:px-2.5"
+      className="grid gap-2.5 px-4 sm:grid-cols-2 lg:mx-auto lg:w-full lg:max-w-[112rem] lg:grid-cols-4 lg:px-2.5"
     >
       {tiles.map(({ to, Icon, name, text }) => (
         <Link

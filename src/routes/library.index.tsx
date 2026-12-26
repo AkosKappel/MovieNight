@@ -1,12 +1,11 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { ArrowUpDown, Bookmark, CalendarPlus, Clapperboard } from 'lucide-react'
+import { ArrowUpDown, Bookmark, Clapperboard } from 'lucide-react'
 import { z } from 'zod'
 
 import {
   Empty,
   LibraryPage,
   mainButton,
-  plainButton,
   titlesOf,
 } from '@/components/library-page'
 import { Scroller } from '@/components/scroller'
@@ -15,11 +14,8 @@ import { cardSizes, TitleCard } from '@/components/title-link'
 import { sectionHeading } from '@/components/title-sections'
 import { VirtualGrid } from '@/components/virtual-grid'
 import { ContinueCard, showsToContinue } from '@/components/your-title'
-import { saveFile } from '@/lib/files'
 import { byName, formatRuntime } from '@/lib/format'
 import { pageHead } from '@/lib/head'
-import { toCalendar, upcoming } from '@/library/calendar'
-import { today } from '@/library/library'
 import type { Library, StoredTitle } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 
@@ -78,10 +74,6 @@ function Watchlist({ library }: { library: Library }) {
     0,
   )
   const running = showsToContinue(library)
-  const coming = upcoming(
-    [...new Set([...saved, ...running.map(({ title }) => title)])],
-    today(),
-  )
   return (
     <div className="grid grid-cols-1 gap-12">
       {running.length > 0 && (
@@ -158,21 +150,6 @@ function Watchlist({ library }: { library: Library }) {
               }
             />
           </div>
-          {coming.length > 0 && (
-            <button
-              type="button"
-              className={`justify-self-start ${plainButton}`}
-              onClick={() =>
-                saveFile(
-                  new Blob([toCalendar(coming)], { type: 'text/calendar' }),
-                  'movie-night.ics',
-                )
-              }
-            >
-              <CalendarPlus />
-              {m.calendar_save({ count: coming.length })}
-            </button>
-          )}
           <VirtualGrid items={shown} keyOf={({ key }) => key}>
             {(title) => (
               <TitleCard

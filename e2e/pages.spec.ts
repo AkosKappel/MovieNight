@@ -21,7 +21,10 @@ const pages = [
   '/tonight',
   '/room',
   '/degrees',
+  '/guess',
   '/library',
+  '/library/for-you',
+  '/library/coming',
   '/library/seen',
   '/library/collections',
   '/library/statistics',
@@ -47,7 +50,14 @@ for (const path of pages) {
 
 test('narrow screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  for (const path of ['/', '/film/1', '/tv/1', '/tonight', '/library']) {
+  for (const path of [
+    '/',
+    '/film/1',
+    '/tv/1',
+    '/tonight',
+    '/guess',
+    '/library',
+  ]) {
     await page.goto(path)
     await expectSound(page)
   }

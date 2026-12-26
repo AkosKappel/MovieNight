@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as DegreesRouteImport } from './routes/degrees'
 import { Route as FilmsRouteImport } from './routes/films'
+import { Route as GuessRouteImport } from './routes/guess'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as PeopleRouteImport } from './routes/people'
 import { Route as SearchRouteImport } from './routes/search'
@@ -22,7 +23,9 @@ import { Route as TonightRouteImport } from './routes/tonight'
 import { Route as CollectionIdRouteImport } from './routes/collection.$id'
 import { Route as FilmIdRouteImport } from './routes/film.$id'
 import { Route as LibraryIndexRouteImport } from './routes/library.index'
+import { Route as LibraryComingRouteImport } from './routes/library.coming'
 import { Route as LibraryDataRouteImport } from './routes/library.data'
+import { Route as LibraryForYouRouteImport } from './routes/library.for-you'
 import { Route as LibrarySeenRouteImport } from './routes/library.seen'
 import { Route as LibraryStatisticsRouteImport } from './routes/library.statistics'
 import { Route as PersonIdRouteImport } from './routes/person.$id'
@@ -62,6 +65,11 @@ const DegreesRoute = DegreesRouteImport.update({
 const FilmsRoute = FilmsRouteImport.update({
   id: '/films',
   path: '/films',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuessRoute = GuessRouteImport.update({
+  id: '/guess',
+  path: '/guess',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OfflineRoute = OfflineRouteImport.update({
@@ -109,9 +117,19 @@ const LibraryIndexRoute = LibraryIndexRouteImport.update({
   path: '/library/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LibraryComingRoute = LibraryComingRouteImport.update({
+  id: '/library/coming',
+  path: '/library/coming',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LibraryDataRoute = LibraryDataRouteImport.update({
   id: '/library/data',
   path: '/library/data',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryForYouRoute = LibraryForYouRouteImport.update({
+  id: '/library/for-you',
+  path: '/library/for-you',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LibrarySeenRoute = LibrarySeenRouteImport.update({
@@ -221,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/credits': typeof CreditsRoute
   '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
+  '/guess': typeof GuessRoute
   '/offline': typeof OfflineRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
@@ -229,7 +248,9 @@ export interface FileRoutesByFullPath {
   '/tonight': typeof TonightRoute
   '/collection/$id': typeof CollectionIdRoute
   '/film/$id': typeof FilmIdRouteWithChildren
+  '/library/coming': typeof LibraryComingRoute
   '/library/data': typeof LibraryDataRoute
+  '/library/for-you': typeof LibraryForYouRoute
   '/library/seen': typeof LibrarySeenRoute
   '/library/statistics': typeof LibraryStatisticsRoute
   '/person/$id': typeof PersonIdRoute
@@ -257,6 +278,7 @@ export interface FileRoutesByTo {
   '/credits': typeof CreditsRoute
   '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
+  '/guess': typeof GuessRoute
   '/offline': typeof OfflineRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
@@ -264,7 +286,9 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tonight': typeof TonightRoute
   '/collection/$id': typeof CollectionIdRoute
+  '/library/coming': typeof LibraryComingRoute
   '/library/data': typeof LibraryDataRoute
+  '/library/for-you': typeof LibraryForYouRoute
   '/library/seen': typeof LibrarySeenRoute
   '/library/statistics': typeof LibraryStatisticsRoute
   '/person/$id': typeof PersonIdRoute
@@ -291,6 +315,7 @@ export interface FileRoutesById {
   '/credits': typeof CreditsRoute
   '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
+  '/guess': typeof GuessRoute
   '/offline': typeof OfflineRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
@@ -299,7 +324,9 @@ export interface FileRoutesById {
   '/tonight': typeof TonightRoute
   '/collection/$id': typeof CollectionIdRoute
   '/film/$id': typeof FilmIdRouteWithChildren
+  '/library/coming': typeof LibraryComingRoute
   '/library/data': typeof LibraryDataRoute
+  '/library/for-you': typeof LibraryForYouRoute
   '/library/seen': typeof LibrarySeenRoute
   '/library/statistics': typeof LibraryStatisticsRoute
   '/person/$id': typeof PersonIdRoute
@@ -329,6 +356,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/degrees'
     | '/films'
+    | '/guess'
     | '/offline'
     | '/people'
     | '/search'
@@ -337,7 +365,9 @@ export interface FileRouteTypes {
     | '/tonight'
     | '/collection/$id'
     | '/film/$id'
+    | '/library/coming'
     | '/library/data'
+    | '/library/for-you'
     | '/library/seen'
     | '/library/statistics'
     | '/person/$id'
@@ -365,6 +395,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/degrees'
     | '/films'
+    | '/guess'
     | '/offline'
     | '/people'
     | '/search'
@@ -372,7 +403,9 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tonight'
     | '/collection/$id'
+    | '/library/coming'
     | '/library/data'
+    | '/library/for-you'
     | '/library/seen'
     | '/library/statistics'
     | '/person/$id'
@@ -398,6 +431,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/degrees'
     | '/films'
+    | '/guess'
     | '/offline'
     | '/people'
     | '/search'
@@ -406,7 +440,9 @@ export interface FileRouteTypes {
     | '/tonight'
     | '/collection/$id'
     | '/film/$id'
+    | '/library/coming'
     | '/library/data'
+    | '/library/for-you'
     | '/library/seen'
     | '/library/statistics'
     | '/person/$id'
@@ -435,6 +471,7 @@ export interface RootRouteChildren {
   CreditsRoute: typeof CreditsRoute
   DegreesRoute: typeof DegreesRoute
   FilmsRoute: typeof FilmsRoute
+  GuessRoute: typeof GuessRoute
   OfflineRoute: typeof OfflineRoute
   PeopleRoute: typeof PeopleRoute
   SearchRoute: typeof SearchRoute
@@ -443,7 +480,9 @@ export interface RootRouteChildren {
   TonightRoute: typeof TonightRoute
   CollectionIdRoute: typeof CollectionIdRoute
   FilmIdRoute: typeof FilmIdRouteWithChildren
+  LibraryComingRoute: typeof LibraryComingRoute
   LibraryDataRoute: typeof LibraryDataRoute
+  LibraryForYouRoute: typeof LibraryForYouRoute
   LibrarySeenRoute: typeof LibrarySeenRoute
   LibraryStatisticsRoute: typeof LibraryStatisticsRoute
   PersonIdRoute: typeof PersonIdRoute
@@ -484,6 +523,13 @@ declare module '@tanstack/react-router' {
       path: '/films'
       fullPath: '/films'
       preLoaderRoute: typeof FilmsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guess': {
+      id: '/guess'
+      path: '/guess'
+      fullPath: '/guess'
+      preLoaderRoute: typeof GuessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offline': {
@@ -549,11 +595,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibraryIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/library/coming': {
+      id: '/library/coming'
+      path: '/library/coming'
+      fullPath: '/library/coming'
+      preLoaderRoute: typeof LibraryComingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/library/data': {
       id: '/library/data'
       path: '/library/data'
       fullPath: '/library/data'
       preLoaderRoute: typeof LibraryDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library/for-you': {
+      id: '/library/for-you'
+      path: '/library/for-you'
+      fullPath: '/library/for-you'
+      preLoaderRoute: typeof LibraryForYouRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/library/seen': {
@@ -752,6 +812,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreditsRoute: CreditsRoute,
   DegreesRoute: DegreesRoute,
   FilmsRoute: FilmsRoute,
+  GuessRoute: GuessRoute,
   OfflineRoute: OfflineRoute,
   PeopleRoute: PeopleRoute,
   SearchRoute: SearchRoute,
@@ -760,7 +821,9 @@ const rootRouteChildren: RootRouteChildren = {
   TonightRoute: TonightRoute,
   CollectionIdRoute: CollectionIdRoute,
   FilmIdRoute: FilmIdRouteWithChildren,
+  LibraryComingRoute: LibraryComingRoute,
   LibraryDataRoute: LibraryDataRoute,
+  LibraryForYouRoute: LibraryForYouRoute,
   LibrarySeenRoute: LibrarySeenRoute,
   LibraryStatisticsRoute: LibraryStatisticsRoute,
   PersonIdRoute: PersonIdRoute,

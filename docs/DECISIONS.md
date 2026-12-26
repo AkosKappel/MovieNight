@@ -121,3 +121,7 @@ Long lists would fill the page with thousands of elements, so only the rows near
 - **Base UI** for the dropdowns and the command palette. A list that can be filtered, typed into and read by screen readers takes far more code than it seems. It has no styles of its own. Dialogs and menus use the browser's `<dialog>` and popovers.
 - **TanStack Virtual** for lists that keep only the visible rows. It fits a window that scrolls and restores its place.
 - **Lucide** for icons. Only the ones used are shipped.
+
+## DEC-21: Suggestions joined in the browser
+
+2026-12-26. The server only fetches TMDB's recommendations for up to eight titles; the browser chooses the titles, joins the answers and leaves out what is known. So ratings, notes and dates stay on the device: the server sees eight IDs and nothing about why. The rules are plain arithmetic in `src/library/suggest.ts`, which also keeps to TMDB's terms on AI, and every suggestion can say where it comes from.

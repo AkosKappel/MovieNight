@@ -31,6 +31,13 @@ db.version(1).stores({
   jobs: 'id',
 })
 
+// Titles stored before faces and services were kept are fetched again.
+db.version(2)
+  .stores({})
+  .upgrade((change) =>
+    change.table('titles').toCollection().modify({ fetchedAt: 0 }),
+  )
+
 export type Undo = () => Promise<unknown>
 
 /**
@@ -240,6 +247,13 @@ function changeCollection(
     return () => db.collections.put(before)
   })
 }
+
+/** Services and dates belong to a country, so another one needs them again. */
+export const forgetCountry = () =>
+  db.titles.toCollection().modify((title) => {
+    title.fetchedAt = 0
+    delete title.streams
+  })
 
 export const deleteLibrary = () =>
   db.transaction('rw', db.tables, () =>

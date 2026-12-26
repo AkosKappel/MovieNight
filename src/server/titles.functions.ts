@@ -12,7 +12,9 @@ import {
   tvFilters,
 } from '@/lib/browse'
 import { eveningFilters } from '@/lib/evening'
+import { festivalFilters, festivalOn } from '@/lib/festival'
 import { FILMS_PER_ROUND } from '@/lib/room'
+import { SEEDS } from '@/library/suggest'
 import { readSettings, settings, writeSettings } from './settings'
 import { getSource, type Source } from './source'
 import { TmdbError } from './tmdb/client'
@@ -135,10 +137,11 @@ export const searchAll = createServerFn({ method: 'GET' })
 export const getHome = createServerFn({ method: 'GET' }).handler(async () => {
   const source = await getSource()
   const { region, services } = readSettings()
+  const festival = festivalOn(new Date().toISOString().slice(0, 10))
   // The page stands without any of these.
   const strip = (kind: 'film' | 'tv', filters: Filters) =>
     source.titles(kind, filters, region).catch(() => ({ titles: [] }))
-  const [trending, cinemas, onAir, topRated, upcoming, people, mine] =
+  const [trending, cinemas, onAir, topRated, upcoming, people, mine, festive] =
     await Promise.all([
       source.trending(),
       strip('film', { list: 'in-cinemas' }),
@@ -147,6 +150,7 @@ export const getHome = createServerFn({ method: 'GET' }).handler(async () => {
       strip('film', { list: 'upcoming' }),
       source.people(1).catch(() => ({ people: [] })),
       services.length > 0 ? strip('film', { services }) : { titles: [] },
+      festival ? strip('film', festivalFilters[festival]) : { titles: [] },
     ])
   return {
     trending: trending.slice(0, 3),
@@ -157,6 +161,8 @@ export const getHome = createServerFn({ method: 'GET' }).handler(async () => {
     people: people.people.slice(0, HOME_STRIP),
     mine: mine.titles.slice(0, HOME_STRIP),
     services,
+    festival,
+    festive: festive.titles.slice(0, HOME_STRIP),
   }
 })
 
@@ -253,16 +259,35 @@ export const matchFilms = createServerFn({ method: 'POST' })
     return Promise.all(data.map((film) => source.match(film)))
   })
 
-/** Titles like one the visitor liked. */
-export const getSimilar = createServerFn({ method: 'GET' })
-  .validator(title)
-  .handler(async ({ data: { kind, id } }) => {
-    const { region } = readSettings()
-    const { similar } =
-      kind === 'film'
-        ? await find((source) => source.film(id, region))
-        : await find((source) => source.show(id, region))
-    return similar
+/** What TMDB recommends after each of these titles. */
+export const getNext = createServerFn({ method: 'GET' })
+  .validator(z.array(title).min(1).max(SEEDS))
+  .handler(async ({ data }) => {
+    const source = await getSource()
+    return Promise.all(data.map(({ kind, id }) => source.next(kind, id)))
+  })
+
+/** The film of the daily puzzle, with what its clues say. */
+export const getRiddle = createServerFn({ method: 'GET' })
+  .validator(id)
+  .handler(async ({ data }) => {
+    const film = await find((source) =>
+      source.riddle(data, readSettings().region),
+    )
+    return {
+      id: film.id,
+      kind: film.kind,
+      title: film.title,
+      year: film.year,
+      rating: film.rating,
+      poster: film.poster,
+      backdrop: film.backdrop,
+      genres: film.genres.map(({ id }) => id),
+      runtime: film.runtime,
+      countries: film.details.countries,
+      maker: film.crew[0]?.name ?? null,
+      lead: film.cast[0]?.name ?? null,
+    }
   })
 
 export const getSettings = createServerFn({ method: 'GET' }).handler(

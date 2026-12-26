@@ -1,8 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { EyeOff } from 'lucide-react'
 import { useState } from 'react'
 
 import { FilmColours } from '@/components/film-colours'
 import { Galleries } from '@/components/gallery'
+import { SeenMark, SeenProgress, useSeenFilms } from '@/components/known'
 import { Portrait } from '@/components/portrait'
 import { useShowAll } from '@/components/show-all'
 import { SiteFooter } from '@/components/site-footer'
@@ -21,6 +23,9 @@ import { pageHead } from '@/lib/head'
 import { imageUrl } from '@/lib/image'
 import { idParams, requireId } from '@/lib/params'
 import { useNow } from '@/lib/use-now'
+import { hasSeen } from '@/library/faces'
+import { useLibrary } from '@/library/library'
+import { keyOf } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 import { getPerson } from '@/server/titles.functions'
 import type { Person } from '@/server/tmdb/person'
@@ -218,10 +223,31 @@ function Biography({ text }: { text: string | null }) {
 
 function CreditList({ group }: { group: Person['credits'][number] }) {
   const { department, titles } = group
-  const { shown, button } = useShowAll(titles, CREDITS_SHOWN)
+  const library = useLibrary()
+  const progress = useSeenFilms(titles)
+  const [unseen, setUnseen] = useState(false)
+  const listed =
+    unseen && library
+      ? titles.filter((title) => !hasSeen(library, keyOf(title)))
+      : titles
+  const { shown, button } = useShowAll(listed, CREDITS_SHOWN)
   return (
     <section aria-label={department} className="grid gap-4 gutter">
       <h2 className={sectionHeading}>{department}</h2>
+      {progress && (
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <SeenProgress {...progress} />
+          <button
+            type="button"
+            aria-pressed={unseen}
+            onClick={() => setUnseen(!unseen)}
+            className="flex min-h-11 items-center gap-2 rounded-button px-4 font-bold inset-ring-2 inset-ring-current/45 hover:inset-ring-current aria-pressed:bg-film aria-pressed:text-film-ink aria-pressed:inset-ring-0"
+          >
+            <EyeOff />
+            {m.seen_filter()}
+          </button>
+        </div>
+      )}
       <ul>
         {shown.map((title) => (
           <li key={`${title.kind}${title.id}`}>
@@ -234,6 +260,7 @@ function CreditList({ group }: { group: Person['credits'][number] }) {
               </span>
               <span className="text-xl leading-tight font-bold tracking-tight">
                 {title.title}
+                <SeenMark title={title} />
               </span>
               <span className="col-start-2 text-white/80 md:col-start-3">
                 {[title.kind === 'tv' && m.tv_show(), title.role]

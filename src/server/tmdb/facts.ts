@@ -4,6 +4,7 @@ import type { Kind } from '@/lib/browse'
 import { requestTmdb, type Session, TmdbError } from './client'
 import { releasesIn } from './film'
 import {
+  availabilityIn,
   DAY,
   genre,
   HOUR,
@@ -11,12 +12,15 @@ import {
   listed,
   readable,
   toListed,
+  watchProviders,
 } from './shared'
 
 const film = listed.extend({
   runtime: z.number().nullish(),
   genres: z.array(genre),
+  'watch/providers': watchProviders,
   credits: z.object({
+    cast: z.array(z.object({ id: z.number(), order: z.number() })),
     crew: z.array(
       z.object({ id: z.number(), name: z.string(), job: z.string() }),
     ),
@@ -37,6 +41,11 @@ const film = listed.extend({
   }),
 })
 const show = listed.extend({
+  'watch/providers': watchProviders,
+  // Those of the latest season. All seasons together would be megabytes for a long show.
+  credits: z.object({
+    cast: z.array(z.object({ id: z.number(), order: z.number() })),
+  }),
   episode_run_time: z.array(z.number()),
   genres: z.array(genre),
   created_by: z.array(z.object({ id: z.number(), name: z.string() })),
@@ -48,11 +57,41 @@ const show = listed.extend({
       episode_number: z.number(),
     })
     .nullish(),
-  next_episode_to_air: z.object({ air_date: z.string().nullish() }).nullish(),
+  next_episode_to_air: z
+    .object({
+      air_date: z.string().nullish(),
+      season_number: z.number(),
+      episode_number: z.number(),
+    })
+    .nullish(),
   seasons: z.array(
     z.object({ season_number: z.number(), episode_count: z.number() }),
   ),
 })
+
+const CAST_KEPT = 30
+const castOf = (cast: { id: number; order: number }[]) =>
+  cast
+    .toSorted((a, b) => a.order - b.order)
+    .slice(0, CAST_KEPT)
+    .map(({ id }) => id)
+
+const streamsIn = (
+  region: string,
+  providers: Parameters<typeof availabilityIn>[1],
+): Stream[] =>
+  (availabilityIn(region, providers)?.stream ?? []).map(({ id, name }) => ({
+    id,
+    name,
+  }))
+
+/** A streaming service that has a title. */
+export interface Stream {
+  id: number
+  name: string
+  /** The day the library first noticed it, if that was after the title was saved. */
+  since?: string
+}
 
 /** What the library in the browser keeps of a title. */
 export interface Facts extends ListedTitle {
@@ -60,12 +99,17 @@ export interface Facts extends ListedTitle {
   genres: number[]
   /** Directors, or the creators of a show. */
   makers: { id: number; name: string }[]
+  /** Numbers of the people with the largest parts. */
+  cast: number[]
+  /** Where it can be streamed in the user's country. */
+  streams: Stream[]
   /** In cinemas in the user's country, else the first release; the next episode of a show. */
   date: string | null
   inProduction?: boolean
   /** Without the specials. */
   seasons?: { number: number; episodes: number }[]
   lastAired?: { season: number; number: number } | null
+  nextEpisode?: { season: number; number: number } | null
 }
 
 /** Null for a title TMDB does not have any more. */
@@ -87,7 +131,7 @@ async function filmFacts(id: number, region: string, session: Session) {
   const load = (session: Session) =>
     requestTmdb({
       path: `/movie/${id}`,
-      params: { append_to_response: 'credits,release_dates' },
+      params: { append_to_response: 'credits,release_dates,watch/providers' },
       schema: film,
       cacheSeconds: DAY,
       session,
@@ -106,14 +150,17 @@ async function filmFacts(id: number, region: string, session: Session) {
     makers: answer.credits.crew
       .filter(({ job }) => job === 'Director')
       .map(({ id, name }) => ({ id, name })),
+    cast: castOf(answer.credits.cast),
+    streams: streamsIn(region, answer['watch/providers']),
     date: release?.date ?? (answer.release_date || null),
   }
 }
 
-async function showFacts(id: number, _region: string, session: Session) {
+async function showFacts(id: number, region: string, session: Session) {
   const load = (session: Session) =>
     requestTmdb({
       path: `/tv/${id}`,
+      params: { append_to_response: 'credits,watch/providers' },
       schema: show,
       cacheSeconds: DAY,
       session,
@@ -123,12 +170,18 @@ async function showFacts(id: number, _region: string, session: Session) {
     await load(english),
   ])
   const last = answer.last_episode_to_air
+  const next = answer.next_episode_to_air
   return {
     ...toListed('tv', named),
     runtime: answer.episode_run_time[0] || last?.runtime || null,
     genres: answer.genres.map(({ id }) => id),
     makers: answer.created_by.map(({ id, name }) => ({ id, name })),
-    date: answer.next_episode_to_air?.air_date || null,
+    cast: castOf(answer.credits.cast),
+    streams: streamsIn(region, answer['watch/providers']),
+    date: next?.air_date || null,
+    nextEpisode: next
+      ? { season: next.season_number, number: next.episode_number }
+      : null,
     inProduction: answer.in_production,
     seasons: answer.seasons
       .filter(({ season_number }) => season_number > 0)

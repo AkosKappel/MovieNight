@@ -1,5 +1,5 @@
 import { SITE_URL, titlePath } from '@/lib/head'
-import type { StoredTitle } from './types'
+import type { Library, StoredTitle } from './types'
 
 const MAX_BYTES = 74
 
@@ -49,8 +49,21 @@ function folded(line: string) {
   return result
 }
 
-/** What is still to come, the soonest first. */
+/** What the user waits for: the watchlist and the shows they follow. */
+export const awaited = ({ entries, episodes, titles }: Library) =>
+  [...titles.values()].filter(
+    ({ key }) => entries.get(key)?.watchlistedAt || episodes.has(key),
+  )
+
+/** Will come, but nobody knows when. */
+export const undated = (titles: StoredTitle[]) =>
+  titles.filter(
+    ({ kind, date, year, inProduction, fetchedAt }) =>
+      fetchedAt > 0 && !date && (kind === 'film' ? !year : inProduction),
+  )
+
+/** What comes today or later, the soonest first. */
 export const upcoming = (titles: StoredTitle[], today: string) =>
   titles
-    .filter(({ date }) => date && date > today)
+    .filter(({ date }) => date && date.slice(0, 10) >= today)
     .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))

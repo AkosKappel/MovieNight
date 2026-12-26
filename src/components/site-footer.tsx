@@ -56,6 +56,7 @@ const groups: {
       { label: m.double_title, to: '/tonight', search: { plan: 'double' } },
       { label: m.room_title, to: '/room' },
       { label: m.degrees_title, to: '/degrees' },
+      { label: m.guess_title, to: '/guess' },
     ],
   },
   {
@@ -63,6 +64,8 @@ const groups: {
     Icon: Library,
     links: [
       { label: m.watchlist, to: '/library' },
+      { label: m.foryou_title, to: '/library/for-you' },
+      { label: m.coming_title, to: '/library/coming' },
       { label: m.seen, to: '/library/seen' },
       { label: m.collections, to: '/library/collections' },
       { label: m.statistics, to: '/library/statistics' },

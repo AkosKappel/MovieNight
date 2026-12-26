@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import {
   Monitor,
   Moon,
+  ScanEye,
   Settings,
   Sun,
   ThumbsUp,
@@ -20,6 +21,7 @@ const links = [
     text: m.degrees_tile,
     Icon: Waypoints,
   },
+  { to: '/guess', label: m.guess_title, text: m.guess_tile, Icon: ScanEye },
   {
     to: '/people',
     label: m.people_popular,

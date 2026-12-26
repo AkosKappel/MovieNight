@@ -1,8 +1,10 @@
 import { Link } from '@tanstack/react-router'
 
+import { type Key, keyOf } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 import type { Credits } from '@/server/tmdb/extras'
 import type { Credit } from '@/server/tmdb/shared'
+import { SeenWith } from './known'
 import { Portrait } from './portrait'
 import { Subpage } from './subpage'
 import { TitleLink, travel } from './title-link'
@@ -27,7 +29,7 @@ export function CreditsPage({ title }: { title: Credits }) {
           <h2 id="cast" className={sectionHeading}>
             {m.cast()}
           </h2>
-          <People people={title.cast} wide />
+          <People people={title.cast} of={keyOf(title)} wide />
         </section>
       )}
       <div className="grid gap-x-10 gap-y-12 gutter lg:grid-cols-2">
@@ -40,7 +42,7 @@ export function CreditsPage({ title }: { title: Credits }) {
             <h2 className="text-[clamp(1.5rem,2.6vw,2.25rem)]">
               {department.name}
             </h2>
-            <People people={department.people} />
+            <People people={department.people} of={keyOf(title)} />
           </section>
         ))}
       </div>
@@ -50,9 +52,11 @@ export function CreditsPage({ title }: { title: Credits }) {
 
 function People({
   people,
+  of,
   wide = false,
 }: {
   people: Credit[]
+  of: Key
   wide?: boolean
 }) {
   return (
@@ -82,6 +86,7 @@ function People({
                   {person.role}
                 </span>
               )}
+              <SeenWith person={person.id} except={of} />
             </span>
           </Link>
         </li>

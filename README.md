@@ -32,7 +32,9 @@ And also:
 
 - **Tonight:** three films that fit your evening, services and mood, each with its reason and the time it ends. Or a double bill with a timetable.
 - **Library:** watchlist, diary, ratings, episodes, collections and statistics, kept in your browser. It imports from Letterboxd and opens without a connection.
-- **Six degrees:** a daily puzzle from one actor to another through their films.
+- **It gets to know you:** suggestions that say where they come from, familiar faces in cast lists, how much of a series is left, what is coming and what you can now stream.
+- **Two daily puzzles:** Six degrees leads from one actor to another through their films, Guess the film starts from nothing but colours.
+- **Dressed for the season:** drawn panels with fitting films at Christmas, New Year, Valentine's Day, Easter and Halloween.
 - **For everyone:** English, Slovak and Hungarian, light and dark, installable, usable with a keyboard and a screen reader.
 
 The pictures show the invented titles that development and tests use.

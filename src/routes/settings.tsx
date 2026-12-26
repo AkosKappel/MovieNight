@@ -12,6 +12,8 @@ import { byName, languageNames, regionName } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import { imageUrl } from '@/lib/image'
 import { useInstall } from '@/lib/offline'
+import { setFestive, useFestive } from '@/lib/theme'
+import { edit } from '@/library/library'
 import { m } from '@/paraglide/messages.js'
 import { getLocale, locales, setLocale } from '@/paraglide/runtime.js'
 import { getSettings, saveSettings } from '@/server/titles.functions'
@@ -30,6 +32,7 @@ export const Route = createFileRoute('/settings')({
 function SettingsPage() {
   const router = useRouter()
   const install = useInstall()
+  const festive = useFestive()
   // A choice made before the script runs would be lost.
   const hydrated = useHydrated()
   const { regions, available, ...saved } = Route.useLoaderData()
@@ -41,12 +44,14 @@ function SettingsPage() {
   const saving = useRef(Promise.resolve())
 
   function save(data: { region: string; services: number[] }) {
+    const moved = data.region !== region
     setRegion(data.region)
     setServices(data.services)
     setStatus(m.saving())
     saving.current = saving.current.then(async () => {
       try {
         await saveSettings({ data })
+        if (moved) await edit(null, (db) => db.forgetCountry())
         // Every page depends on these settings.
         await router.invalidate()
         setStatus(m.saved())
@@ -92,6 +97,19 @@ function SettingsPage() {
               <ThemePicker />
             </div>
           </section>
+          <div className="max-w-md">
+            <Choices
+              legend={m.settings_festive()}
+              name="festive"
+              value={festive ? 'on' : 'off'}
+              options={[
+                { value: 'on', label: m.settings_on() },
+                { value: 'off', label: m.settings_off() },
+              ]}
+              onChange={(value) => setFestive(value === 'on')}
+            />
+            <p className="mt-3 text-pretty">{m.settings_festive_text()}</p>
+          </div>
         </div>
         {install && (
           <section className="grid justify-items-start gap-4">

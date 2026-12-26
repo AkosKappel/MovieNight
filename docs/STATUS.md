@@ -2,7 +2,7 @@
 
 *Updated 2026-12-26*
 
-**Phase:** 7, Owner's review ([roadmap](ROADMAP.md)). Every planned feature is built and tested locally with real TMDB data, and the owner's first two rounds of notes are worked in. Nothing is deployed or pushed.
+**Phase:** 8, Personal and seasonal ([roadmap](ROADMAP.md)). Every planned feature is built and tested locally with real TMDB data, and the owner's first three rounds of notes are worked in. Nothing is deployed or pushed.
 
 ## Next step
 
@@ -18,6 +18,7 @@ The owner looks at the app again and picks from the [ideas](BACKLOG.md#ideas). T
 
 ## Done so far
 
+- 2026-12-26: phase 8: suggestions, known faces, progress, streaming news, Coming up, Guess the film, seasonal panels.
 - 2026-12-26: phase 7: navigation, command palette, endless lists, pickers, dialogs, motion, drawn pages for errors, documentation that stands alone.
 - 2026-12-26: phases 2 to 6: catalogue, library, Tonight, rooms, six degrees, statistics, sharing, calendar, offline use, security headers, end-to-end tests. Details in the [backlog](BACKLOG.md).
 - 2026-12-26: phase 1: concept, visual direction, the app with its checks, the film page.
@@ -26,6 +27,7 @@ The owner looks at the app again and picks from the [ideas](BACKLOG.md#ideas). T
 
 - CPU time of server rendering on Cloudflare (F-02); local results are close to the limit.
 - Caching of TMDB's answers at Cloudflare (F-04).
+- A title arriving on a streaming service (P-04) between two days; the rule is covered by unit tests.
 - A real Letterboxd export (L-05); the import was tested with a file made by hand.
 - Rooms on real phones: swiping, scanning the QR code.
 - CI and Lighthouse: both run with the first push.

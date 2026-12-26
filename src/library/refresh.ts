@@ -1,14 +1,15 @@
 import { getFacts } from '@/server/titles.functions'
 import type { Facts } from '@/server/tmdb/facts'
 import { db, readLibrary } from './db'
+import { datedStreams } from './streams'
 import { type Key, type Library, refOf, type StoredTitle } from './types'
 
 const DAY = 24 * 60 * 60 * 1000
 /** TMDB allows copies for 6 months. They are renewed a month before. */
 const RENEW_AFTER = 150 * DAY
 const DELETE_AFTER = 180 * DAY
-/** What is still to come changes often: release dates and new episodes. */
-const RENEW_CURRENT_AFTER = 7 * DAY
+/** Release dates, new episodes, and where the watchlist can be streamed change often. */
+const RENEW_CURRENT_AFTER = 3 * DAY
 export const FACTS_PER_REQUEST = 10
 
 export function usedKeys(library: Library) {
@@ -34,7 +35,9 @@ export function staleKeys(library: Library, locale: string, now: number) {
     const age = now - title.fetchedAt
     return (
       age > RENEW_AFTER ||
-      (age > RENEW_CURRENT_AFTER && isCurrent(title, today))
+      (age > RENEW_CURRENT_AFTER &&
+        (isCurrent(title, today) ||
+          Boolean(library.entries.get(key)?.watchlistedAt)))
     )
   })
 }
@@ -79,12 +82,15 @@ export async function storeFacts(
   locale: string,
 ) {
   const fetchedAt = Date.now()
+  const today = new Date(fetchedAt).toISOString().slice(0, 10)
   await db.transaction('rw', db.titles, async () => {
     for (const [i, key] of keys.entries()) {
       const facts = answers[i]
       const known = await db.titles.get(key)
-      if (facts) await db.titles.put({ ...facts, key, locale, fetchedAt })
-      else {
+      if (facts) {
+        const streams = datedStreams(known?.streams, facts.streams, today)
+        await db.titles.put({ ...facts, key, locale, fetchedAt, streams })
+      } else {
         const gone = { title: '?', year: null, rating: null, poster: null }
         await db.titles.put({
           ...(known ?? { ...refOf(key), ...gone }),

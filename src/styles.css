@@ -477,6 +477,64 @@
   }
 }
 
+/* What belongs to a season; the settings can switch it off. */
+[data-festive="off"] .festive {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drift {
+    animation: drift 15s linear infinite;
+  }
+  .burst {
+    animation: burst 3.6s cubic-bezier(0.1, 0.7, 0.2, 1) infinite;
+  }
+  g:nth-of-type(2) > .burst {
+    animation-delay: -1.3s;
+  }
+  g:nth-of-type(3) > .burst {
+    animation-delay: -2.4s;
+  }
+  .beat > path {
+    animation: beat 1.8s ease-in-out infinite;
+  }
+  /* The picture of the daily puzzle once it is over. */
+  .unveil {
+    animation: unveil 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translate(0, -45rem) rotate(0);
+  }
+  to {
+    transform: translate(2.5rem, 45rem) rotate(220deg);
+  }
+}
+@keyframes burst {
+  from {
+    transform: scale(0.1);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+@keyframes beat {
+  50% {
+    transform: scale(1.09);
+  }
+}
+@keyframes unveil {
+  from {
+    filter: blur(28px);
+    scale: 1.12;
+  }
+}
+
 /* SearchField has a clear button of its own. */
 ::-webkit-search-cancel-button {
   display: none;

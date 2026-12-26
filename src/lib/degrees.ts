@@ -1,3 +1,5 @@
+import { ofDay } from './daily'
+
 /** A person or a film on the way from one actor to the other. */
 export interface Step {
   type: 'person' | 'film'
@@ -6,9 +8,6 @@ export interface Step {
   year?: number | null
   image: string | null
 }
-
-const DAY = 24 * 60 * 60 * 1000
-const FIRST_DAY = '2026-12-26'
 
 /**
  * Actors as TMDB numbers, and the fewest films known to join them. Chosen by hand
@@ -77,11 +76,8 @@ const pairs = [
   [112, 35742, 3], // Cate Blanchett, Shah Rukh Khan
 ] as const
 
-/** The puzzle of a day such as "2026-12-26". The pairs come round again. */
 export function puzzleOf(day: string) {
-  const number = Math.round((Date.parse(day) - Date.parse(FIRST_DAY)) / DAY)
-  const [from, to, best] =
-    pairs[((number % pairs.length) + pairs.length) % pairs.length]
+  const [from, to, best] = ofDay(pairs, day)
   return { from, to, best }
 }
 

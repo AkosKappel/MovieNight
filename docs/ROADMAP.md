@@ -11,6 +11,7 @@ Each phase ends with a deployed, tested app. Accessibility, tests and performanc
 | **5. Rooms** | Decide together | Several phones vote in one room, survive a lost connection and see the match at the same time |
 | **6. Extras and launch** | Ready for the portfolio | Six degrees, share images and release calendar are in; the app can be installed and the library works offline; README has screenshots; the case study is published |
 | **7. Owner's review** | Better in the hand | The owner's notes on the finished app are worked in |
+| **8. Personal and seasonal** | An app that knows its user | The library suggests, marks known faces and progress, and says what is coming and what can be streamed; a second daily puzzle; seasonal panels |
 
 ## Why this order
 

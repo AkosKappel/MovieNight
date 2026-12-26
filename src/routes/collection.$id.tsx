@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { FilmColours } from '@/components/film-colours'
+import { SeenMark, SeenProgress, useSeenFilms } from '@/components/known'
 import { Poster } from '@/components/poster'
 import { Subpage } from '@/components/subpage'
 import { TitleLink } from '@/components/title-link'
@@ -25,14 +26,18 @@ export const Route = createFileRoute('/collection/$id')({
 
 function CollectionPage() {
   const { name, overview, poster, films } = Route.useLoaderData()
+  const progress = useSeenFilms(films)
   return (
     <Subpage
       poster={poster}
       heading={name}
       intro={
-        <p className="mt-5 max-w-[60ch] text-lg text-pretty">
-          {overview ?? m.count_films({ count: films.length })}
-        </p>
+        <div className="mt-5 grid gap-5">
+          <p className="max-w-[60ch] text-lg text-pretty">
+            {overview ?? m.count_films({ count: films.length })}
+          </p>
+          {progress && <SeenProgress {...progress} />}
+        </div>
       }
     >
       <ol className="grid gap-3 gutter lg:grid-cols-2">
@@ -57,6 +62,7 @@ function CollectionPage() {
                   </p>
                   <h2 className="mt-1 text-[clamp(1.6rem,3vw,2.75rem)] [overflow-wrap:anywhere]">
                     {film.title}
+                    <SeenMark title={film} />
                   </h2>
                   {film.overview && (
                     <p className="mt-3 line-clamp-3 sm:line-clamp-4">

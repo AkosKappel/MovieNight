@@ -6,6 +6,8 @@ const PREPARED = 'movienight-offline'
 const PAGES = [
   '/offline',
   '/library',
+  '/library/for-you',
+  '/library/coming',
   '/library/seen',
   '/library/collections',
   '/library/statistics',

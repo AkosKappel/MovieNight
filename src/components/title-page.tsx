@@ -4,6 +4,7 @@ import { type ReactNode, useRef } from 'react'
 import { genres } from '@/lib/browse'
 import { formatEnd, formatRating, formatRuntime } from '@/lib/format'
 import { useNow } from '@/lib/use-now'
+import { keyOf } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 import type { Film } from '@/server/tmdb/film'
 import type { Show } from '@/server/tmdb/show'
@@ -153,6 +154,7 @@ export function TitlePage({
           {children}
           <Cast
             cast={title.cast}
+            of={keyOf(title)}
             more={
               <Link
                 to={isFilm ? '/film/$id/credits' : '/tv/$id/credits'}

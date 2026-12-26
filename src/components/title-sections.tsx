@@ -3,9 +3,11 @@ import type { ReactNode } from 'react'
 
 import { formatRegion } from '@/lib/format'
 import { imageUrl } from '@/lib/image'
+import type { Key } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 import type { Film } from '@/server/tmdb/film'
 import type { Credit, ListedTitle, Service } from '@/server/tmdb/shared'
+import { SeenWith } from './known'
 import { Portrait } from './portrait'
 import { Scroller } from './scroller'
 import { cardGrid, cardSizes, TitleCard, travel } from './title-link'
@@ -19,11 +21,14 @@ export function Cast({
   more,
   heading = m.cast(),
   id = 'cast',
+  of,
 }: {
   cast: Credit[]
   more?: ReactNode
   heading?: string
   id?: string
+  /** The title they are in. */
+  of?: Key
 }) {
   if (cast.length === 0) return null
   return (
@@ -40,7 +45,7 @@ export function Cast({
             key={person.id}
             className="w-[clamp(8.25rem,13vw,11.5rem)] snap-start leading-tight"
           >
-            <PersonLink person={person} />
+            <PersonLink person={person} of={of} />
           </li>
         ))}
       </Scroller>
@@ -49,7 +54,7 @@ export function Cast({
 }
 
 /** Portrait, name and role, as a link to the person. */
-export function PersonLink({ person }: { person: Credit }) {
+export function PersonLink({ person, of }: { person: Credit; of?: Key }) {
   return (
     <Link
       to="/person/$id"
@@ -67,6 +72,7 @@ export function PersonLink({ person }: { person: Credit }) {
         {person.name}
       </span>
       {person.role && <span className="block opacity-80">{person.role}</span>}
+      <SeenWith person={person.id} except={of} />
     </Link>
   )
 }

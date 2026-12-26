@@ -2,6 +2,7 @@ import { Autocomplete } from '@base-ui/react/autocomplete'
 import { type NavigateOptions, useNavigate } from '@tanstack/react-router'
 import {
   Bookmark,
+  CalendarDays,
   ChartColumn,
   Clapperboard,
   Clock,
@@ -15,8 +16,10 @@ import {
   Monitor,
   Moon,
   MoonStar,
+  ScanEye,
   Search,
   Settings,
+  Sparkles,
   Sun,
   ThumbsUp,
   Ticket,
@@ -277,10 +280,13 @@ function useCommands(query: string): Group[] {
     page(m.evening_title(), MoonStar, { to: '/tonight' }),
     page(m.room_title(), ThumbsUp, { to: '/room' }),
     page(m.watchlist(), Bookmark, { to: '/library' }),
+    page(m.foryou_title(), Sparkles, { to: '/library/for-you' }),
+    page(m.coming_title(), CalendarDays, { to: '/library/coming' }),
     page(m.seen(), Eye, { to: '/library/seen' }),
     page(m.collections(), Folder, { to: '/library/collections' }),
     page(m.statistics(), ChartColumn, { to: '/library/statistics' }),
     page(m.degrees_title(), Waypoints, { to: '/degrees' }),
+    page(m.guess_title(), ScanEye, { to: '/guess' }),
     page(m.people_popular(), UsersRound, { to: '/people' }),
     page(m.settings_title(), Settings, { to: '/settings' }),
   ]

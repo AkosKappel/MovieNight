@@ -5,7 +5,7 @@ import { fetchStep, type StepRef } from './tmdb/degrees'
 import { type EveningFilters, fetchEvening, fetchSeconds } from './tmdb/evening'
 import { fetchCredits, fetchMedia, fetchReviews } from './tmdb/extras'
 import { fetchFacts, matchFilm } from './tmdb/facts'
-import { fetchCollection, fetchFilm } from './tmdb/film'
+import { fetchCollection, fetchFilm, fetchNext } from './tmdb/film'
 import {
   fetchSearch,
   fetchSubject,
@@ -40,6 +40,9 @@ const tmdb = (session: Session) => ({
     fetchSeconds(first, filters, region, session),
   facts: (kind: Kind, id: number, region: string) =>
     fetchFacts(kind, id, region, session),
+  next: (kind: Kind, id: number) => fetchNext(kind, id, session),
+  /** The film of the daily puzzle. */
+  riddle: (id: number, region: string) => fetchFilm(id, region, session),
   match: (film: { name: string; year: number | null }) =>
     matchFilm(film, session),
   step: (ref: StepRef) => fetchStep(ref, session),

@@ -63,6 +63,10 @@ Every view has a loading, empty, partial and error state, designed with the view
 
 Pages without content are designed like the page of a film, each with a poster and colours of its own (`message-art.tsx`): a countdown stuck on 404, a burned frame for an error, a test card without a connection, a closed curtain for a room that is over.
 
+## Seasons
+
+A festival gets one panel on the home page with colours of its own, checked for contrast like a poster's, and a scene drawn like the pages without content: flat, one source of light. Signs of the season drift slowly behind the text; without motion they hang still. Outside the home page only the logo changes. The rest of the app stays as it is.
+
 ## Accessibility
 
 - Contrast of at least 4.5:1 for text, poster colours included: colours are adjusted until they pass.

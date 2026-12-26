@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { festivalColours } from '@/components/festival-art'
 import { createPaletteFrom } from './palette'
 import { type PosterColours, posterColoursScript } from './poster-colours'
 
@@ -86,4 +87,11 @@ test('the script in the page works without anything around it', async () => {
     '--film-ink': palette?.ink,
     '--film-deep': palette?.deep,
   })
+})
+
+test('the colours of the seasons are readable too', () => {
+  for (const [name, { film, ink, deep }] of Object.entries(festivalColours)) {
+    expect(contrast(film, ink), name).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(deep, '#ffffff'), name).toBeGreaterThanOrEqual(12)
+  }
 })

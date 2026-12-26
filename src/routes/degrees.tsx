@@ -11,6 +11,7 @@ import { useShowAll } from '@/components/show-all'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { cardGrid, cardSizes } from '@/components/title-link'
+import { readPlayed, savePlayed } from '@/lib/daily'
 import { filmsIn, puzzleOf, type Step } from '@/lib/degrees'
 import { formatDate, plain } from '@/lib/format'
 import { pageHead } from '@/lib/head'
@@ -27,23 +28,6 @@ export const Route = createFileRoute('/degrees')({
     pageHead(m.degrees_title(), { path: '/degrees', text: m.degrees_tile() }),
   component: DegreesPage,
 })
-
-/** The way found so far today, without the first person. */
-function readPath(day: string): Step[] {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SAVED) ?? '{}')
-    return saved.day === day ? saved.path : []
-  } catch {
-    return []
-  }
-}
-function savePath(day: string, path: Step[]) {
-  try {
-    localStorage.setItem(SAVED, JSON.stringify({ day, path }))
-  } catch {
-    // The puzzle works without storage, only a reload starts it again.
-  }
-}
 
 function DegreesPage() {
   // The visitor's day, which the server does not know.
@@ -75,7 +59,8 @@ function DegreesPage() {
 function Puzzle({ day }: { day: string }) {
   const { from, to, best } = puzzleOf(day)
   const [ends, setEnds] = useState<[Step, Step]>()
-  const [path, setPath] = useState(() => readPath(day))
+  // Without the first person.
+  const [path, setPath] = useState(() => readPlayed<Step[]>(SAVED, day, []))
   const [links, setLinks] = useState<Step[]>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -112,7 +97,7 @@ function Puzzle({ day }: { day: string }) {
 
   function go(next: Step[]) {
     setPath(next)
-    savePath(day, next)
+    savePlayed(SAVED, day, next)
   }
 
   if (failed) {

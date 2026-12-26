@@ -2,11 +2,13 @@ import { Link } from '@tanstack/react-router'
 import {
   ArrowDownUp,
   Bookmark,
+  CalendarDays,
   ChartColumn,
   DatabaseZap,
   Eye,
   Folder,
   type LucideIcon,
+  Sparkles,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -20,6 +22,8 @@ import { pageTitle, tab, tabRow } from './tabs'
 
 const tabs = [
   { to: '/library', label: m.watchlist, Icon: Bookmark },
+  { to: '/library/for-you', label: m.foryou_title, Icon: Sparkles },
+  { to: '/library/coming', label: m.coming_title, Icon: CalendarDays },
   { to: '/library/seen', label: m.seen, Icon: Eye },
   { to: '/library/collections', label: m.collections, Icon: Folder },
   { to: '/library/statistics', label: m.statistics, Icon: ChartColumn },
