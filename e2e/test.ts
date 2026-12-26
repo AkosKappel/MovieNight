@@ -40,6 +40,11 @@ export async function expectSound(page: Page) {
         .map((one) => one.finished),
     ),
   )
+  // Axe does not know that an open popup lies above the bar at the bottom.
+  await page.addStyleTag({
+    content:
+      ':root:has([popover="auto"]:popover-open) .bottom-nav { visibility: hidden }',
+  })
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze()

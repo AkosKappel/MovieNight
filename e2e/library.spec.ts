@@ -32,7 +32,12 @@ test('watchlist, diary and rating stay in the browser', async ({ page }) => {
 
   // Also after the "Undo" above, messages go by themselves.
   await expect(page.getByText('Rated 8 of 10')).toBeHidden({ timeout: 10_000 })
-  await page.getByRole('button', { name: /^Seen on/ }).click()
+  // On a phone, where the calendar reaches over the bar at the bottom.
+  const seenOn = page.getByRole('button', { name: /^Seen on/ })
+  await seenOn.evaluate((button) =>
+    scrollBy(0, button.getBoundingClientRect().top - 386),
+  )
+  await seenOn.click()
   await expectSound(page)
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /^Seen on/ }).click()
