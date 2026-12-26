@@ -1,6 +1,6 @@
 # Architecture
 
-Planned structure as of 2026-12-26. Nothing here is built yet; correct it as the code takes shape.
+Planned structure as of 2026-12-26. Built so far: the app frame with a placeholder page (`src/router.tsx`, `src/routes/`). Correct this document as the code takes shape.
 
 ## Overview
 
@@ -15,7 +15,7 @@ flowchart LR
   worker --> room
 ```
 
-One Worker serves the app, the server functions and the room class. Its entry file (`src/server.ts`) passes requests to TanStack Start and exports the Durable Object.
+One Worker serves the app, the server functions and the room class. TanStack Start's own entry point serves it until R-01 adds an entry file (`src/server.ts`) that passes requests to TanStack Start and exports the Durable Object.
 
 ## Where state lives
 
@@ -37,7 +37,7 @@ src/
   components/    shared interface parts
   features/      tonight, rooms, library, import: logic with its own components
   server/        TMDB client, caching, room Durable Object
-  server.ts      Worker entry
+  server.ts      Worker entry (from R-01)
 ```
 
 Rules that decide something (mood rules, picker, double bill, combining preferences, vote result, import matching) are pure functions without React or network access, with unit tests beside them.

@@ -2,13 +2,13 @@
 
 *Updated 2026-12-26*
 
-**Phase:** 1, Foundation ([roadmap](ROADMAP.md)). Planning is written down; there is no application code.
+**Phase:** 1, Foundation ([roadmap](ROADMAP.md)). The app runs locally with a placeholder page.
 
 ## Next step
 
-**F-01, then F-02** in the [backlog](BACKLOG.md#phase-1-foundation): create the app, then measure whether server rendering fits the 10 ms CPU limit of the free Workers plan. The result can change the hosting or rendering choice (RISK-1 in [ARCHITECTURE.md](ARCHITECTURE.md#risks)), so do it before building pages.
+**F-02** in the [backlog](BACKLOG.md#phase-1-foundation): measure whether server rendering fits the 10 ms CPU limit of the free Workers plan. The result can change the hosting or rendering choice (RISK-1 in [ARCHITECTURE.md](ARCHITECTURE.md#risks)), so do it before building pages.
 
-F-01 and F-02 need no TMDB token: use a hard-coded film page as heavy as the real one.
+F-02 needs no TMDB token: use a hard-coded film page as heavy as the real one.
 
 ## Waiting for the owner
 
@@ -22,6 +22,7 @@ F-01 and F-02 need no TMDB token: use a hard-coded film page as heavy as the rea
 
 ## Done so far
 
+- 2026-12-26: F-01, the app with its checks, tests and build.
 - 2026-12-26: concept, stack, roadmap and documentation; local Git repository `MovieNight` without a remote.
 
 ## Not verified yet

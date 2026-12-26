@@ -6,7 +6,7 @@ Author: **Ákos Kappel**
 
 What are we watching tonight? Movie Night turns the time you have, the streaming services you pay for and the mood you are in into a short list with reasons, and lets everyone on the sofa vote from their own phone. When you agree, the lights go down.
 
-**Status:** planning. The design is written down and there is no application code yet. See the [roadmap](docs/ROADMAP.md).
+**Status:** early development. The app has a placeholder page; the features below are planned. See the [roadmap](docs/ROADMAP.md).
 
 ## Planned features
 

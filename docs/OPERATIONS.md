@@ -12,23 +12,25 @@ Get the token at <https://www.themoviedb.org/settings/api>: register the app as 
 
 ## Local setup
 
-Filled in by F-01.
+Node.js 24 and pnpm (version pinned in `package.json`):
 
-### Creating the app (F-01)
+```bash
+pnpm install
+pnpm dev
+```
 
-1. This folder is not empty, so scaffold elsewhere (the session's scratchpad) and move the files in without overwriting `README.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE` or `.gitignore` (merge that one):
+No token is needed yet. All commands: [AGENTS.md](../AGENTS.md#commands).
 
-   ```bash
-   pnpm create cloudflare@latest movienight --framework=tanstack-start
-   ```
+The owner works remotely and cannot open localhost links: show results as screenshots.
 
-   It may ask questions, start a Git repository or offer to deploy: no to both.
-2. Remove the demo pages and anything not needed yet.
-3. Match `~/projects/BudgetMaster`, which has the same framework and tools: Biome settings, strict TypeScript, script names (`dev`, `check`, `check:fix`, `typecheck`, `test`, `build`), pinned `packageManager`. Do not copy its Nitro setup: here Cloudflare's Vite plugin does that job.
-4. Leave out what later items bring: Dexie (L-01), the room class (R-01), CI (F-03).
-5. The owner works remotely and cannot open localhost links: show results as screenshots.
+### Cloudflare tooling
 
-Guide: [TanStack Start on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/), including custom entry points for Durable Objects.
+Checked 2026-12-26. Parts of Cloudflare's guides still describe the older setup.
+
+- `cloudflare.config.ts` configures the Worker. Version 2 of the Vite plugin refuses to start with a `wrangler.jsonc`.
+- The `cf` CLI replaces Wrangler. `pnpm exec cf deploy --dry-run` checks a deployment without contacting Cloudflare.
+- `create-cloudflare` is retired, so the app was set up by hand from the guides for [Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/) and [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/build-from-scratch), with the conventions of `~/projects/BudgetMaster`.
+- Biome skips Markdown, because it would pad every table in the docs.
 
 ## Hosting
 
