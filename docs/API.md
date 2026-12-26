@@ -85,6 +85,7 @@ Built, in `src/server/titles.functions.ts`. All read-only except `saveSettings`.
 | `getEvening` | minutes, mood, whether any service will do | Films to choose from, or which condition to give up |
 | `getSeconds` | the same, first film | Films that share a director, actor or theme with it and fit in after it |
 | `getPicks` | up to 3 films | Length, services and picture |
+| `getStep` | person or film | Its name and picture, and the films or people it leads to |
 | `createRoom` | none | Code of a new room |
 | `getRoom` | code | Services to choose from, or nothing if there is no such room |
 | `matchFilms` | up to 10 names with years | The film it surely is, and films to choose from (Letterboxd import) |

@@ -655,7 +655,6 @@
   "room_qr": "QR code that opens this room",
   "room_share": "Invite",
   "room_copy": "Copy link",
-  "room_copied": "Link copied",
   "room_who": "Who is here",
   "room_away": "away",
   "room_waiting_people": "Let the others scan the code or open the link. You need at least two.",
@@ -690,5 +689,132 @@
   "room_none_yours": "You did not say yes to any film. Try another round.",
   "room_your_yes": "You said yes",
   "room_again": "Another round",
-  "room_host_again": "{host} can start another round"
+  "room_host_again": "{host} can start another round",
+  "copied": "Copied",
+  "share_picture": "Share as a picture",
+  "calendar_save": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Add 1 date to my calendar",
+        "countPlural=*": "Add {number} dates to my calendar"
+      }
+    }
+  ],
+  "home_together": "More than a list",
+  "room_tile": "Everyone picks in secret on their own phone. You only see what you all want.",
+  "degrees_title": "Six degrees",
+  "degrees_tile": "Two actors a day, joined by the films they were in. Find the way.",
+  "degrees_task": "Get from {from} to {to}: pick a film, then someone who was in it, and so on.",
+  "degrees_best": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "It can be done with 1 film.",
+        "countPlural=*": "It can be done with {number} films."
+      }
+    }
+  ],
+  "degrees_path": "Your way so far",
+  "degrees_missing": "still missing",
+  "degrees_films_of": "Films with {name}",
+  "degrees_cast_of": "Who was in {name}",
+  "degrees_filter": "Search by name",
+  "degrees_nothing": "Nothing with this name here.",
+  "degrees_undo": "One step back",
+  "degrees_failed": "The puzzle could not be loaded.",
+  "degrees_solved_best": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Done with 1 film. It cannot be done with fewer that we know of.",
+        "countPlural=*": "Done with {number} films. We know of no shorter way."
+      }
+    }
+  ],
+  "degrees_solved": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Done with 1 film.",
+        "countPlural=*": "Done with {number} films. It also works with {best}."
+      }
+    }
+  ],
+  "degrees_share": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Six degrees, {day}: from {from} to {to} with 1 film",
+        "countPlural=*": "Six degrees, {day}: from {from} to {to} with {number} films"
+      }
+    }
+  ],
+  "degrees_share_button": "Share the result",
+  "degrees_copy_button": "Copy the result",
+  "statistics": "Statistics",
+  "statistics_empty": "Mark what you have seen and this page will show your months, genres and favourite directors.",
+  "statistics_titles": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "title seen",
+        "countPlural=*": "titles seen"
+      }
+    }
+  ],
+  "statistics_episodes": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "episode",
+        "countPlural=*": "episodes"
+      }
+    }
+  ],
+  "statistics_time": "in front of the screen",
+  "statistics_average": "your average rating",
+  "statistics_period": "Year",
+  "statistics_all_time": "All time",
+  "statistics_months": "By month",
+  "statistics_years": "By year",
+  "statistics_ratings": "Your ratings",
+  "statistics_decades": "When they were made",
+  "statistics_decade": "{decade}s",
+  "statistics_makers": "Directors and creators you return to"
 }

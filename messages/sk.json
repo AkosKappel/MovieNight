@@ -666,7 +666,6 @@
   "room_qr": "QR kód, ktorý otvorí túto miestnosť",
   "room_share": "Pozvať",
   "room_copy": "Kopírovať odkaz",
-  "room_copied": "Odkaz je skopírovaný",
   "room_who": "Kto je tu",
   "room_away": "preč",
   "room_waiting_people": "Nech ostatní naskenujú kód alebo otvoria odkaz. Treba aspoň dvoch.",
@@ -701,5 +700,139 @@
   "room_none_yours": "Nedali ste áno žiadnemu filmu. Skúste ďalšie kolo.",
   "room_your_yes": "Dali ste áno",
   "room_again": "Ďalšie kolo",
-  "room_host_again": "Ďalšie kolo môže spustiť {host}"
+  "room_host_again": "Ďalšie kolo môže spustiť {host}",
+  "copied": "Skopírované",
+  "share_picture": "Zdieľať ako obrázok",
+  "calendar_save": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Pridať 1 dátum do kalendára",
+        "countPlural=few": "Pridať {number} dátumy do kalendára",
+        "countPlural=*": "Pridať {number} dátumov do kalendára"
+      }
+    }
+  ],
+  "home_together": "Viac než zoznam",
+  "room_tile": "Každý vyberá potajomky na svojom telefóne. Uvidíte len to, čo chcete všetci.",
+  "degrees_title": "Šesť krokov",
+  "degrees_tile": "Každý deň dvaja herci, ktorých spájajú filmy. Nájdite cestu.",
+  "degrees_task": "Štart je {from}, cieľ je {to}. Vyberte film, potom niekoho, kto v ňom hral, a tak ďalej.",
+  "degrees_best": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Dá sa to s 1 filmom.",
+        "countPlural=few": "Dá sa to s {number} filmami.",
+        "countPlural=*": "Dá sa to s {number} filmami."
+      }
+    }
+  ],
+  "degrees_path": "Vaša doterajšia cesta",
+  "degrees_missing": "ešte chýba",
+  "degrees_films_of": "Filmy, v ktorých hrá {name}",
+  "degrees_cast_of": "Kto hral vo filme {name}",
+  "degrees_filter": "Hľadať podľa názvu",
+  "degrees_nothing": "Nič s týmto názvom tu nie je.",
+  "degrees_undo": "O krok späť",
+  "degrees_failed": "Hádanku sa nepodarilo načítať.",
+  "degrees_solved_best": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Hotovo s 1 filmom. Kratšiu cestu nepoznáme.",
+        "countPlural=few": "Hotovo s {number} filmami. Kratšiu cestu nepoznáme.",
+        "countPlural=*": "Hotovo s {number} filmami. Kratšiu cestu nepoznáme."
+      }
+    }
+  ],
+  "degrees_solved": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Hotovo s 1 filmom.",
+        "countPlural=few": "Hotovo s {number} filmami. Dá sa to aj s {best}.",
+        "countPlural=*": "Hotovo s {number} filmami. Dá sa to aj s {best}."
+      }
+    }
+  ],
+  "degrees_share": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Šesť krokov, {day}: {from} a {to}, 1 film",
+        "countPlural=few": "Šesť krokov, {day}: {from} a {to}, {number} filmy",
+        "countPlural=*": "Šesť krokov, {day}: {from} a {to}, {number} filmov"
+      }
+    }
+  ],
+  "degrees_share_button": "Zdieľať výsledok",
+  "degrees_copy_button": "Kopírovať výsledok",
+  "statistics": "Štatistika",
+  "statistics_empty": "Označte, čo ste videli, a táto stránka ukáže vaše mesiace, žánre a obľúbených režisérov.",
+  "statistics_titles": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "videný titul",
+        "countPlural=few": "videné tituly",
+        "countPlural=*": "videných titulov"
+      }
+    }
+  ],
+  "statistics_episodes": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "epizóda",
+        "countPlural=few": "epizódy",
+        "countPlural=*": "epizód"
+      }
+    }
+  ],
+  "statistics_time": "pred obrazovkou",
+  "statistics_average": "vaše priemerné hodnotenie",
+  "statistics_period": "Rok",
+  "statistics_all_time": "Celý čas",
+  "statistics_months": "Podľa mesiacov",
+  "statistics_years": "Podľa rokov",
+  "statistics_ratings": "Vaše hodnotenia",
+  "statistics_decades": "Kedy vznikli",
+  "statistics_decade": "{decade}. roky",
+  "statistics_makers": "Režiséri a tvorcovia, ku ktorým sa vraciate"
 }

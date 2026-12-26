@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LibraryPage, mainButton, plainButton } from '@/components/library-page'
 import { Poster } from '@/components/poster'
 import { sectionHeading, textLink } from '@/components/title-sections'
+import { saveFile } from '@/lib/files'
 import { pageHead } from '@/lib/head'
 import type { ImportJob } from '@/library/letterboxd-import'
 import { edit, today } from '@/library/library'
@@ -49,11 +50,7 @@ function Backup({ library }: { library: Library }) {
     const file = new Blob([JSON.stringify(toBackup(library), null, 1)], {
       type: 'application/json',
     })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(file)
-    link.download = `movie-night-${today()}.json`
-    link.click()
-    URL.revokeObjectURL(link.href)
+    saveFile(file, `movie-night-${today()}.json`)
   }
 
   async function read(file: File) {

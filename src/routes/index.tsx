@@ -72,6 +72,7 @@ function HomePage() {
               ))}
             </Scroller>
           </HomeSection>
+          <Together />
           <HomeLibrary />
           <HomeSection
             heading={m.home_mine()}
@@ -168,6 +169,39 @@ function HomePage() {
       </main>
       <SiteFooter />
     </>
+  )
+}
+
+/** What the app can do besides showing films, in its own neutral colours. */
+function Together() {
+  const tile =
+    'flex flex-col justify-between gap-3 rounded-panel bg-chip p-6 md:min-h-44 duration-200 ease-settle hover:bg-ground-ink hover:text-ground motion-safe:transition-colors'
+  const name =
+    'text-[clamp(1.75rem,3vw,2.75rem)] leading-[0.95] font-bold tracking-[-0.045em]'
+  return (
+    <nav
+      aria-label={m.home_together()}
+      className="grid gap-2.5 px-4 md:grid-cols-3 lg:mx-auto lg:w-full lg:max-w-[112rem] lg:px-2.5"
+    >
+      <Link to="/tonight" className={tile}>
+        <span className={name}>{m.evening_title()}</span>
+        <span className="max-w-[36ch] text-lg leading-snug text-pretty">
+          {m.evening_intro()}
+        </span>
+      </Link>
+      <Link to="/room" className={tile}>
+        <span className={name}>{m.room_title()}</span>
+        <span className="max-w-[36ch] text-lg leading-snug text-pretty">
+          {m.room_tile()}
+        </span>
+      </Link>
+      <Link to="/degrees" className={tile}>
+        <span className={name}>{m.degrees_title()}</span>
+        <span className="max-w-[36ch] text-lg leading-snug text-pretty">
+          {m.degrees_tile()}
+        </span>
+      </Link>
+    </nav>
   )
 }
 

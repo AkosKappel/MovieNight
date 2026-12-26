@@ -13,12 +13,12 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [Credits, images and videos](#credits-images-and-videos) | 2 | In progress | S-10, S-11 |
 | [Film series](#film-series) | 2 | In progress | S-12 |
 | [People](#people) | 2 | In progress | S-04 |
-| [Library](#library) | 3 | In progress | L-01 to L-04, L-06 to L-11 |
-| [Letterboxd import](#letterboxd-import) | 3 | In progress | L-05 |
-| [Tonight](#tonight) | 4 | In progress | T-01 to T-05, T-07 |
-| [Double bill](#double-bill) | 4 | In progress | T-06 |
-| [Rooms](#rooms) | 5 | In progress | R-01 to R-08 |
-| [Six degrees](#six-degrees) | 6 | Planned | X-01 |
+| [Library](#library) | 3 | Built | L-01 to L-04, L-06 to L-11 |
+| [Letterboxd import](#letterboxd-import) | 3 | Built | L-05 |
+| [Tonight](#tonight) | 4 | Built | T-01 to T-05, T-07 |
+| [Double bill](#double-bill) | 4 | Built | T-06 |
+| [Rooms](#rooms) | 5 | Built | R-01 to R-08 |
+| [Six degrees](#six-degrees) | 6 | Built | X-01 |
 
 ## Film page
 
@@ -110,4 +110,14 @@ One person creates a room and shares a link, code or QR code. Everyone sets thei
 
 ## Six degrees
 
-A daily pair of actors. The player goes from a person to one of their films, to someone in it, and on to the target. The result can be shared without giving the path away.
+A daily pair of actors. The player goes from a person to one of their films, to someone in it, and on to the target. The page says how many films are enough. The way is kept for the day, and the result can be shared without giving it away.
+
+Sixty pairs in `src/lib/degrees.ts`, each checked to have a way of the stated length. Documentaries and appearances as oneself do not count.
+
+## Sharing
+
+A chosen film, a match and a double bill can be shared as a picture in the film's colours. The browser draws it.
+
+## Statistics and calendar
+
+The library adds up what was seen, by month or year, rating, decade, genre and maker. Dates still to come on the watchlist can be saved as a calendar file.

@@ -648,7 +648,6 @@
   "room_qr": "QR-kód, amely megnyitja ezt a szobát",
   "room_share": "Meghívás",
   "room_copy": "Hivatkozás másolása",
-  "room_copied": "Hivatkozás másolva",
   "room_who": "Kik vannak itt",
   "room_away": "nincs itt",
   "room_waiting_people": "A többiek olvassák be a kódot, vagy nyissák meg a hivatkozást. Legalább ketten kellenek.",
@@ -683,5 +682,125 @@
   "room_none_yours": "Egyetlen filmre sem mondott igent. Próbáljanak új kört.",
   "room_your_yes": "Ön igent mondott",
   "room_again": "Új kör",
-  "room_host_again": "Új kört {host} indíthat"
+  "room_host_again": "Új kört {host} indíthat",
+  "copied": "Másolva",
+  "share_picture": "Megosztás képként",
+  "calendar_save": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} dátum hozzáadása a naptárhoz"
+      }
+    }
+  ],
+  "home_together": "Több mint egy lista",
+  "room_tile": "Mindenki titokban választ a saját telefonján. Csak a közös kedvencek látszanak.",
+  "degrees_title": "Hat lépés",
+  "degrees_tile": "Naponta két színész, akiket filmek kötnek össze. Találja meg az utat.",
+  "degrees_task": "A kezdet {from}, a cél {to}. Válasszon egy filmet, majd valakit, aki játszott benne, és így tovább.",
+  "degrees_best": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} filmmel megoldható."
+      }
+    }
+  ],
+  "degrees_path": "Az eddigi útja",
+  "degrees_missing": "még hiányzik",
+  "degrees_films_of": "{name} filmjei",
+  "degrees_cast_of": "Kik játszottak ebben: {name}",
+  "degrees_filter": "Keresés név szerint",
+  "degrees_nothing": "Itt nincs ilyen nevű.",
+  "degrees_undo": "Egy lépés vissza",
+  "degrees_failed": "A rejtvényt nem sikerült betölteni.",
+  "degrees_solved_best": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "Kész, {number} filmmel. Rövidebb utat nem ismerünk."
+      }
+    }
+  ],
+  "degrees_solved": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "Kész, {number} filmmel. {best} filmmel is megoldható."
+      }
+    }
+  ],
+  "degrees_share": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "Hat lépés, {day}: {from} és {to}, {number} film"
+      }
+    }
+  ],
+  "degrees_share_button": "Eredmény megosztása",
+  "degrees_copy_button": "Eredmény másolása",
+  "statistics": "Statisztika",
+  "statistics_empty": "Jelölje be, amit látott, és ez az oldal megmutatja a hónapjait, műfajait és kedvenc rendezőit.",
+  "statistics_titles": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "látott cím"
+      }
+    }
+  ],
+  "statistics_episodes": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "epizód"
+      }
+    }
+  ],
+  "statistics_time": "a képernyő előtt",
+  "statistics_average": "az Ön átlagos értékelése",
+  "statistics_period": "Év",
+  "statistics_all_time": "Mindenkori",
+  "statistics_months": "Hónapok szerint",
+  "statistics_years": "Évek szerint",
+  "statistics_ratings": "Az Ön értékelései",
+  "statistics_decades": "Mikor készültek",
+  "statistics_decade": "{decade}-es évek",
+  "statistics_makers": "Rendezők és alkotók, akikhez visszatér"
 }

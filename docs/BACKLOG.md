@@ -70,7 +70,7 @@ Titles are films and TV shows.
 | L-05 | Letterboxd import | P1 | Done | Check the real export format first. Match by title and year, let the user settle doubtful matches, stay within TMDB's rate limit, resume after a reload. 2026-12-26. The export's columns are not documented, so they are read by their headings; checked with a file made after the known format, not with a real export. |
 | L-06 | Refresh stored film data | P1 | Done | Keeps to the 6 month limit (DEC-07). 2026-12-26. Also renews upcoming films and running shows every week. |
 | L-07 | Tonight uses the library | P1 | Done | Skips watched films; option to pick only from the watchlist. 2026-12-26. |
-| L-08 | Viewing statistics | P3 | To do | Per month, genre, decade and person. |
+| L-08 | Viewing statistics | P3 | Done | Per month, genre, decade and person. 2026-12-26. |
 | L-09 | Episode tracking | P2 | Done | Mark episodes and seasons as watched, continue with the next one. Was idea I-07. 2026-12-26. |
 | L-10 | Suggestions from the library | P2 | Done | "Because you liked" on the home page, from TMDB's recommendations. 2026-12-26. "Because you liked" on the home page, after the latest title rated 8 or more. |
 | L-11 | Watchlist button on every card | P1 | Done | Saves without opening the page; cards show what is saved and seen. 2026-12-26. |
@@ -104,9 +104,9 @@ Titles are films and TV shows.
 
 | ID | Task | Priority | Status | Notes |
 | --- | --- | --- | --- | --- |
-| X-01 | Six degrees puzzle | P2 | To do | The player builds the path; the server only checks each step, so no path search is needed. Pairs chosen by hand. |
-| X-02 | Share images | P2 | To do | Film, double bill and match. Check the CPU limit first. |
-| X-03 | Release calendar | P3 | To do | Watchlist release dates for the user's region as an `.ics` file. |
+| X-01 | Six degrees puzzle | P2 | Done | The player builds the path; the server only checks each step, so no path search is needed. Pairs chosen by hand. 2026-12-26. Sixty pairs with a known shortest way. |
+| X-02 | Share images | P2 | Done | Film, double bill and match. Check the CPU limit first. 2026-12-26. Drawn in the browser, so no server CPU time. |
+| X-03 | Release calendar | P3 | Done | Watchlist release dates for the user's region as an `.ics` file. 2026-12-26. |
 | X-04 | Installable app with an offline library | P3 | To do | |
 | X-05 | README screenshots and case study | P1 | To do | Lead with the problem. Lives in `~/projects/portfolio`. |
 | X-06 | Final accessibility and performance pass | P1 | To do | Against the quality bar in [SPEC.md](SPEC.md#quality-bar). |

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { timetable } from '@/lib/evening'
 import type { MoodName } from '@/lib/moods'
 import { pickOne } from '@/lib/picker'
+import { sharePicture } from '@/lib/picture'
 import type { Library } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 import { getSeconds } from '@/server/titles.functions'
@@ -153,7 +154,21 @@ export function DoubleBill({
           reason={m.double_second({ time: times.second })}
         />
       </div>
-      {another}
+      <div className="flex flex-wrap justify-center gap-2">
+        {another}
+        <button
+          type="button"
+          className={plainButton}
+          onClick={() =>
+            sharePicture(
+              [first, second],
+              [link, `${times.first} – ${times.end}`],
+            )
+          }
+        >
+          {m.share_picture()}
+        </button>
+      </div>
     </div>
   )
 }

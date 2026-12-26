@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreditsRouteImport } from './routes/credits'
+import { Route as DegreesRouteImport } from './routes/degrees'
 import { Route as FilmsRouteImport } from './routes/films'
 import { Route as PeopleRouteImport } from './routes/people'
 import { Route as SearchRouteImport } from './routes/search'
@@ -22,6 +23,7 @@ import { Route as FilmIdRouteImport } from './routes/film.$id'
 import { Route as LibraryIndexRouteImport } from './routes/library.index'
 import { Route as LibraryDataRouteImport } from './routes/library.data'
 import { Route as LibrarySeenRouteImport } from './routes/library.seen'
+import { Route as LibraryStatisticsRouteImport } from './routes/library.statistics'
 import { Route as PersonIdRouteImport } from './routes/person.$id'
 import { Route as RoomIndexRouteImport } from './routes/room.index'
 import { Route as RoomCodeRouteImport } from './routes/room.$code'
@@ -49,6 +51,11 @@ const IndexRoute = IndexRouteImport.update({
 const CreditsRoute = CreditsRouteImport.update({
   id: '/credits',
   path: '/credits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DegreesRoute = DegreesRouteImport.update({
+  id: '/degrees',
+  path: '/degrees',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FilmsRoute = FilmsRouteImport.update({
@@ -104,6 +111,11 @@ const LibraryDataRoute = LibraryDataRouteImport.update({
 const LibrarySeenRoute = LibrarySeenRouteImport.update({
   id: '/library/seen',
   path: '/library/seen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryStatisticsRoute = LibraryStatisticsRouteImport.update({
+  id: '/library/statistics',
+  path: '/library/statistics',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PersonIdRoute = PersonIdRouteImport.update({
@@ -201,6 +213,7 @@ const TvIdSeasonNumberEpisodeEpisodeRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/credits': typeof CreditsRoute
+  '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
@@ -211,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/film/$id': typeof FilmIdRouteWithChildren
   '/library/data': typeof LibraryDataRoute
   '/library/seen': typeof LibrarySeenRoute
+  '/library/statistics': typeof LibraryStatisticsRoute
   '/person/$id': typeof PersonIdRoute
   '/room/$code': typeof RoomCodeRoute
   '/tv/$id': typeof TvIdRouteWithChildren
@@ -234,6 +248,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/credits': typeof CreditsRoute
+  '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
@@ -243,6 +258,7 @@ export interface FileRoutesByTo {
   '/collection/$id': typeof CollectionIdRoute
   '/library/data': typeof LibraryDataRoute
   '/library/seen': typeof LibrarySeenRoute
+  '/library/statistics': typeof LibraryStatisticsRoute
   '/person/$id': typeof PersonIdRoute
   '/room/$code': typeof RoomCodeRoute
   '/library': typeof LibraryIndexRoute
@@ -265,6 +281,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/credits': typeof CreditsRoute
+  '/degrees': typeof DegreesRoute
   '/films': typeof FilmsRoute
   '/people': typeof PeopleRoute
   '/search': typeof SearchRoute
@@ -275,6 +292,7 @@ export interface FileRoutesById {
   '/film/$id': typeof FilmIdRouteWithChildren
   '/library/data': typeof LibraryDataRoute
   '/library/seen': typeof LibrarySeenRoute
+  '/library/statistics': typeof LibraryStatisticsRoute
   '/person/$id': typeof PersonIdRoute
   '/room/$code': typeof RoomCodeRoute
   '/tv/$id': typeof TvIdRouteWithChildren
@@ -300,6 +318,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/credits'
+    | '/degrees'
     | '/films'
     | '/people'
     | '/search'
@@ -310,6 +329,7 @@ export interface FileRouteTypes {
     | '/film/$id'
     | '/library/data'
     | '/library/seen'
+    | '/library/statistics'
     | '/person/$id'
     | '/room/$code'
     | '/tv/$id'
@@ -333,6 +353,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/credits'
+    | '/degrees'
     | '/films'
     | '/people'
     | '/search'
@@ -342,6 +363,7 @@ export interface FileRouteTypes {
     | '/collection/$id'
     | '/library/data'
     | '/library/seen'
+    | '/library/statistics'
     | '/person/$id'
     | '/room/$code'
     | '/library'
@@ -363,6 +385,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/credits'
+    | '/degrees'
     | '/films'
     | '/people'
     | '/search'
@@ -373,6 +396,7 @@ export interface FileRouteTypes {
     | '/film/$id'
     | '/library/data'
     | '/library/seen'
+    | '/library/statistics'
     | '/person/$id'
     | '/room/$code'
     | '/tv/$id'
@@ -397,6 +421,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CreditsRoute: typeof CreditsRoute
+  DegreesRoute: typeof DegreesRoute
   FilmsRoute: typeof FilmsRoute
   PeopleRoute: typeof PeopleRoute
   SearchRoute: typeof SearchRoute
@@ -407,6 +432,7 @@ export interface RootRouteChildren {
   FilmIdRoute: typeof FilmIdRouteWithChildren
   LibraryDataRoute: typeof LibraryDataRoute
   LibrarySeenRoute: typeof LibrarySeenRoute
+  LibraryStatisticsRoute: typeof LibraryStatisticsRoute
   PersonIdRoute: typeof PersonIdRoute
   RoomCodeRoute: typeof RoomCodeRoute
   TvIdRoute: typeof TvIdRouteWithChildren
@@ -431,6 +457,13 @@ declare module '@tanstack/react-router' {
       path: '/credits'
       fullPath: '/credits'
       preLoaderRoute: typeof CreditsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/degrees': {
+      id: '/degrees'
+      path: '/degrees'
+      fullPath: '/degrees'
+      preLoaderRoute: typeof DegreesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/films': {
@@ -508,6 +541,13 @@ declare module '@tanstack/react-router' {
       path: '/library/seen'
       fullPath: '/library/seen'
       preLoaderRoute: typeof LibrarySeenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library/statistics': {
+      id: '/library/statistics'
+      path: '/library/statistics'
+      fullPath: '/library/statistics'
+      preLoaderRoute: typeof LibraryStatisticsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/person/$id': {
@@ -690,6 +730,7 @@ const TvIdRouteWithChildren = TvIdRoute._addFileChildren(TvIdRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CreditsRoute: CreditsRoute,
+  DegreesRoute: DegreesRoute,
   FilmsRoute: FilmsRoute,
   PeopleRoute: PeopleRoute,
   SearchRoute: SearchRoute,
@@ -700,6 +741,7 @@ const rootRouteChildren: RootRouteChildren = {
   FilmIdRoute: FilmIdRouteWithChildren,
   LibraryDataRoute: LibraryDataRoute,
   LibrarySeenRoute: LibrarySeenRoute,
+  LibraryStatisticsRoute: LibraryStatisticsRoute,
   PersonIdRoute: PersonIdRoute,
   RoomCodeRoute: RoomCodeRoute,
   TvIdRoute: TvIdRouteWithChildren,

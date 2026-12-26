@@ -1,6 +1,7 @@
 import type { Filters, Kind, Search, SubjectType } from '@/lib/browse'
 import { getLocale } from '@/paraglide/runtime.js'
 import type { Session } from './tmdb/client'
+import { fetchStep, type StepRef } from './tmdb/degrees'
 import { type EveningFilters, fetchEvening, fetchSeconds } from './tmdb/evening'
 import { fetchCredits, fetchMedia, fetchReviews } from './tmdb/extras'
 import { fetchFacts, matchFilm } from './tmdb/facts'
@@ -41,6 +42,7 @@ const tmdb = (session: Session) => ({
     fetchFacts(kind, id, region, session),
   match: (film: { name: string; year: number | null }) =>
     matchFilm(film, session),
+  step: (ref: StepRef) => fetchStep(ref, session),
   subject: (type: SubjectType, id: number) => fetchSubject(type, id, session),
 })
 

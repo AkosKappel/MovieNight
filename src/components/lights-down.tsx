@@ -1,7 +1,8 @@
 import type { RefObject } from 'react'
 
-import { formatEnd } from '@/lib/format'
+import { formatEnd, formatRuntime } from '@/lib/format'
 import { imageSet, imageUrl } from '@/lib/image'
+import { sharePicture } from '@/lib/picture'
 import { useNow } from '@/lib/use-now'
 import { m } from '@/paraglide/messages.js'
 import type { AnyTitle } from './title-page'
@@ -46,13 +47,31 @@ export function LightsDown({
             )}
           </p>
         )}
-        <button
-          type="button"
-          onClick={() => ref.current?.close()}
-          className="min-h-14 rounded-button px-6 font-bold inset-ring-2 inset-ring-white hover:bg-white hover:text-black"
-        >
-          {m.lights_on()}
-        </button>
+        <div className="flex items-center gap-4">
+          {' '}
+          <button
+            type="button"
+            onClick={() =>
+              sharePicture(
+                [film],
+                [
+                  film.runtime ? formatRuntime(film.runtime) : '',
+                  service ? m.lights_on_service({ service }) : '',
+                ],
+              )
+            }
+            className="min-h-14 rounded-button px-2 font-bold underline underline-offset-4"
+          >
+            {m.share_picture()}
+          </button>
+          <button
+            type="button"
+            onClick={() => ref.current?.close()}
+            className="min-h-14 rounded-button px-6 font-bold inset-ring-2 inset-ring-white hover:bg-white hover:text-black"
+          >
+            {m.lights_on()}
+          </button>
+        </div>
       </div>
     </dialog>
   )

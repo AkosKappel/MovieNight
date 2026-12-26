@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { renderSVG } from 'uqr'
 
 import { genreList } from '@/lib/browse'
@@ -6,6 +5,7 @@ import { minutesBetween } from '@/lib/evening'
 import { formatTime } from '@/lib/format'
 import { imageUrl } from '@/lib/image'
 import type { ClientMessage, Preferences, Snapshot } from '@/lib/room'
+import { canShare, share } from '@/lib/share'
 import { m } from '@/paraglide/messages.js'
 import type { getRoom } from '@/server/room/room.functions'
 import { mainButton, plainButton } from './library-page'
@@ -179,25 +179,11 @@ export function RoomLobby({
   )
 }
 
-const canShare = () => typeof navigator !== 'undefined' && 'share' in navigator
-
 /** The code, readable from across the room, with a QR code and a link. */
 function Invitation({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false)
   const url = `${window.location.origin}/room/${code}`
   const image = renderSVG(url, { border: 2, ecc: 'M' })
 
-  async function invite() {
-    try {
-      if (canShare()) await navigator.share({ title: m.room_title(), url })
-      else {
-        await navigator.clipboard.writeText(url)
-        setCopied(true)
-      }
-    } catch {
-      // Closing the share sheet is not an error; the code is on the screen.
-    }
-  }
   return (
     <section className="flex flex-wrap items-center gap-x-8 gap-y-6">
       <img
@@ -214,13 +200,13 @@ function Invitation({ code }: { code: string }) {
             {code}
           </span>
         </h1>
-        <button type="button" onClick={invite} className={plainButton}>
+        <button
+          type="button"
+          onClick={() => share({ text: m.room_title(), url })}
+          className={plainButton}
+        >
           {canShare() ? m.room_share() : m.room_copy()}
         </button>
-        <p role="status" className="sr-only">
-          {copied && m.room_copied()}
-        </p>
-        {copied && <p aria-hidden="true">{m.room_copied()}</p>}
       </div>
     </section>
   )

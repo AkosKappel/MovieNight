@@ -16,6 +16,12 @@ export function SiteFooter() {
         certified, or otherwise approved by TMDB.
       </p>
       <Link
+        to="/degrees"
+        className="flex min-h-11 items-center underline underline-offset-4"
+      >
+        {m.degrees_title()}
+      </Link>
+      <Link
         to="/settings"
         className="flex min-h-11 items-center underline underline-offset-4"
       >

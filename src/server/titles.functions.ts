@@ -152,6 +152,11 @@ const toFilters = (data: z.output<typeof evening>, services: number[]) => ({
   services: data.anywhere ? [] : services,
 })
 
+/** A person with their films, or a film with its cast, for six degrees. */
+export const getStep = createServerFn({ method: 'GET' })
+  .validator(z.object({ type: z.enum(['person', 'film']), id }))
+  .handler(({ data }) => find((source) => source.step(data)))
+
 /** Films to choose from tonight. The browser picks, because it knows what was seen. */
 export const getEvening = createServerFn({ method: 'GET' })
   .validator(evening)

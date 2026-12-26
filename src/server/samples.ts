@@ -608,6 +608,26 @@ export const samples: Source = {
     }
   },
 
+  async step({ type, id }) {
+    const all = cast.map(({ id, name }) => ({ id, name, image: null }))
+    if (type === 'film') {
+      const { title, year, poster } = find('film', id)
+      return {
+        step: { type, id, name: title, year, image: poster },
+        links: all.map((one) => ({ type: 'person', ...one })),
+      }
+    }
+    const { name } = all.find((one) => one.id === id) ?? {
+      name: `Person ${id}`,
+    }
+    return {
+      step: { type, id, name, image: null },
+      links: catalogue.film.map(({ id, title, year, poster }) => ({
+        ...{ type: 'film', id, name: title, year, image: poster },
+      })),
+    }
+  },
+
   async evening({ minutes, mood, services, vetoes = [] }) {
     const pool = catalogue.film.filter(
       (film) =>

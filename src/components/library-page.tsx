@@ -12,6 +12,7 @@ const tabs = [
   { to: '/library', label: m.watchlist },
   { to: '/library/seen', label: m.seen },
   { to: '/library/collections', label: m.collections },
+  { to: '/library/statistics', label: m.statistics },
   { to: '/library/data', label: m.library_data },
 ] as const
 
