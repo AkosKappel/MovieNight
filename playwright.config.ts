@@ -8,6 +8,8 @@ export default defineConfig({
   // One worker locally: the development machine also runs live apps.
   workers: process.env.CI ? 2 : 1,
   fullyParallel: true,
+  // Checking the accessibility of a whole page takes seconds, and a journey does it several times.
+  timeout: 90_000,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',

@@ -11,7 +11,11 @@ export function Notices() {
   const held = useRef(false)
 
   useEffect(() => {
-    if (!notice) return
+    if (!notice) {
+      // Undo vanishes with the focus still on it, which no blur reports.
+      held.current = false
+      return
+    }
     const timer = setInterval(() => {
       if (!held.current) dismiss()
     }, SHOWN_MS)

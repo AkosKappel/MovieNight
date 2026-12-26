@@ -78,7 +78,7 @@ test('search answers while typing', async ({ page }) => {
   await page.getByRole('article').getByRole('link').click()
   await expect(page).toHaveURL(/\/(film|tv)\/\d+$/)
   await page.goto('/search')
-  await page.getByRole('button', { name: 'light' }).click()
+  await page.getByRole('button', { name: 'light', exact: true }).click()
   await expect(page).toHaveURL(/q=light/)
 })
 

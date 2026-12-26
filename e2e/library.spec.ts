@@ -30,6 +30,8 @@ test('watchlist, diary and rating stay in the browser', async ({ page }) => {
   await expect(page.getByText('Rated 8 of 10')).toBeVisible()
   await expectSound(page)
 
+  // Also after the "Undo" above, messages go by themselves.
+  await expect(page.getByText('Rated 8 of 10')).toBeHidden({ timeout: 10_000 })
   await page.getByRole('button', { name: /^Seen on/ }).click()
   await expectSound(page)
   await page.keyboard.press('Escape')
