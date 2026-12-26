@@ -6,12 +6,17 @@ import { useNow } from '@/lib/use-now'
 import { m } from '@/paraglide/messages.js'
 import type { AnyTitle } from './title-page'
 
+type Film = Pick<
+  AnyTitle,
+  'title' | 'runtime' | 'availability' | 'backdrop' | 'poster'
+>
+
 /** The moment after choosing: everything but the title goes dark. */
 export function LightsDown({
   film,
   ref,
 }: {
-  film: AnyTitle
+  film: Film
   ref: RefObject<HTMLDialogElement | null>
 }) {
   const now = useNow()
@@ -19,15 +24,12 @@ export function LightsDown({
   return (
     <dialog
       ref={ref}
-      aria-labelledby="lights-down-title"
+      aria-label={film.title}
       className="lights-down m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-film text-white backdrop:bg-transparent"
     >
       <LightsDownArt film={film} />
       <div className="lights-down-text absolute inset-x-0 bottom-0 flex flex-wrap items-end gap-x-12 gap-y-5 px-[clamp(1.25rem,4vw,3.5rem)] pb-[max(2rem,5vh)]">
-        <h2
-          id="lights-down-title"
-          className="flex-[1_1_60%] text-[clamp(3.25rem,min(11vw,20vh),11rem)] leading-[0.86] tracking-[-0.06em]"
-        >
+        <h2 className="flex-[1_1_60%] text-[clamp(3.25rem,min(11vw,20vh),11rem)] leading-[0.86] tracking-[-0.06em]">
           {film.title}
         </h2>
         {(service || film.runtime) && (
@@ -56,7 +58,7 @@ export function LightsDown({
   )
 }
 
-function LightsDownArt({ film }: { film: AnyTitle }) {
+function LightsDownArt({ film }: { film: Film }) {
   const image = film.backdrop ?? film.poster
   if (!image) return null
   return (

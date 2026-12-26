@@ -16,6 +16,7 @@ import { Route as PeopleRouteImport } from './routes/people'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TonightRouteImport } from './routes/tonight'
 import { Route as CollectionIdRouteImport } from './routes/collection.$id'
 import { Route as FilmIdRouteImport } from './routes/film.$id'
 import { Route as LibraryIndexRouteImport } from './routes/library.index'
@@ -71,6 +72,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TonightRoute = TonightRouteImport.update({
+  id: '/tonight',
+  path: '/tonight',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionIdRoute = CollectionIdRouteImport.update({
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tonight': typeof TonightRoute
   '/collection/$id': typeof CollectionIdRoute
   '/film/$id': typeof FilmIdRouteWithChildren
   '/library/data': typeof LibraryDataRoute
@@ -218,6 +225,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tonight': typeof TonightRoute
   '/collection/$id': typeof CollectionIdRoute
   '/library/data': typeof LibraryDataRoute
   '/library/seen': typeof LibrarySeenRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tonight': typeof TonightRoute
   '/collection/$id': typeof CollectionIdRoute
   '/film/$id': typeof FilmIdRouteWithChildren
   '/library/data': typeof LibraryDataRoute
@@ -278,6 +287,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/sitemap.xml'
+    | '/tonight'
     | '/collection/$id'
     | '/film/$id'
     | '/library/data'
@@ -308,6 +318,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/sitemap.xml'
+    | '/tonight'
     | '/collection/$id'
     | '/library/data'
     | '/library/seen'
@@ -335,6 +346,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/sitemap.xml'
+    | '/tonight'
     | '/collection/$id'
     | '/film/$id'
     | '/library/data'
@@ -366,6 +378,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TonightRoute: typeof TonightRoute
   CollectionIdRoute: typeof CollectionIdRoute
   FilmIdRoute: typeof FilmIdRouteWithChildren
   LibraryDataRoute: typeof LibraryDataRoute
@@ -427,6 +440,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tonight': {
+      id: '/tonight'
+      path: '/tonight'
+      fullPath: '/tonight'
+      preLoaderRoute: typeof TonightRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collection/$id': {
@@ -635,6 +655,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TonightRoute: TonightRoute,
   CollectionIdRoute: CollectionIdRoute,
   FilmIdRoute: FilmIdRouteWithChildren,
   LibraryDataRoute: LibraryDataRoute,

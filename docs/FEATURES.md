@@ -16,7 +16,7 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [Library](#library) | 3 | In progress | L-01 to L-04, L-06 to L-11 |
 | [Letterboxd import](#letterboxd-import) | 3 | In progress | L-05 |
 | [Tonight](#tonight) | 4 | In progress | T-01 to T-05, T-07 |
-| [Double bill](#double-bill) | 4 | Planned | T-06 |
+| [Double bill](#double-bill) | 4 | In progress | T-06 |
 | [Rooms](#rooms) | 5 | Planned | R-01 to R-08 |
 | [Six degrees](#six-degrees) | 6 | Planned | X-01 |
 
@@ -70,14 +70,15 @@ Portrait, biography, best-known titles, and all films and shows grouped by role 
 The user gives a start time, the latest end time, their services and a mood. The app answers with three films.
 
 - Each pick fits the time and is on a chosen service in the user's region.
-- Each pick states its reason and when it ends: "1 h 48 min, ends at 22:48, on a service you have."
-- The three differ from each other: not all from one genre and decade.
+- Each pick states its reason, when it ends and the service it is on.
+- The three differ: one loved by many, one recent, one that few have seen; not all from one genre and time.
+- Films already seen are left out, films from the watchlist come first, and "not tonight" hides one for a month.
 - If nothing fits, the app names the condition to relax.
 - Choosing a film starts [lights down](DESIGN.md#lights-down).
 
 ## Double bill
 
-Two films with a break that fit the evening and belong together. The link is stated: same director, a shared actor or a shared theme. The order puts the longer film first unless the user swaps them.
+Two films with a break that fit the evening and belong together. The link is stated: same director, a shared actor or a shared theme. A timetable gives the start of each film, the break and the end. A film page can start a double bill with its film.
 
 ## Library
 

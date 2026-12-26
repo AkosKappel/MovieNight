@@ -10,6 +10,7 @@ const item =
 const links = [
   { to: '/films', label: m.nav_films, icon: 'film' },
   { to: '/tv', label: m.nav_tv, icon: 'tv' },
+  { to: '/tonight', label: m.nav_tonight, icon: 'moon' },
   { to: '/library', label: m.nav_library, icon: 'library' },
   { to: '/search', label: m.nav_search, icon: 'search' },
 ] as const

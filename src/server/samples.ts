@@ -1,4 +1,5 @@
 import { type Filters, genres, type Kind, type SubjectType } from '@/lib/browse'
+import { fitsMood } from '@/lib/moods'
 import { drawPoster, drawStill } from '@/samples/art'
 import below from '@/samples/deep.svg?url'
 import daylight from '@/samples/desert.svg?url'
@@ -606,4 +607,34 @@ export const samples: Source = {
       candidates: matches.slice(0, 5),
     }
   },
+
+  async evening({ minutes, mood, services }) {
+    const pool = catalogue.film.filter(
+      (film) =>
+        (film.runtime ?? 999) <= minutes &&
+        fitsMood(film.genre ? [film.genre] : [], mood) &&
+        (services.length === 0 ||
+          streaming.some(({ id }) => services.includes(id))),
+    )
+    return {
+      pool: pool.map(toCandidate),
+      relax: pool.length > 0 || !mood ? [] : [{ drop: 'mood', total: 20 }],
+    }
+  },
+
+  async seconds(first, { minutes }) {
+    const left = minutes - (find('film', first).runtime ?? 120) - 15
+    const films = catalogue.film
+      .filter((film) => film.id !== first && (film.runtime ?? 999) <= left)
+      .map(toCandidate)
+    return films.length > 0
+      ? [{ link: { type: 'director', name: 'Ines Halvorsen' }, films }]
+      : []
+  },
 }
+
+const toCandidate = (film: Sample) => ({
+  ...toListed(film),
+  genres: film.genre ? [film.genre] : [],
+  votes: film.id % 3 === 0 ? 900 : 5000,
+})

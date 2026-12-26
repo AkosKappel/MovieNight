@@ -82,6 +82,9 @@ Built, in `src/server/titles.functions.ts`. All read-only except `saveSettings`.
 | `getCredits`, `getMedia`, `getReviews`, `getSimilar` | kind, ID | Page data |
 | `getEpisode` | show ID, season, number | Page data |
 | `getFacts` | up to 10 titles | What the library stores of them, or null for one TMDB no longer has |
+| `getEvening` | minutes, mood, whether any service will do | Films to choose from, or which condition to give up |
+| `getSeconds` | the same, first film | Films that share a director, actor or theme with it and fit in after it |
+| `getPicks` | up to 3 films | Length, services and picture |
 | `matchFilms` | up to 10 names with years | The film it surely is, and films to choose from (Letterboxd import) |
 | `getSettings` | | Region and services, and all there are to choose from |
 | `saveSettings` | region, services | Sets the cookies |
@@ -90,8 +93,6 @@ Draft:
 
 | Function | Input | Returns |
 | --- | --- | --- |
-| `getTonight` | time window, region, services, mood, excluded IDs, seed | Three picks with reasons, or what to relax |
-| `getDoubleBill` | the same, optional first film | Two films, the link, the timetable |
 | `createRoom` | region | Room code, host token |
 
 Errors have a code (`not_found`, `rate_limited`, `upstream`, `invalid`); the interface owns the wording.

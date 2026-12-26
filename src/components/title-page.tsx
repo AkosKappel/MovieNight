@@ -163,7 +163,20 @@ export function TitlePage({
             }
           />
           <TitleDetails title={title} />
-          <SimilarTitles titles={title.similar} />
+          <SimilarTitles
+            titles={title.similar}
+            more={
+              isFilm && (
+                <Link
+                  to="/tonight"
+                  search={{ plan: 'double', first: title.id }}
+                  className={textLink}
+                >
+                  {m.double_with_this()}
+                </Link>
+              )
+            }
+          />
         </div>
       </main>
       <div className="bg-film-deep text-white">

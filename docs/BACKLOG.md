@@ -69,7 +69,7 @@ Titles are films and TV shows.
 | L-04 | Export and import as a file | P1 | Done | Versioned JSON, validated; import merges and says what it did. 2026-12-26. |
 | L-05 | Letterboxd import | P1 | Done | Check the real export format first. Match by title and year, let the user settle doubtful matches, stay within TMDB's rate limit, resume after a reload. 2026-12-26. The export's columns are not documented, so they are read by their headings; checked with a file made after the known format, not with a real export. |
 | L-06 | Refresh stored film data | P1 | Done | Keeps to the 6 month limit (DEC-07). 2026-12-26. Also renews upcoming films and running shows every week. |
-| L-07 | Tonight uses the library | P1 | To do | Skips watched films; option to pick only from the watchlist. |
+| L-07 | Tonight uses the library | P1 | Done | Skips watched films; option to pick only from the watchlist. 2026-12-26. |
 | L-08 | Viewing statistics | P3 | To do | Per month, genre, decade and person. |
 | L-09 | Episode tracking | P2 | Done | Mark episodes and seasons as watched, continue with the next one. Was idea I-07. 2026-12-26. |
 | L-10 | Suggestions from the library | P2 | Done | "Because you liked" on the home page, from TMDB's recommendations. 2026-12-26. "Because you liked" on the home page, after the latest title rated 8 or more. |
@@ -79,13 +79,13 @@ Titles are films and TV shows.
 
 | ID | Task | Priority | Status | Notes |
 | --- | --- | --- | --- | --- |
-| T-01 | Mood rules | P1 | To do | Six to eight moods as genre, keyword and length rules in one typed file. Check each by reading its first 40 results. |
-| T-02 | Picker | P1 | To do | Pure function: candidates in, three different picks with reasons out. A seed makes it repeatable. Unit tests. |
-| T-03 | Tonight page | P1 | To do | Start and end time, services, mood. "Ends at 22:48" in the user's time zone, past midnight included. |
-| T-04 | No good match | P1 | To do | Name the condition that excludes the most films and offer to relax it. |
-| T-05 | Lights down | P1 | In progress | The app's signature moment, see [DESIGN.md](DESIGN.md#lights-down). 2026-12-26: works from the film page. Remaining: from Tonight. |
-| T-06 | Double bill | P2 | To do | Two films and a break within the time, joined by a person, director or keyword. At most 50 TMDB calls per request (free plan). |
-| T-07 | Reroll one pick | P2 | To do | Replace a single film, never repeat one already shown. |
+| T-01 | Mood rules | P1 | Done | Six to eight moods as genre, keyword and length rules in one typed file. Check each by reading its first 40 results. 2026-12-26. Eight moods in `src/lib/moods.ts`. |
+| T-02 | Picker | P1 | Done | Pure function: candidates in, three different picks with reasons out. A seed makes it repeatable. Unit tests. 2026-12-26. `src/lib/picker.ts`, in the browser, because only the browser knows what was seen. |
+| T-03 | Tonight page | P1 | Done | Start and end time, services, mood. "Ends at 22:48" in the user's time zone, past midnight included. 2026-12-26. |
+| T-04 | No good match | P1 | Done | Name the condition that excludes the most films and offer to relax it. 2026-12-26. |
+| T-05 | Lights down | P1 | Done | The app's signature moment, see [DESIGN.md](DESIGN.md#lights-down). 2026-12-26: works from the film page. Remaining: from Tonight. 2026-12-26. |
+| T-06 | Double bill | P2 | Done | Two films and a break within the time, joined by a person, director or keyword. At most 50 TMDB calls per request (free plan). 2026-12-26. Six TMDB requests at most for a second film. |
+| T-07 | Reroll one pick | P2 | Done | Replace a single film, never repeat one already shown. 2026-12-26. |
 
 ## Phase 5: Rooms
 
@@ -120,4 +120,3 @@ Titles are films and TV shows.
 | I-03 | Room shown on a TV | A large read-only view of the room for the shared screen. |
 | I-04 | Marathon planner | A film series over an evening or weekend, with breaks. |
 | I-05 | Browse by poster colour | Depends on F-07 and needs stored colours, which count as cached TMDB data. |
-| I-06 | "Not tonight" list | Hide a film for a month without marking it watched. |

@@ -9,6 +9,7 @@ import {
   subjectOf,
   tvFilters,
 } from '@/lib/browse'
+import { eveningFilters } from '@/lib/evening'
 import { readSettings, settings, writeSettings } from './settings'
 import { getSource, type Source } from './source'
 import { TmdbError } from './tmdb/client'
@@ -139,6 +140,65 @@ export const getHome = createServerFn({ method: 'GET' }).handler(async () => {
     services,
   }
 })
+
+const evening = eveningFilters.extend({
+  minutes: z.number().int().min(1).max(1440),
+})
+const toFilters = (data: z.output<typeof evening>, services: number[]) => ({
+  // Fewer different questions to TMDB, so more of them are answered from the cache.
+  minutes: Math.floor(data.minutes / 5) * 5,
+  mood: data.mood,
+  services: data.anywhere ? [] : services,
+})
+
+/** Films to choose from tonight. The browser picks, because it knows what was seen. */
+export const getEvening = createServerFn({ method: 'GET' })
+  .validator(evening)
+  .handler(async ({ data }) => {
+    const { region, services } = readSettings()
+    const answer = await (await getSource()).evening(
+      toFilters(data, services),
+      region,
+    )
+    return { ...answer, hasServices: services.length > 0 }
+  })
+
+/** Second films for a double bill, by what they share with the first. */
+export const getSeconds = createServerFn({ method: 'GET' })
+  .validator(evening.extend({ first: id }))
+  .handler(async ({ data }) => {
+    const { region, services } = readSettings()
+    return find((source) =>
+      source.seconds(data.first, toFilters(data, services), region),
+    )
+  })
+
+/** What the evening shows of the films it suggests. */
+export const getPicks = createServerFn({ method: 'GET' })
+  .validator(z.array(id).min(1).max(3))
+  .handler(async ({ data }) => {
+    const source = await getSource()
+    const { region, services } = readSettings()
+    const films = await Promise.all(
+      data.map((film) => source.film(film, region)),
+    )
+    return films.map((film) => ({
+      id: film.id,
+      kind: film.kind,
+      title: film.title,
+      year: film.year,
+      rating: film.rating,
+      poster: film.poster,
+      backdrop: film.backdrop,
+      overview: film.overview,
+      runtime: film.runtime,
+      availability: film.availability,
+      /** The visitor's own service, if it is on one. */
+      service:
+        film.availability?.stream.find(({ id }) => services.includes(id))
+          ?.name ?? null,
+    }))
+  })
 
 /** For the library in the browser: ten requests to TMDB at most. */
 export const getFacts = createServerFn({ method: 'POST' })

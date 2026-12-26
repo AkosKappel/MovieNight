@@ -158,13 +158,22 @@ function Services({
   )
 }
 
-export function SimilarTitles({ titles }: { titles: ListedTitle[] }) {
+export function SimilarTitles({
+  titles,
+  more,
+}: {
+  titles: ListedTitle[]
+  more?: ReactNode
+}) {
   if (titles.length === 0) return null
   return (
     <section aria-labelledby="similar" className="grid gap-6 gutter">
-      <h2 id="similar" className={sectionHeading}>
-        {m.similar_heading()}
-      </h2>
+      <div className="flex flex-wrap items-end justify-between gap-x-8">
+        <h2 id="similar" className={sectionHeading}>
+          {m.similar_heading()}
+        </h2>
+        {more}
+      </div>
       <ul className={cardGrid}>
         {titles.map((title) => (
           <li key={title.id}>
