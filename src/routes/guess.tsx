@@ -24,6 +24,7 @@ import { filmOf, type Guess, gameOf, marksOf, TRIES } from '@/lib/guess'
 import { pageHead } from '@/lib/head'
 import { imageUrl } from '@/lib/image'
 import { canShare, share } from '@/lib/share'
+import { useNow } from '@/lib/use-now'
 import { today } from '@/library/library'
 import { m } from '@/paraglide/messages.js'
 import { getRiddle, searchAll } from '@/server/titles.functions'
@@ -43,13 +44,13 @@ export const Route = createFileRoute('/guess')({
 
 function GuessPage() {
   // The visitor's day, which the server does not know.
-  const [day, setDay] = useState<string>()
+  const day = useNow() && today()
   const [film, setFilm] = useState<Riddle>()
   const [failed, setFailed] = useState(false)
-  useEffect(() => setDay(today()), [])
   useEffect(() => {
     if (!day || failed) return
     let current = true
+    setFilm(undefined)
     getRiddle({ data: filmOf(day) }).then(
       (answer) => current && setFilm(answer),
       () => current && setFailed(true),
@@ -91,7 +92,7 @@ function GuessPage() {
             </button>
           </div>
         ) : day && film ? (
-          <Game day={day} film={film} />
+          <Game key={day} day={day} film={film} />
         ) : (
           <div role="status" className="grid gap-x-8 lg:grid-cols-[3fr_2fr]">
             <span className="sr-only">{m.loading()}</span>

@@ -612,7 +612,7 @@
   "evening_all_seen": "You have seen everything that fits. Change the time or the mood.",
   "evening_too_short": "That is too short for a film. Give it at least an hour.",
   "evening_none": "Nothing fits all of this. One change would help:",
-  "evening_watchlist_none": "Nothing on your watchlist fits this evening. Allow more time or another mood.",
+  "evening_watchlist_none": "Nothing on your watchlist fits this evening. Allow more time, another mood or every service.",
   "relax_mood": "Any mood ({count})",
   "relax_services": "Any service ({count})",
   "relax_time": "More time ({count})",

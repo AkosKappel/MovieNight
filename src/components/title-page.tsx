@@ -4,6 +4,7 @@ import { type ReactNode, useRef } from 'react'
 import { genres } from '@/lib/browse'
 import { formatEnd, formatRating, formatRuntime } from '@/lib/format'
 import { useNow } from '@/lib/use-now'
+import { airedIn } from '@/library/episodes'
 import { keyOf } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 import type { Film } from '@/server/tmdb/film'
@@ -73,7 +74,14 @@ export function TitlePage({
             </p>
             <YourTitle
               title={title}
-              seasons={title.kind === 'tv' ? title.seasons : undefined}
+              seasons={
+                title.kind === 'tv'
+                  ? title.seasons.map((season) => ({
+                      number: season.number,
+                      episodes: airedIn(season, title.lastAired),
+                    }))
+                  : undefined
+              }
             >
               <button
                 type="button"

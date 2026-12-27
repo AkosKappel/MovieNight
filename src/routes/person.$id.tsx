@@ -18,13 +18,13 @@ import {
 } from '@/components/title-link'
 import { Fact } from '@/components/title-page'
 import { sectionHeading, textLink } from '@/components/title-sections'
-import { formatDate } from '@/lib/format'
+import { ageAt, formatDate } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import { imageUrl } from '@/lib/image'
 import { idParams, requireId } from '@/lib/params'
 import { useNow } from '@/lib/use-now'
 import { hasSeen } from '@/library/faces'
-import { useLibrary } from '@/library/library'
+import { today, useLibrary } from '@/library/library'
 import { keyOf } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 import { getPerson } from '@/server/titles.functions'
@@ -97,7 +97,7 @@ function PersonPage() {
                   {person.born
                     ? m.person_age_died({
                         date: formatDate(person.died),
-                        count: ageAt(person.born, new Date(person.died)),
+                        count: ageAt(person.born, person.died),
                       })
                     : formatDate(person.died)}
                 </Fact>
@@ -160,20 +160,12 @@ function PersonPage() {
   )
 }
 
-const ageAt = (born: string, day: Date) => {
-  const birth = new Date(born)
-  const hadBirthday =
-    day.getMonth() > birth.getMonth() ||
-    (day.getMonth() === birth.getMonth() && day.getDate() >= birth.getDate())
-  return day.getFullYear() - birth.getFullYear() - (hadBirthday ? 0 : 1)
-}
-
 /** With the age, once the browser says what day it is. */
 function Born({ born, died }: { born: string; died: string | null }) {
   const now = useNow()
   const date = formatDate(born)
   return now && !died
-    ? m.person_age_born({ date, count: ageAt(born, now) })
+    ? m.person_age_born({ date, count: ageAt(born, today()) })
     : date
 }
 

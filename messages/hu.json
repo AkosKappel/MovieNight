@@ -605,7 +605,7 @@
   "evening_all_seen": "Mindent látott már, ami belefér. Módosítsa az időt vagy a hangulatot.",
   "evening_too_short": "Ez túl rövid egy filmhez. Szánjon rá legalább egy órát.",
   "evening_none": "Semmi sem felel meg mindennek. Egy változtatás segítene:",
-  "evening_watchlist_none": "A megnézendők közül semmi sem illik ehhez az estéhez. Adjon több időt, vagy válasszon más hangulatot.",
+  "evening_watchlist_none": "A megnézendők közül semmi sem illik ehhez az estéhez. Adjon több időt, vagy válasszon más hangulatot vagy minden szolgáltatást.",
   "relax_mood": "Bármilyen hangulat ({count})",
   "relax_services": "Bármely szolgáltató ({count})",
   "relax_time": "Több idő ({count})",

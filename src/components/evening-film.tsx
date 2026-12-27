@@ -15,14 +15,19 @@ import { TitleLink } from './title-link'
 
 export type EveningDetails = Awaited<ReturnType<typeof getPicks>>[number]
 
+const RETRY_MS = 4_000
+
 /** Length, services and picture of what is shown, fetched once for each. */
 export function useDetails(ids: number[], kind: Kind = 'film') {
   const [details, setDetails] = useState(new Map<number, EveningDetails>())
+  const [attempt, setAttempt] = useState(0)
   const missing = ids.filter((id) => !details.has(id))
   const wanted = missing.join()
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` asks again
   useEffect(() => {
     if (!wanted) return
     let current = true
+    let retry: ReturnType<typeof setTimeout>
     getPicks({ data: { kind, ids: wanted.split(',').map(Number) } }).then(
       (films) => {
         if (!current) return
@@ -31,13 +36,17 @@ export function useDetails(ids: number[], kind: Kind = 'film') {
             new Map([...known, ...films.map((f) => [f.id, f] as const)]),
         )
       },
-      // The suggestion stands without them.
-      () => {},
+      // A vote and a double bill cannot go on without them.
+      () => {
+        if (current)
+          retry = setTimeout(() => setAttempt((n) => n + 1), RETRY_MS)
+      },
     )
     return () => {
       current = false
+      clearTimeout(retry)
     }
-  }, [wanted, kind])
+  }, [wanted, kind, attempt])
   return details
 }
 

@@ -623,7 +623,7 @@
   "evening_all_seen": "Všetko, čo sa hodí, ste už videli. Zmeňte čas alebo náladu.",
   "evening_too_short": "Na film je to príliš krátke. Vyhraďte si aspoň hodinu.",
   "evening_none": "Nič nespĺňa všetko naraz. Pomohla by jedna zmena:",
-  "evening_watchlist_none": "Nič z toho, čo chcete vidieť, sa do tohto večera nehodí. Skúste viac času alebo inú náladu.",
+  "evening_watchlist_none": "Nič z toho, čo chcete vidieť, sa do tohto večera nehodí. Skúste viac času, inú náladu alebo všetky služby.",
   "relax_mood": "Akákoľvek nálada ({count})",
   "relax_services": "Akákoľvek služba ({count})",
   "relax_time": "Viac času ({count})",
@@ -1045,7 +1045,8 @@
       "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "za jeden deň",
-        "countPlural=*": "za {number} dni"
+        "countPlural=few": "za {number} dni",
+        "countPlural=*": "za {number} dní"
       }
     }
   ],

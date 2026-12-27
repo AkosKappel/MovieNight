@@ -16,6 +16,7 @@ import { filmsIn, puzzleOf, type Step } from '@/lib/degrees'
 import { formatDate, plain } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import { canShare, share } from '@/lib/share'
+import { useNow } from '@/lib/use-now'
 import { today } from '@/library/library'
 import { m } from '@/paraglide/messages.js'
 import { getStep } from '@/server/titles.functions'
@@ -31,8 +32,7 @@ export const Route = createFileRoute('/degrees')({
 
 function DegreesPage() {
   // The visitor's day, which the server does not know.
-  const [day, setDay] = useState<string>()
-  useEffect(() => setDay(today()), [])
+  const day = useNow() && today()
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />

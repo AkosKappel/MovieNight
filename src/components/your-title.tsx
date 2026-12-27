@@ -35,7 +35,8 @@ export function YourTitle({
   children,
 }: {
   title: ListedTitle
-  seasons?: Show['seasons']
+  /** With the episodes shown so far. */
+  seasons?: { number: number; episodes: number }[]
   /** Stands first in the row of buttons. */
   children: ReactNode
 }) {
@@ -165,6 +166,8 @@ function ViewingRow({ viewing }: { viewing: Viewing }) {
         className={quiet}
       />
       <textarea
+        // Undo brings back another text.
+        key={viewing.note}
         aria-label={m.viewing_note()}
         placeholder={m.viewing_note()}
         rows={1}

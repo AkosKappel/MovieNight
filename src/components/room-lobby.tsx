@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { renderSVG } from 'uqr'
 
 import { genreList } from '@/lib/browse'
@@ -39,9 +40,20 @@ export function RoomLobby({
   const { you, people, together } = room
   const isHost = room.host === you.seat
   const host = people.find(({ seat }) => seat === room.host)?.name ?? ''
-  const change = (changes: Partial<Preferences>) => {
+  // What was sent and not yet answered, so that quick taps add up.
+  const sent = useRef<Preferences>(undefined)
+  useEffect(() => {
     const { services, end, vetoes } = you
-    send({ type: 'preferences', services, end, vetoes, ...changes })
+    const known = JSON.stringify({ services, end, vetoes })
+    if (!connected || JSON.stringify(sent.current) === known) {
+      sent.current = undefined
+    }
+  }, [you, connected])
+  const change = (work: (wishes: Preferences) => Partial<Preferences>) => {
+    const { services, end, vetoes } = sent.current ?? you
+    const wishes = { services, end, vetoes }
+    sent.current = { ...wishes, ...work(wishes) }
+    send({ type: 'preferences', ...sent.current })
   }
   const toggled = (list: number[], id: number) =>
     list.includes(id) ? list.filter((one) => one !== id) : [...list, id]
@@ -126,7 +138,7 @@ export function RoomLobby({
               value={you.end ? toClockValue(you.end) : ''}
               none={m.room_no_limit()}
               onChange={(value) =>
-                change({ end: value ? nextTime(value) : null })
+                change(() => ({ end: value ? nextTime(value) : null }))
               }
             />
           </div>
@@ -138,7 +150,9 @@ export function RoomLobby({
               <Toggle
                 key={id}
                 on={you.vetoes.includes(id)}
-                onClick={() => change({ vetoes: toggled(you.vetoes, id) })}
+                onClick={() =>
+                  change(({ vetoes }) => ({ vetoes: toggled(vetoes, id) }))
+                }
               >
                 {name}
               </Toggle>
@@ -153,7 +167,11 @@ export function RoomLobby({
               <Toggle
                 key={id}
                 on={you.services.includes(id)}
-                onClick={() => change({ services: toggled(you.services, id) })}
+                onClick={() =>
+                  change(({ services }) => ({
+                    services: toggled(services, id),
+                  }))
+                }
               >
                 {logo && (
                   <img

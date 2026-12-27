@@ -77,7 +77,13 @@ const showResponse = z.object({
   in_production: z.boolean(),
   episode_run_time: z.array(z.number()),
   number_of_episodes: z.number().nullable(),
-  last_episode_to_air: z.object({ runtime: z.number().nullish() }).nullable(),
+  last_episode_to_air: z
+    .object({
+      runtime: z.number().nullish(),
+      season_number: z.number(),
+      episode_number: z.number(),
+    })
+    .nullable(),
   next_episode_to_air: z
     .object({
       name: z.string(),
@@ -122,6 +128,7 @@ export async function fetchShow(id: number, region: string, session: Session) {
     cacheSeconds: DAY,
     session,
   })
+  const last = show.last_episode_to_air
   const next = show.next_episode_to_air
   const similar = await readable(
     show.recommendations.results.slice(0, SIMILAR_SHOWN),
@@ -147,9 +154,12 @@ export async function fetchShow(id: number, region: string, session: Session) {
     endYear: show.in_production ? null : yearOf(show.last_air_date),
     inProduction: show.in_production,
     /** The length of one episode. */
-    runtime:
-      show.episode_run_time[0] || show.last_episode_to_air?.runtime || null,
+    runtime: show.episode_run_time[0] || last?.runtime || null,
     episodes: show.number_of_episodes || null,
+    lastAired: last && {
+      season: last.season_number,
+      number: last.episode_number,
+    },
     nextEpisode: next && {
       name: next.name,
       date: next.air_date,

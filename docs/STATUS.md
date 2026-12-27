@@ -6,7 +6,7 @@
 
 ## Next step
 
-The owner looks at the live app and picks from the [ideas](BACKLOG.md#ideas). Then the case study (X-05).
+The owner looks at the live app and picks from the [ideas](BACKLOG.md#ideas). The case study (X-05) is written in the portfolio repository.
 
 ## Waiting for the owner
 
@@ -16,6 +16,7 @@ The owner looks at the live app and picks from the [ideas](BACKLOG.md#ideas). Th
 
 ## Done so far
 
+- 2026-12-27: review of the whole app ([BUG-004 to BUG-009](BUGS.md)), descriptions for search engines, monitoring, case study.
 - 2026-12-26: phase 9: episodes in Tonight, marathons, Like this but, Two at once, world map, year in review.
 - 2026-12-26: phase 8: suggestions, known faces, progress, streaming news, Coming up, Guess the film, seasonal panels.
 - 2026-12-26: phase 7: navigation, command palette, endless lists, pickers, dialogs, motion, drawn pages for errors, documentation that stands alone.

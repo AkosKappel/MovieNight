@@ -42,6 +42,18 @@ export function staleKeys(library: Library, locale: string, now: number) {
   })
 }
 
+/**
+ * TMDB's data is kept only for what the user keeps. Once per visit, when nothing waits to
+ * be undone; a running import still needs its films.
+ */
+export const dropUnused = () =>
+  db.transaction('rw', db.tables, async () => {
+    if ((await db.jobs.count()) > 0) return
+    const used = usedKeys(await readLibrary())
+    await db.titles.filter(({ key }) => !used.has(key)).delete()
+  })
+let swept = false
+
 let running = false
 /** After a failure nothing is asked until the app is opened again or is back online. */
 let paused = false
@@ -56,6 +68,8 @@ export async function refresh(locale: string) {
   if (running || paused) return
   running = true
   try {
+    if (!swept) await dropUnused()
+    swept = true
     while (true) {
       const stale = staleKeys(await readLibrary(), locale, Date.now())
       if (stale.length === 0) return

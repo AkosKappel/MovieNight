@@ -74,7 +74,9 @@ test('any of the chosen services will do, in the region of the visitor', () => {
 })
 
 test('leaves films of unknown length out of the short ones', () => {
-  expect(discoverParams('film', { length: 'short' }, 'SK')).toMatchObject({
+  expect(
+    discoverParams('film', { length: 'short' }, 'SK', today),
+  ).toMatchObject({
     'with_runtime.gte': '1',
     'with_runtime.lte': '89',
   })

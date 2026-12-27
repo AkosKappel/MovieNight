@@ -80,7 +80,7 @@ Dexie on IndexedDB, in `src/library/`. A key is the kind and TMDB ID, such as `f
 | `jobs` | name | An unfinished Letterboxd import |
 
 - `titles` is a copy of TMDB data and may be deleted and fetched again at any time. The other tables belong to the user.
-- A title saved from a card starts with what the card shows. `refresh.ts` fetches the rest, ten titles per request, and renews copies after 5 months, after a change of language, and every 3 days for the watchlist and what is still to come. A new country empties the services. A copy that cannot be renewed is deleted after 6 months; the user's own data stays.
+- A title saved from a card starts with what the card shows. `refresh.ts` fetches the rest, ten titles per request, and renews copies after 5 months, after a change of language, and every 3 days for the watchlist and what is still to come. A new country empties the services. A copy that cannot be renewed is deleted after 6 months, and one of a title no longer kept at the next visit; the user's own data stays.
 - Every write goes through `db.ts`, and its result takes the change back. That is what "Undo" calls.
 - The database code loads after the page. `useLibrary()` gives components the whole library and updates in every open tab.
 

@@ -113,7 +113,9 @@ function pagesOf(story: YearStory, year: number): Page[] {
     },
     month && {
       id: 'month',
-      figure: capitalize(formatMonth(month.period).replace(/\W*\d{4}\W*/, '')),
+      figure: capitalize(
+        formatMonth(month.period).replace(/[\s.]*\d{4}[\s.]*/, ''),
+      ),
       label: m.year_month(),
       lines: [
         m.count_viewings({ count: month.count }),

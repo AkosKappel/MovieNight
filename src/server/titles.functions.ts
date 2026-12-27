@@ -201,7 +201,7 @@ export const getEvening = createServerFn({ method: 'GET' })
       toFilters(data, services),
       region,
     )
-    return { ...answer, hasServices: services.length > 0 }
+    return { ...answer, services }
   })
 
 /** Second films for a double bill, by what they share with the first. */
@@ -238,14 +238,24 @@ export const getPicks = createServerFn({ method: 'GET' })
   .handler(async ({ data: { kind, ids } }) => {
     const source = await getSource()
     const { region, services } = readSettings()
-    const films = await Promise.all(
-      ids.map((id) =>
-        kind === 'film' ? source.film(id, region) : source.show(id, region),
-      ),
+    const found = await Promise.all(
+      ids.map(async (id) => {
+        try {
+          return await (kind === 'film'
+            ? source.film(id, region)
+            : source.show(id, region))
+        } catch (error) {
+          // One that TMDB no longer has must not cost the others.
+          if (error instanceof TmdbError && error.code === 'not_found')
+            return []
+          throw error
+        }
+      }),
     )
+    const films = found.flat()
     // TMDB names only the length of the latest episode, often a long finale.
     const episodes = await Promise.all(
-      kind === 'tv' ? ids.map((id) => usualLength(source, id)) : [],
+      kind === 'tv' ? films.map(({ id }) => usualLength(source, id)) : [],
     )
     return films.map((film, i) => ({
       id: film.id,

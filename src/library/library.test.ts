@@ -19,7 +19,7 @@ import {
 import { progressOf } from './episodes'
 import { parseCsv, readExport } from './letterboxd'
 import { type ImportJob, toLibrary } from './letterboxd-import'
-import { staleKeys, storeFacts } from './refresh'
+import { dropUnused, staleKeys, storeFacts } from './refresh'
 import { merge, parseBackup, toBackup } from './transfer'
 
 const film = (id: number, title = `Film ${id}`) => ({
@@ -59,6 +59,40 @@ test('a show seen to the end has all its episodes seen', async () => {
   await setEpisodesSeen(show, 1, [2], false)
   const { episodes } = await readLibrary()
   expect(episodes.get('tv-1')?.seasons).toEqual({ 1: [1] })
+})
+
+test('seeing a show again keeps its specials and skips what has not been shown', async () => {
+  await setEpisodesSeen(show, 0, [1], true)
+  await addViewing(show, null, [
+    { number: 1, episodes: 2 },
+    { number: 2, episodes: 0 },
+  ])
+  const { episodes } = await readLibrary()
+  expect(episodes.get('tv-1')?.seasons).toEqual({ 0: [1], 1: [1, 2] })
+})
+
+test('copies of titles nobody keeps are dropped, but not during an import', async () => {
+  await setWatchlisted(film(1), true)
+  await setWatchlisted(film(2), true)
+  await setWatchlisted(film(2), false)
+  await db.jobs.add({ id: 'letterboxd' } as ImportJob)
+  await dropUnused()
+  expect(await db.titles.count()).toBe(2)
+  await db.jobs.clear()
+  await dropUnused()
+  expect(await db.titles.toCollection().primaryKeys()).toEqual(['film-1'])
+})
+
+test('a copy keeps long notes and collections of the same name', async () => {
+  await addViewing(film(1), '2026-01-02')
+  await db.viewings.toCollection().modify({ note: 'x'.repeat(12_000) })
+  await createCollection('Best', film(1))
+  await createCollection('Best', film(2))
+  const copy = parseBackup(JSON.stringify(toBackup(await readLibrary())))
+  if (!copy) throw new Error('The copy cannot be read')
+  await deleteLibrary()
+  await merge(copy)
+  expect((await readLibrary()).collections).toHaveLength(2)
 })
 
 test('a collection keeps its order', async () => {
@@ -169,7 +203,7 @@ test('imports a Letterboxd export', async () => {
       'diary.csv':
         'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2024-01-03,Glasshouse,2022,x,4.5,,,2024-01-02\n',
       'reviews.csv':
-        'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Review,Tags,Watched Date\n2024-01-03,Glasshouse,2022,x,4.5,,"Good, <i>really</i>",,2024-01-02\n',
+        'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Review,Tags,Watched Date\n2024-01-03,Glasshouse,2022,x,4.5,,"Good, <i>really</i>",,2024-01-02\n2024-01-03,Tin Orchestra,2017,x,,,Loud,,\n',
       'ratings.csv':
         'Date,Name,Year,Letterboxd URI,Rating\n2024-01-03,Glasshouse,2022,x,4.5\n',
       'lists/rainy-days.csv':
@@ -193,7 +227,7 @@ test('imports a Letterboxd export', async () => {
     ],
     viewings: [
       { key: 'film-2', date: '2024-01-02', note: 'Good, really' },
-      { key: 'film-3', date: null },
+      { key: 'film-3', date: null, note: 'Loud' },
     ],
     collections: [{ name: 'Rainy days', titles: ['film-3'] }],
   })

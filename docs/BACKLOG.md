@@ -44,7 +44,7 @@ Titles are films and TV shows.
 | S-04 | People pages | 🔴 P1 | ✅ Done | Portrait, biography, films and shows by role and year. 2026-12-26. |
 | S-05 | Home page | 🔴 P1 | ✅ Done | Leads into the catalogue: trending, in cinemas, on TV, top rated, genres. 2026-12-26: interim page with three trending films. 2026-12-26: the full page replaced it. |
 | S-06 | Poster moves into the title page | 🟠 P2 | ✅ Done | From every list, not only the home page. View transition, off with reduced motion. 2026-12-26. The clicked poster gets the transition's name; only page changes are animated. |
-| S-07 | Metadata, sitemap and canonical links | 🟠 P2 | ✅ Done | Title and description per page; filtered views are not indexed. 2026-12-26. Canonical address, preview tags, structured data and a sitemap with the most sought titles. Lists narrowed by further filters are not indexed. |
+| S-07 | Metadata, sitemap and canonical links | 🟠 P2 | ✅ Done | Title and description per page; filtered views are not indexed. 2026-12-26. Canonical address, preview tags, structured data and a sitemap with the most sought titles. Lists narrowed by further filters are not indexed. 2026-12-27: a description on every page. |
 | S-08 | Lists | 🔴 P1 | ✅ Done | Films: popular, top rated, in cinemas, upcoming. TV: popular, top rated, on air this week ([DEC-14](DECISIONS.md#dec-14-lists-are-filtered-views)). 2026-12-26. |
 | S-09 | TV show, season and episode pages | 🔴 P1 | ✅ Done | Show page like the film page, plus seasons. Episodes are listed on the season page. 2026-12-26. |
 | S-10 | Full cast and crew | 🔴 P1 | ✅ Done | Own page per title, crew by department. 2026-12-26. |
@@ -113,7 +113,7 @@ Titles are films and TV shows.
 | X-02 | Share images | 🟠 P2 | ✅ Done | Film, double bill and match. Check the CPU limit first. 2026-12-26. Drawn in the browser, so no server CPU time. |
 | X-03 | Release calendar | 🔵 P3 | ✅ Done | Watchlist release dates for the user's region as an `.ics` file. 2026-12-26. |
 | X-04 | Installable app with an offline library | 🔵 P3 | ✅ Done | 2026-12-26. Hand-written service worker; the library and visited pages open without a connection. |
-| X-05 | README screenshots and case study | 🔴 P1 | 🚧 In progress | Lead with the problem. 2026-12-26: README done with invented titles; the case study follows the deployment. |
+| X-05 | README screenshots and case study | 🔴 P1 | ✅ Done | Lead with the problem. 2026-12-26: README with invented titles. 2026-12-27: the project page in the owner's portfolio. |
 | X-06 | Final accessibility and performance pass | 🔴 P1 | ✅ Done | Against the quality bar in [SPEC.md](SPEC.md#quality-bar). 2026-12-26. Axe on every page in light and dark, keyboard, layout shift below 0.05. Lighthouse follows with the first CI run. |
 | X-07 | End-to-end tests | 🔴 P1 | ✅ Done | Playwright with axe against a build with invented titles; tests never call TMDB. 2026-12-26. e2e/, on desktop and mobile. |
 

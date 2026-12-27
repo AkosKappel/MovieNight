@@ -314,7 +314,7 @@ const ferryStreet = {
   in_production: false,
   episode_run_time: [],
   number_of_episodes: 24,
-  last_episode_to_air: { runtime: 52 },
+  last_episode_to_air: { runtime: 52, season_number: 1, episode_number: 8 },
   next_episode_to_air: null,
   poster_path: '/show.jpg',
   vote_average: 8,

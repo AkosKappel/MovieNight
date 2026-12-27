@@ -115,3 +115,9 @@ export function formatDaysUntil(day: string, today: string) {
         : format.format(Math.round(days / 365), 'year'),
   )
 }
+
+/** Full years between two days such as "1950-12-28". */
+export const ageAt = (born: string, day: string) =>
+  Number(day.slice(0, 4)) -
+  Number(born.slice(0, 4)) -
+  (day.slice(5) < born.slice(5) ? 1 : 0)

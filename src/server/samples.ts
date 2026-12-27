@@ -321,6 +321,7 @@ export const samples: Source = {
       endYear: running || !show.year ? null : show.year + 3,
       inProduction: running,
       episodes: isBare(show) ? null : 26,
+      lastAired: isBare(show) ? null : { season: 2, number: 8 },
       nextEpisode:
         running && !isBare(show)
           ? { name: 'Low Water', date: '2027-01-08', season: 3, number: 3 }

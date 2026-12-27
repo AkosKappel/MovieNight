@@ -95,7 +95,7 @@ Built, in `src/server/titles.functions.ts`. All read-only except `saveSettings`.
 | `getStep` | person or film | Its name and picture, and the films or people it leads to |
 | `createRoom` | none | Code of a new room |
 | `getRoom` | code | Services to choose from, or nothing if there is no such room |
-| `matchFilms` | up to 10 names with years | The film it surely is, and films to choose from (Letterboxd import) |
+| `matchFilms` | up to 10 names with years | The film it surely is, and films to choose from (Letterboxd import). `null` over 60 calls a minute: ask again later |
 | `getSettings` | | Region and services, and all there are to choose from |
 | `saveSettings` | region, services | Sets the cookies |
 

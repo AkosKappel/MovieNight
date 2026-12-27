@@ -18,7 +18,9 @@ test('describes a page on one line, and never leaves it without a text', () => {
 test('keeps a page without reviews out of search engines', () => {
   const noindex = { name: 'robots', content: 'noindex' }
   const head = (reviews: unknown[]) =>
-    subpageHead({ ...film, reviews }, 'Reviews', 'reviews')
+    subpageHead({ ...film, reviews }, 'Reviews', 'reviews') as ReturnType<
+      typeof pageHead
+    >
   expect(head([]).meta).toContainEqual(noindex)
   expect(head([{}]).meta).not.toContainEqual(noindex)
   expect(head([{}]).links).toEqual([

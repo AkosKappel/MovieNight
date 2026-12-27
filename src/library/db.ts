@@ -132,7 +132,7 @@ export const hideUntil = (title: ListedTitle, day: string) =>
     await updateEntry(keyOf(title), { hiddenUntil: day })
   })
 
-/** What was seen leaves the watchlist. A show seen to the end has all its episodes seen. */
+/** What was seen leaves the watchlist. Of a show, every episode shown so far is seen. */
 export const addViewing = (
   title: ListedTitle,
   date: string | null,
@@ -144,13 +144,18 @@ export const addViewing = (
     await db.viewings.add({ id: crypto.randomUUID(), key, date, note: '' })
     await updateEntry(key, { watchlistedAt: undefined })
     // Season 0 holds the specials.
-    const regular = seasons.filter(({ number }) => number > 0)
+    const regular = seasons.filter(
+      ({ number, episodes }) => number > 0 && episodes > 0,
+    )
     if (regular.length > 0) {
       await db.episodes.put({
         key,
-        seasons: Object.fromEntries(
-          regular.map(({ number, episodes }) => [number, upTo(episodes)]),
-        ),
+        seasons: {
+          ...(await db.episodes.get(key))?.seasons,
+          ...Object.fromEntries(
+            regular.map(({ number, episodes }) => [number, upTo(episodes)]),
+          ),
+        },
         updatedAt: new Date().toISOString(),
       })
     }

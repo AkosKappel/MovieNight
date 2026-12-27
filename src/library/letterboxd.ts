@@ -58,7 +58,12 @@ export function toExport(files: Map<string, string>): LetterboxdExport {
       ...table('watched.csv')
         .map(film)
         .filter((one) => !inDiary.has(filmName(one)))
-        .map((one) => ({ ...one, date: null, note: '' })),
+        .map((one) => ({
+          ...one,
+          date: null,
+          // A review without a day is kept under an empty one.
+          note: plainText(reviews.get(`${filmName(one)} `) ?? ''),
+        })),
     ],
     ratings: table('ratings.csv').flatMap((row) => {
       const rating = Math.round(Number(row.Rating) * 2)

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { m } from '@/paraglide/messages.js'
 import { getLocale } from '@/paraglide/runtime.js'
 import type { Undo } from './db'
-import { notify } from './notices'
+import { dismiss, notify } from './notices'
 import type { Library } from './types'
 
 /** Undefined until it is read, null when the browser refuses to store anything. */
@@ -57,6 +57,9 @@ export async function edit(
     const undo = await work(await import('./db'))
     if (message) {
       notify(message, typeof undo === 'function' ? (undo as Undo) : undefined)
+    } else {
+      // An older "Undo" would take this change back as well.
+      dismiss()
     }
     // Asks the browser not to clear the library when space runs short.
     if (!(await navigator.storage?.persisted?.())) {

@@ -85,6 +85,8 @@ export function RoomVote({ room, send, connected }: RoomProps) {
   return (
     <Ballot
       film={details.get(film)}
+      // TMDB no longer has it, else it would have come with the others.
+      gone={details.size > 0 && !details.has(film)}
       place={at + 1}
       total={films.length}
       onVote={(yes) => vote(film, yes)}
@@ -95,12 +97,14 @@ export function RoomVote({ room, send, connected }: RoomProps) {
 
 function Ballot({
   film,
+  gone,
   place,
   total,
   onVote,
   onBack,
 }: {
   film: EveningDetails | undefined
+  gone: boolean
   place: number
   total: number
   onVote: (yes: boolean) => void
@@ -113,7 +117,7 @@ function Ballot({
     const distance = event.clientX - start.current
     start.current = undefined
     setDrag(0)
-    if (Math.abs(distance) > SWIPE) onVote(distance > 0)
+    if (film && Math.abs(distance) > SWIPE) onVote(distance > 0)
   }
   const facts = [film?.year, film?.runtime && formatRuntime(film.runtime)]
   return (
@@ -175,7 +179,7 @@ function Ballot({
             <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-6 sm:max-w-lg">
               <button
                 type="button"
-                disabled={!film}
+                disabled={!film && !gone}
                 onClick={() => onVote(false)}
                 className={`${filmButton} flex min-h-18! items-center justify-center gap-2.5 text-xl`}
               >

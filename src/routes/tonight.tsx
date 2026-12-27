@@ -68,7 +68,8 @@ export const Route = createFileRoute('/tonight')({
 function TonightPage() {
   const search = Route.useSearch()
   const { mood, anywhere, saved, plan, first } = search
-  const { pool, relax, hasServices } = Route.useLoaderData()
+  const { pool, relax, services } = Route.useLoaderData()
+  const hasServices = services.length > 0
   const library = useLibrary()
   const navigate = useNavigate({ from: Route.fullPath })
   const hydrated = useHydrated()
@@ -103,7 +104,9 @@ function TonightPage() {
     })
 
   const films =
-    saved && library ? fromWatchlist(library, kind, minutes, mood) : pool
+    saved && library
+      ? fromWatchlist(library, kind, minutes, mood, anywhere ? [] : services)
+      : pool
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
@@ -295,6 +298,7 @@ const fromWatchlist = (
   kind: Kind,
   minutes: number,
   mood: MoodName | undefined,
+  services: number[],
 ) =>
   [...library.entries.values()].flatMap(
     ({ key, watchlistedAt }): Candidate | Candidate[] => {
@@ -303,7 +307,9 @@ const fromWatchlist = (
         film?.kind === kind &&
         film.runtime &&
         film.runtime <= minutes &&
-        fitsMood(film.genres ?? [], mood, kind)
+        fitsMood(film.genres ?? [], mood, kind) &&
+        (services.length === 0 ||
+          film.streams?.some(({ id }) => services.includes(id)))
         ? { ...film, genres: film.genres ?? [], votes: 10_000 }
         : []
     },

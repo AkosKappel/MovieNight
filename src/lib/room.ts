@@ -21,7 +21,7 @@ export const preferences = z.object({
   /** When this person has to stop, in milliseconds since 1970. */
   end: z.number().int().positive().nullable(),
   /** Genres this person does not want tonight. */
-  vetoes: z.array(z.number().int().positive()).max(10),
+  vetoes: z.array(z.number().int().positive()).max(30),
 })
 export type Preferences = z.output<typeof preferences>
 

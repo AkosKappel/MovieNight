@@ -26,7 +26,7 @@ const backup = z.object({
     }),
   ),
   viewings: z.array(
-    z.object({ id: z.uuid(), key, date: date.nullable(), note: text }),
+    z.object({ id: z.uuid(), key, date: date.nullable(), note: z.string() }),
   ),
   episodes: z.array(
     z.object({
@@ -132,12 +132,16 @@ export function merge(
         })
       }
 
+      // Lists from Letterboxd have no numbers of their own, so they are known by name. Two
+      // collections of one file may share a name and stay two.
+      const inFile = new Set(data.collections.map(({ id }) => id))
+      const others = (await collections.toArray()).filter(
+        ({ id }) => !inFile.has(id),
+      )
       for (const collection of data.collections) {
         const mine =
           (await collections.get(collection.id)) ??
-          (await collections
-            .filter(({ name }) => name === collection.name)
-            .first())
+          others.find(({ name }) => name === collection.name)
         if (!mine) added.collections++
         await collections.put({
           ...(mine ?? collection),

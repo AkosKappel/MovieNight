@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { formatEnd, formatRegion, formatRuntime } from './format'
+import { ageAt, formatEnd, formatRegion, formatRuntime } from './format'
 
 test('runtime', () => {
   expect(formatRuntime(108)).toBe('1 h 48 min')
@@ -16,4 +16,9 @@ test('end time, past midnight included', () => {
 test('region in a sentence', () => {
   expect(formatRegion('SK')).toBe('Slovakia')
   expect(formatRegion('US')).toBe('the United States')
+})
+
+test('counts an age by days, whatever the time zone', () => {
+  expect(ageAt('1950-12-28', '2026-12-27')).toBe(75)
+  expect(ageAt('1950-12-28', '2026-12-28')).toBe(76)
 })

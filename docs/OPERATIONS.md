@@ -50,7 +50,11 @@ pnpm run deploy --secrets-file .dev.vars
 
 It builds first and sends the token as a secret. `pnpm exec cf workers versions` lists earlier versions to go back to.
 
-A visitor over the search limit (120 a minute, see `cloudflare.config.ts`) gets the error page.
+A visitor over the search limit (120 a minute, see `cloudflare.config.ts`) gets the error page with status 429. A Letterboxd import over its limit waits and goes on by itself.
+
+## Monitoring
+
+UptimeRobot and the home server's own status page ask for `/film/550` every five minutes. There is no health endpoint: a small one would answer even while pages fail. A real page needs the Worker, TMDB and the rendering at once.
 
 ## CI
 
