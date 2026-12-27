@@ -75,21 +75,25 @@ Checked 2026-12-26 ([Workers](https://developers.cloudflare.com/workers/platform
 | Durable Object duration | 13,000 GB-s a day; hibernating rooms use none |
 | Durable Object rows | 5 million read, 100,000 written a day |
 
-## Measuring CPU time (F-02)
+## CPU time on Cloudflare (F-02)
 
-Measured on Cloudflare on 2026-12-27 with a throwaway Worker, since deleted. It had three pages: `/` (almost empty), `/frame` (film data from the server, body rendered in the browser) and `/film` (an invented film rendered on the server: 20 cast cards, crew, services, 20 similar films). 360 requests to each page after two deployments, one at a time, all answered with 200. CPU time in ms, from `$workers.cpuTimeMs` in Workers Logs, second run (300 per page):
+Measured on 2026-12-27 on the free plan with the real app and real TMDB data, on a temporary `workers.dev` address that is deleted again. 250 requests to each page right after a deployment, seven pages at the same time. CPU time per request in ms, from Workers Logs:
 
-| Page | Median | 90th percentile | 99th percentile | Highest | Over 10 ms |
-| --- | --- | --- | --- | --- | --- |
-| `/` | 1 | 2 | 12 | 18 | 3 of 300 |
-| `/frame` | 1 | 2 | 8 | 10 | 0 of 300 |
-| `/film` | 2 | 6 | 17 | 25 | 10 of 300 |
+| Page | Median | 90th percentile | Over 10 ms | Median, body in the browser | 90th percentile | Over 10 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| Film | 14 | 25 | 80% | 6 | 10 | 8% |
+| TV show | 16 | 33 | 88% | 7 | 12 | 16% |
+| Person | 14 | 29 | 74% | 7 | 11 | 11% |
+| Discover films | 17 | 36 | 98% | 7 | 12 | 16% |
+| Home | 18 | 34 | 98% | 6 | 9 | 7% |
+| Search | 11 | 20 | 50% | 4 | 8 | 3% |
+| Tonight | 10 | 21 | 43% | 5 | 9 | 3% |
 
-The very first request took 30 ms and still succeeded.
+"Body in the browser" is the same app with `defaultSsr: 'data-only'` in `src/start.ts`. The first requests after a deployment take 25 to 170 ms, or 10 to 60 ms with the body in the browser.
 
-The real pages are heavier than the sample. Run locally side by side (CPU time of the `workerd` process, warm, production build with real TMDB data), they need this many times the CPU of the sample `/film`: film 2.6, Discover 2.5, person 2.7, home 3.5, TV show 4. With the sample's mean of 3.2 ms that suggests a mean of about 8 to 13 ms on Cloudflare. This is an estimate; only the real app on Cloudflare can confirm it.
+Every request was answered with 200, also those over the limit. Cloudflare documents error 1102 for requests over the limit, so a short test without errors is no promise for constant use.
 
-To read the numbers of a deployed Worker: `pnpm exec cf o11y telemetry query --view events`, filtered by `$metadata.service`.
+To read the numbers of a deployed Worker: `pnpm exec cf o11y telemetry query --view events`, filtered by `$metadata.service`; the field is `$workers.cpuTimeMs`.
 
 ## Durable Object notes
 
