@@ -20,6 +20,7 @@ import { compare } from './compare'
 import { readSettings, settings, writeSettings } from './settings'
 import { getSource, type Source } from './source'
 import { TmdbError } from './tmdb/client'
+import { visitor } from './visitor'
 
 const HOME_STRIP = 12
 const HOME_RANKING = 10
@@ -132,9 +133,13 @@ export const searchAll = createServerFn({ method: 'GET' })
       page: pageNumber.optional(),
     }),
   )
-  .handler(async ({ data: { page, ...search } }) =>
-    (await getSource()).search(search, page),
-  )
+  .handler(async ({ data: { page, ...search } }) => {
+    const { env } = await import('cloudflare:workers')
+    // Almost every search is a new question to TMDB, so the cache does not protect it.
+    const { success } = await env.SEARCH.limit({ key: visitor() })
+    if (!success) throw new TmdbError('rate_limited', 'Too many searches')
+    return (await getSource()).search(search, page)
+  })
 
 const side = z.object({ kind: z.enum(['film', 'tv', 'person']), id })
 

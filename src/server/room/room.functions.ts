@@ -1,9 +1,9 @@
 import { createServerFn } from '@tanstack/react-start'
-import { getRequestHeader } from '@tanstack/react-start/server'
 
 import { CODE_LENGTH, CODE_LETTERS, roomCode } from '@/lib/room'
 import { readSettings } from '../settings'
 import { getSource } from '../source'
+import { visitor } from '../visitor'
 
 const ATTEMPTS = 5
 
@@ -38,8 +38,6 @@ export const getRoom = createServerFn({ method: 'GET' })
       services: readSettings().services,
     }
   })
-
-const visitor = () => getRequestHeader('cf-connecting-ip') ?? 'local'
 
 function randomCode() {
   // 252 is the largest multiple of 28 letters in a byte, so no letter is likelier.

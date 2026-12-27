@@ -7,6 +7,7 @@ export default defineConfig({
     name: 'movienight',
     compatibilityDate: '2026-12-25',
     entrypoint,
+    domains: ['movienight.akoskappel.dev'],
     exports: {
       Room: exports.durableObject({ storage: 'sqlite' }),
     },
@@ -19,6 +20,11 @@ export default defineConfig({
       // Pages and connections together; one home may be behind one address.
       ROOM_ENTRY: bindings.rateLimit({
         namespace: '1002',
+        simple: { limit: 120, period: 60 },
+      }),
+      // The command palette searches while the visitor types.
+      SEARCH: bindings.rateLimit({
+        namespace: '1003',
         simple: { limit: 120, period: 60 },
       }),
     },
