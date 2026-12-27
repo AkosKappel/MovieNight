@@ -47,7 +47,11 @@ async function prepare(pages, assets) {
   const cache = await caches.open(ASSETS)
   await Promise.all(
     [...found].map(async (asset) => {
-      if (!(await cache.match(asset))) await cache.add(asset)
+      const known = await cache.match(asset)
+      if (!known) return cache.add(asset)
+      // Becomes the newest again, else `store` drops it first.
+      await cache.delete(asset)
+      await cache.put(asset, known)
     }),
   )
 }

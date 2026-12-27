@@ -296,6 +296,7 @@ export const samples: Source = {
         ? [{ type: 'cinema', date: `${film.year}-03-21` }]
         : [],
       collection: [1, 4, 9].includes(id) ? trilogy : null,
+      directors: isBare(film) ? [] : ['Ines Halvorsen'],
       crew: isBare(film)
         ? []
         : [

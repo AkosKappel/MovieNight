@@ -13,7 +13,10 @@ async function sitemap() {
     (['film', 'tv'] as const).flatMap((kind) =>
       ([undefined, 'top-rated'] as const).flatMap((list) =>
         Array.from({ length: PAGES }, (_, i) =>
-          source.titles(kind, { list }, 'SK', i + 1),
+          source
+            .titles(kind, { list }, 'SK', i + 1)
+            // The map stands without one of its lists.
+            .catch(() => ({ titles: [] })),
         ),
       ),
     ),
@@ -32,6 +35,8 @@ async function sitemap() {
     '/tv?list=on-air',
     ...byGenre('/tv', genres.tv),
     '/people',
+    '/tonight',
+    '/room',
     '/marathon',
     '/compare',
     '/degrees',

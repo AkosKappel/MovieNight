@@ -3,7 +3,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { CODE_LENGTH, CODE_LETTERS, roomCode } from '@/lib/room'
 import { readSettings } from '../settings'
 import { getSource } from '../source'
-import { visitor } from '../visitor'
+import { refuse, visitor } from '../visitor'
 
 const ATTEMPTS = 5
 
@@ -29,7 +29,7 @@ export const getRoom = createServerFn({ method: 'GET' })
     const { env, exports } = await import('cloudflare:workers')
     // Slows down guessing codes.
     const { success } = await env.ROOM_ENTRY.limit({ key: visitor() })
-    if (!success) return null
+    if (!success) refuse('Too many visits to rooms')
     const region = await exports.Room.getByName(code).region()
     if (!region) return null
     return {

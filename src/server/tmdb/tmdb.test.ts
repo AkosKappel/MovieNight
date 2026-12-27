@@ -164,6 +164,7 @@ test('turns the TMDB answer into our own film', async () => {
   expect(film.availability?.stream).toHaveLength(2)
   expect(film.cast).toHaveLength(20)
   expect(film.cast[0]).toMatchObject({ name: 'Performer 0', role: null })
+  expect(film.directors).toEqual(['Ines Halvorsen'])
   expect(film.crew).toEqual([
     { id: 6, name: 'Ines Halvorsen', role: 'Director, Writer', photo: null },
     { id: 7, name: 'Tomas Reyk', role: 'Writer', photo: null },
@@ -494,4 +495,22 @@ test('is only sure of a film when name and year leave no doubt', async () => {
   // Festival and cinema premieres can fall in different years.
   expect(await match(2022)).toBe(2)
   expect(await match(2005)).toBeUndefined()
+})
+
+test('names a title in a script the reader knows on the pages below it', async () => {
+  fetchMock.mockImplementation(
+    answer({
+      ...lighthouse,
+      title: '灯台の時刻表',
+      translations: {
+        translations: [
+          { iso_639_1: 'en', data: { title: 'The Lighthouse Timetable' } },
+        ],
+      },
+    }),
+  )
+  const slovak = { ...session, locale: 'sk' } as const
+  expect(await fetchCredits('film', 1, slovak)).toMatchObject({
+    title: 'The Lighthouse Timetable',
+  })
 })

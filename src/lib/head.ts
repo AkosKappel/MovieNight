@@ -1,3 +1,4 @@
+import { m } from '@/paraglide/messages.js'
 import type { Kind } from './browse'
 import { imageUrl } from './image'
 
@@ -11,6 +12,8 @@ interface PageOptions {
   path?: string
   text?: string | null
   image?: string | null
+  /** What link previews call it. */
+  type?: 'video.movie' | 'video.tv_show'
   /** Description for search engines, in the terms of schema.org. */
   data?: Record<string, unknown>
 }
@@ -18,24 +21,18 @@ interface PageOptions {
 /** What browsers, search engines and link previews show of a page. */
 export function pageHead(
   title: string,
-  { path, text, image, data }: PageOptions = {},
+  { path, text, image, type, data }: PageOptions = {},
 ) {
-  const summary = text && shorten(text)
+  const summary = shorten(text || m.site_description())
   return {
     meta: [
       { title: `${title} | Movie Night` },
       { property: 'og:title', content: title },
-      ...(summary
-        ? [
-            { name: 'description', content: summary },
-            { property: 'og:description', content: summary },
-          ]
-        : []),
+      { name: 'description', content: summary },
+      { property: 'og:description', content: summary },
+      ...(type ? [{ property: 'og:type', content: type }] : []),
       ...(image
-        ? [
-            { property: 'og:image', content: imageUrl(image, 'w1280') },
-            { name: 'twitter:card', content: 'summary_large_image' },
-          ]
+        ? [{ property: 'og:image', content: imageUrl(image, 'w1280') }]
         : []),
       path
         ? { property: 'og:url', content: SITE_URL + path }
@@ -59,7 +56,8 @@ export function pageHead(
 }
 
 const SUMMARY_LENGTH = 180
-function shorten(text: string) {
+function shorten(long: string) {
+  const text = long.replace(/\s+/g, ' ').trim()
   if (text.length <= SUMMARY_LENGTH) return text
   const cut = text.slice(0, SUMMARY_LENGTH)
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`
@@ -68,16 +66,34 @@ function shorten(text: string) {
 export const withYear = (title: { title: string; year: number | null }) =>
   title.year ? `${title.title} (${title.year})` : title.title
 
+const subpageTexts = {
+  credits: m.credits_text,
+  images: m.media_text,
+  reviews: m.reviews_text,
+  like: m.like_text,
+}
+
 /** Of a page below a title, such as its credits. */
 export const subpageHead = (
   title:
-    | { kind: Kind; id: number; title: string; year: number | null }
+    | {
+        kind: Kind
+        id: number
+        title: string
+        year: number | null
+        reviews?: unknown[]
+      }
     | undefined,
   heading: string,
-  name: string,
+  name: keyof typeof subpageTexts,
 ) =>
   title
     ? pageHead(`${withYear(title)}: ${heading}`, {
-        path: `${titlePath(title)}/${name}`,
+        // A page without a single review is not worth finding.
+        path:
+          title.reviews?.length === 0
+            ? undefined
+            : `${titlePath(title)}/${name}`,
+        text: subpageTexts[name]({ title: withYear(title) }),
       })
     : {}

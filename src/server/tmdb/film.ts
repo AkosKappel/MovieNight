@@ -148,6 +148,9 @@ export async function fetchFilm(id: number, region: string, session: Session) {
       .toSorted((a, b) => a.order - b.order)
       .slice(0, CAST_SHOWN)
       .map(toCastCredit),
+    directors: film.credits.crew
+      .filter(({ job }) => job === 'Director')
+      .map(({ name }) => name),
     crew: mergeJobs(
       KEY_JOBS.flatMap((job) =>
         film.credits.crew
@@ -266,18 +269,25 @@ const collectionResponse = z.object({
 
 /** A film series in order of release, films without a date last. */
 export async function fetchCollection(id: number, session: Session) {
-  const collection = await requestTmdb({
-    path: `/collection/${id}`,
-    schema: collectionResponse,
-    cacheSeconds: 7 * DAY,
+  const load = (session: Session) =>
+    requestTmdb({
+      path: `/collection/${id}`,
+      schema: collectionResponse,
+      cacheSeconds: 7 * DAY,
+      session,
+    })
+  const collection = await load(session)
+  const parts = await readable(
+    collection.parts,
     session,
-  })
+    async (english) => (await load(english)).parts,
+  )
   return {
     id: collection.id,
     name: collection.name,
     overview: collection.overview || null,
     poster: collection.poster_path,
-    films: collection.parts
+    films: parts
       .toSorted((a, b) =>
         (a.release_date || '9999').localeCompare(b.release_date || '9999'),
       )

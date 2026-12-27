@@ -256,7 +256,7 @@ async function requestSeason(id: number, number: number, session: Session) {
   const key = `season/${number}`
   const show = await requestTmdb({
     path: `/tv/${id}`,
-    params: { append_to_response: key },
+    params: { append_to_response: appendFor(session, key) },
     schema: z
       .looseObject({
         id: z.number(),
@@ -265,6 +265,7 @@ async function requestSeason(id: number, number: number, session: Session) {
         first_air_date: z.string().nullish(),
         vote_average: z.number().optional(),
         seasons: z.array(season),
+        translations: translations.optional(),
       })
       // TMDB leaves a season out when it does not exist.
       .transform((answer) => ({
@@ -286,6 +287,7 @@ async function requestSeason(id: number, number: number, session: Session) {
     overview: details.overview || null,
     show: {
       ...toListed('tv', show),
+      title: textsOf(show.name, {}, show.translations).title,
       seasons: show.seasons.map(toSeason),
     },
     episodes: details.episodes.map((episode) => ({

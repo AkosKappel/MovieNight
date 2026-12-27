@@ -105,7 +105,11 @@ export function discoverParams(
     const latest = params[`${field}.lte`]
     params[`${field}.lte`] = latest && latest < end ? latest : end
   }
-  if (length === 'short') params['with_runtime.lte'] = '89'
+  if (length === 'short') {
+    // TMDB uses 0 for an unknown length.
+    params['with_runtime.gte'] = '1'
+    params['with_runtime.lte'] = '89'
+  }
   if (length === 'medium') {
     params['with_runtime.gte'] = '90'
     params['with_runtime.lte'] = '120'

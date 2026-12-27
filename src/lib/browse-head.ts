@@ -1,3 +1,4 @@
+import { m } from '@/paraglide/messages.js'
 import type { Subject } from '@/server/tmdb/lists'
 import { type Filters, headingFor, type Kind, subjectOf } from './browse'
 import { pageHead } from './head'
@@ -19,7 +20,9 @@ export function browseHead(
   if (about) query.set(about.type, String(about.id))
   const path = kind === 'film' ? '/films' : '/tv'
   const heading = headingFor(kind, filters)
-  return pageHead(subject ? `${subject.name}: ${heading}` : heading, {
+  const title = subject ? `${subject.name}: ${heading}` : heading
+  return pageHead(title, {
+    text: m.browse_text({ heading: title }),
     path: plain ? `${path}${query.size ? `?${query}` : ''}` : undefined,
   })
 }

@@ -4,6 +4,7 @@ import type { Kind } from '@/lib/browse'
 import { requestTmdb, type Session } from './client'
 import { filmCredits, toCastCredit } from './film'
 import {
+  appendFor,
   type Credit,
   DAY,
   departmentName,
@@ -12,6 +13,8 @@ import {
   mergeJobs,
   picture,
   pictures,
+  textsOf,
+  translations,
   videoLanguages,
   videos,
   yearOf,
@@ -29,13 +32,18 @@ const summary = z.object({
   release_date: z.string().nullish(),
   first_air_date: z.string().nullish(),
   poster_path: image,
+  translations: translations.optional(),
 })
 
 function toSummary(kind: Kind, title: z.output<typeof summary>) {
   return {
     kind,
     id: title.id,
-    title: title.title ?? title.name ?? 'Untitled',
+    title: textsOf(
+      title.title ?? title.name ?? 'Untitled',
+      {},
+      title.translations,
+    ).title,
     year: yearOf(title.release_date || title.first_air_date),
     poster: title.poster_path,
   }
@@ -49,7 +57,7 @@ export async function fetchCredits(kind: Kind, id: number, session: Session) {
   if (kind === 'film') {
     const film = await requestTmdb({
       ...request,
-      params: { append_to_response: 'credits' },
+      params: { append_to_response: appendFor(session, 'credits') },
       schema: summary.extend({ credits: filmCredits }),
     })
     return {
@@ -62,7 +70,7 @@ export async function fetchCredits(kind: Kind, id: number, session: Session) {
   }
   const show = await requestTmdb({
     ...request,
-    params: { append_to_response: 'aggregate_credits' },
+    params: { append_to_response: appendFor(session, 'aggregate_credits') },
     schema: summary.extend({ aggregate_credits: showCredits }),
   })
   return {
@@ -115,7 +123,7 @@ export async function fetchMedia(kind: Kind, id: number, session: Session) {
   const title = await requestTmdb({
     path: pathOf(kind, id),
     params: {
-      append_to_response: 'images,videos',
+      append_to_response: appendFor(session, 'images,videos'),
       include_image_language: `${session.locale},en,null`,
       ...videoLanguages(session),
     },
@@ -146,6 +154,8 @@ export async function fetchReviews(kind: Kind, id: number, session: Session) {
   const [title, reviews] = await Promise.all([
     requestTmdb({
       path: pathOf(kind, id),
+      params:
+        session.locale === 'en' ? {} : { append_to_response: 'translations' },
       schema: summary,
       cacheSeconds: DAY,
       session,

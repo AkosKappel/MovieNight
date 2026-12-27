@@ -4,11 +4,13 @@ import { imageUrl } from './image'
 
 export function titleHead(title: AnyTitle) {
   const isFilm = title.kind === 'film'
-  const people = title.crew.map(({ name }) => ({ '@type': 'Person', name }))
+  const people = (names: string[]) =>
+    names.map((name) => ({ '@type': 'Person', name }))
   return pageHead(withYear(title), {
     path: titlePath(title),
     text: title.overview,
     image: title.backdrop,
+    type: isFilm ? 'video.movie' : 'video.tv_show',
     data: {
       '@type': isFilm ? 'Movie' : 'TVSeries',
       name: title.title,
@@ -21,12 +23,13 @@ export function titleHead(title: AnyTitle) {
         ? {
             datePublished: title.released ?? undefined,
             duration: title.runtime ? `PT${title.runtime}M` : undefined,
-            director: people,
+            director: people(title.directors),
           }
-        : { numberOfEpisodes: title.episodes ?? undefined, creator: people }),
-      actor: title.cast
-        .slice(0, 8)
-        .map(({ name }) => ({ '@type': 'Person', name })),
+        : {
+            numberOfEpisodes: title.episodes ?? undefined,
+            creator: people(title.crew.map(({ name }) => name)),
+          }),
+      actor: people(title.cast.slice(0, 8).map(({ name }) => name)),
     },
   })
 }

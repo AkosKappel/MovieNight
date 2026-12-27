@@ -1,5 +1,11 @@
 {
   "site_description": "Filmy a seriály vo farbách svojich plagátov: čo práve ide, kto to natočil a kde sa to dá pozrieť.",
+  "home_title": "Filmy a seriály, a kde si ich pozrieť",
+  "browse_text": "{heading}: hodnotenia, trailery, obsadenie a služby, ktoré ich ponúkajú vo vašej krajine.",
+  "credits_text": "Všetci, ktorí hrajú v titule {title}, a všetci, ktorí ho vytvorili, podľa oddelení.",
+  "media_text": "Zábery, plagáty a videá k titulu {title}.",
+  "reviews_text": "Čo diváci napísali o titule {title}.",
+  "like_text": "Tituly podobné ako {title}, ale kratšie, novšie alebo na vašich službách.",
   "skip_to_content": "Preskočiť na obsah",
   "nav_main": "Hlavná navigácia",
   "nav_films": "Filmy",

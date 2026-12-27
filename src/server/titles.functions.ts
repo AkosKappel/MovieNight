@@ -20,7 +20,7 @@ import { compare } from './compare'
 import { readSettings, settings, writeSettings } from './settings'
 import { getSource, type Source } from './source'
 import { TmdbError } from './tmdb/client'
-import { visitor } from './visitor'
+import { refuse, visitor } from './visitor'
 
 const HOME_STRIP = 12
 const HOME_RANKING = 10
@@ -137,7 +137,7 @@ export const searchAll = createServerFn({ method: 'GET' })
     const { env } = await import('cloudflare:workers')
     // Almost every search is a new question to TMDB, so the cache does not protect it.
     const { success } = await env.SEARCH.limit({ key: visitor() })
-    if (!success) throw new TmdbError('rate_limited', 'Too many searches')
+    if (!success) refuse('Too many searches')
     return (await getSource()).search(search, page)
   })
 
@@ -277,7 +277,7 @@ export const getFacts = createServerFn({ method: 'POST' })
     )
   })
 
-/** For the Letterboxd import: a film for each name and year, or films to choose from. */
+/** For the Letterboxd import: a film for each name and year, or films to choose from. Null when this address has to wait. */
 export const matchFilms = createServerFn({ method: 'POST' })
   .validator(
     z
@@ -291,6 +291,9 @@ export const matchFilms = createServerFn({ method: 'POST' })
       .max(10),
   )
   .handler(async ({ data }) => {
+    const { env } = await import('cloudflare:workers')
+    const { success } = await env.IMPORT.limit({ key: visitor() })
+    if (!success) return null
     const source = await getSource()
     return Promise.all(data.map((film) => source.match(film)))
   })
@@ -329,7 +332,8 @@ export const getMarathon = createServerFn({ method: 'GET' })
     const series = await find((source) => source.collection(data))
     const films = series.films.slice(0, MARATHON_FILMS)
     const runtimes = await Promise.all(
-      films.map(({ id }) => source.runtime(id)),
+      // One unknown length must not cost the whole plan.
+      films.map(({ id }) => source.runtime(id).catch(() => null)),
     )
     return {
       ...{ id: series.id, name: series.name, poster: series.poster },
@@ -379,7 +383,7 @@ export const getRiddle = createServerFn({ method: 'GET' })
       genres: film.genres.map(({ id }) => id),
       runtime: film.runtime,
       countries: film.details.countries,
-      maker: film.crew[0]?.name ?? null,
+      maker: film.directors[0] ?? null,
       lead: film.cast[0]?.name ?? null,
     }
   })

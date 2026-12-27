@@ -36,6 +36,7 @@ export const Route = createRootRoute({
       { property: 'og:site_name', content: 'Movie Night' },
       { property: 'og:type', content: 'website' },
       { property: 'og:image', content: `${SITE_URL}/preview.png` },
+      { name: 'twitter:card', content: 'summary_large_image' },
       {
         name: 'theme-color',
         content: '#ffffff',

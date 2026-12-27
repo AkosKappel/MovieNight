@@ -1,5 +1,11 @@
 {
   "site_description": "Films and TV shows in the colours of their posters: what is on, who made it and where to watch it.",
+  "home_title": "Films and TV shows, and where to watch them",
+  "browse_text": "{heading} with ratings, trailers, cast and the services that show them in your country.",
+  "credits_text": "Everyone who plays in {title} and everyone who made it, by department.",
+  "media_text": "Stills, posters and videos of {title}.",
+  "reviews_text": "What viewers wrote about {title}.",
+  "like_text": "Titles like {title}, but shorter, newer or on your services.",
   "skip_to_content": "Skip to content",
   "nav_main": "Main",
   "nav_films": "Films",

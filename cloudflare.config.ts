@@ -27,6 +27,11 @@ export default defineConfig({
         namespace: '1003',
         simple: { limit: 120, period: 60 },
       }),
+      // Each call of the Letterboxd import is ten searches at TMDB.
+      IMPORT: bindings.rateLimit({
+        namespace: '1004',
+        simple: { limit: 60, period: 60 },
+      }),
     },
     observability: {
       enabled: true,

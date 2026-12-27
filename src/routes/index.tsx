@@ -25,17 +25,18 @@ import {
   textLink,
 } from '@/components/title-sections'
 import { formatRating } from '@/lib/format'
-import { SITE_URL } from '@/lib/head'
+import { pageHead } from '@/lib/head'
 import { m } from '@/paraglide/messages.js'
 import { getHome } from '@/server/titles.functions'
 import type { ListedTitle } from '@/server/tmdb/shared'
 
 export const Route = createFileRoute('/')({
   loader: () => getHome(),
-  head: () => ({
-    links: [{ rel: 'canonical', href: SITE_URL }],
-    meta: [{ property: 'og:url', content: SITE_URL }],
-  }),
+  head: () =>
+    pageHead(m.home_title(), {
+      path: '/',
+      data: { '@type': 'WebSite', name: 'Movie Night' },
+    }),
   component: HomePage,
 })
 

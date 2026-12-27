@@ -22,6 +22,8 @@ export interface ImportJob {
 }
 
 const FILMS_PER_REQUEST = 10
+/** When the server asks for a pause. */
+const WAIT_MS = 10_000
 const ID = 'letterboxd'
 
 export const readJob = () => db.jobs.get(ID)
@@ -53,6 +55,10 @@ export async function matchNext() {
   const films = job ? unmatched(job).slice(0, FILMS_PER_REQUEST) : []
   if (!job || films.length === 0) return false
   const answers = await matchFilms({ data: films })
+  if (!answers) {
+    await new Promise((resolve) => setTimeout(resolve, WAIT_MS))
+    return true
+  }
   await db.transaction('rw', db.jobs, db.titles, async () => {
     for (const [i, film] of films.entries()) {
       const { sure, candidates } = answers[i]

@@ -1,5 +1,11 @@
 {
   "site_description": "Filmek és sorozatok a plakátjaik színeiben: mi megy most, ki készítette, és hol nézhető meg.",
+  "home_title": "Filmek és sorozatok, és hol nézhetők meg",
+  "browse_text": "{heading}: értékelések, előzetesek, szereplők és a szolgáltatások, amelyek az Ön országában kínálják őket.",
+  "credits_text": "A(z) {title} összes szereplője és készítője, részlegenként.",
+  "media_text": "Képek, plakátok és videók: {title}.",
+  "reviews_text": "Mit írtak a nézők erről: {title}.",
+  "like_text": "Olyanok, mint a(z) {title}, csak rövidebbek, újabbak vagy elérhetők az Ön szolgáltatásain.",
   "skip_to_content": "Ugrás a tartalomhoz",
   "nav_main": "Fő navigáció",
   "nav_films": "Filmek",
