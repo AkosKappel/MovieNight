@@ -6,13 +6,12 @@
 
 ## Next step
 
-The owner looks at the live app and picks from the [ideas](BACKLOG.md#ideas). Then deploying from CI (F-09) and the case study (X-05).
+The owner looks at the live app and picks from the [ideas](BACKLOG.md#ideas). Then the case study (X-05).
 
 ## Waiting for the owner
 
 | What | Needed for |
 | --- | --- |
-| A Cloudflare API token as a secret of the GitHub repository | F-09 |
 | Reading [TMDB's terms](https://www.themoviedb.org/api-terms-of-use) once more; the page refuses automated reading | Release checks |
 
 ## Done so far

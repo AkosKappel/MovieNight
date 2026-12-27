@@ -27,7 +27,7 @@ A change is finished when all of these hold:
 ## Ask the owner first
 
 - **Pushing** to GitHub, and anything that rewrites pushed commits. After a push, wait for CI and report every job.
-- **Deploying** (`pnpm run deploy`), because it is public.
+- **Deploying**, because it is public. A push to `main` deploys once CI passes, so unfinished work stays on a branch.
 - **A new dependency.** Prefer the platform, then what is installed. Record an accepted one in `DECISIONS.md`.
 
 ## Limits set by others

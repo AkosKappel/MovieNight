@@ -8,9 +8,11 @@ Live at <https://movienight.akoskappel.dev> since 2026-12-27.
 | --- | --- | --- |
 | `TMDB_ACCESS_TOKEN` | `.dev.vars` locally (ignored by Git), Worker secret in production | TMDB API read access token |
 
-Get the token at <https://www.themoviedb.org/settings/api>: register the app as a personal, non-commercial project and copy the "API Read Access Token". Never print or commit its value.
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are secrets of the GitHub repository, for the deployment from CI. The token comes from Cloudflare's template "Edit Cloudflare Workers". When it expires, create a new one and replace the secret. This machine uses its own login (`pnpm exec cf auth login`).
 
-Every secret must also be declared under `env` in `cloudflare.config.ts`, otherwise the Worker never receives it.
+Get the TMDB token at <https://www.themoviedb.org/settings/api>: register the app as a personal, non-commercial project and copy the "API Read Access Token". Never print or commit its value.
+
+Every secret of the Worker must also be declared under `env` in `cloudflare.config.ts`, otherwise the Worker never receives it.
 
 ## Local setup
 
@@ -38,9 +40,9 @@ Checked 2026-12-26. Parts of Cloudflare's guides still describe the older setup.
 | --- | --- |
 | Platform | Cloudflare Workers, free plan |
 | Address | <https://movienight.akoskappel.dev>, a custom domain set in `cloudflare.config.ts`; the `workers.dev` address is off |
-| Deploys | By hand, see below; from GitHub Actions on `main` (planned) |
+| Deploys | From GitHub Actions, for every push to `main` that passes all checks |
 
-Deploy by hand, from a clean commit and with the owner's OK:
+To deploy by hand, only if CI cannot, from a clean commit and with the owner's OK:
 
 ```bash
 pnpm run deploy --secrets-file .dev.vars
@@ -59,8 +61,9 @@ A visitor over the search limit (120 a minute, see `cloudflare.config.ts`) gets 
 | `check` | Audit of shipped dependencies, Biome, TypeScript, unit tests, production build |
 | `e2e` | Playwright with axe on desktop and mobile, against `pnpm build:test` |
 | `lighthouse` | Desktop, three runs per page, limits in `lighthouserc.json` |
+| `deploy` | On `main` only, after the other three: builds, deploys and asks the live site for a film |
 
-It needs no secrets.
+Only `deploy` uses secrets.
 
 Lighthouse measures `scripts/preview-compressed.mjs`, because Cloudflare compresses its answers and `vite preview` does not. The check job builds before it checks types: the build writes the Cloudflare types.
 
