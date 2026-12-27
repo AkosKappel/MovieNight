@@ -2,37 +2,37 @@
 
 What each feature does and when it counts as working. Work items are in [BACKLOG.md](BACKLOG.md).
 
-**Status:** Planned | In progress | Built | Shipped. Shipped means deployed.
+**Status:** Planned | In progress | Shipped | Shipped. Shipped means deployed.
 
 | Feature | Phase | Status | Backlog |
 | --- | --- | --- | --- |
-| [Film page](#film-page) | 1 | Built | F-08 |
-| [Browse](#browse) | 2 | Built | S-02, S-03, S-05, S-08, S-13, S-14 |
-| [Search](#search) | 2 | Built | S-01 |
-| [Command palette](#command-palette) | 2 | Built | U-04 |
-| [TV shows](#tv-shows) | 2 | Built | S-09 |
-| [Credits, images and videos](#credits-images-and-videos) | 2 | Built | S-10, S-11 |
-| [Film series](#film-series) | 2 | Built | S-12 |
-| [People](#people) | 2 | Built | S-04 |
-| [Library](#library) | 3 | Built | L-01 to L-04, L-06 to L-11 |
-| [Letterboxd import](#letterboxd-import) | 3 | Built | L-05 |
-| [Tonight](#tonight) | 4 | Built | T-01 to T-05, T-07, N-01 |
-| [Double bill](#double-bill) | 4 | Built | T-06 |
-| [Rooms](#rooms) | 5 | Built | R-01 to R-08 |
-| [Six degrees](#six-degrees) | 6 | Built | X-01 |
-| [Sharing](#sharing) | 6 | Built | X-02 |
-| [Statistics](#statistics) | 6 | Built | L-08 |
-| [Installed and offline](#installed-and-offline) | 6 | Built | X-04 |
-| [Suggestions](#suggestions) | 8 | Built | L-10, P-01 |
-| [What the library knows](#what-the-library-knows) | 8 | Built | P-03 to P-05 |
-| [Coming up](#coming-up) | 8 | Built | X-03, P-06 |
-| [Guess the film](#guess-the-film) | 8 | Built | P-07 |
-| [Seasons](#seasons) | 8 | Built | P-02 |
-| [Like this, but...](#like-this-but) | 9 | Built | N-03 |
-| [Two at once](#two-at-once) | 9 | Built | N-04 |
-| [Marathon](#marathon) | 9 | Built | N-02 |
-| [World map](#world-map) | 9 | Built | N-05 |
-| [Year in review](#year-in-review) | 9 | Built | N-06 |
+| [Film page](#film-page) | 1 | Shipped | F-08 |
+| [Browse](#browse) | 2 | Shipped | S-02, S-03, S-05, S-08, S-13, S-14 |
+| [Search](#search) | 2 | Shipped | S-01 |
+| [Command palette](#command-palette) | 2 | Shipped | U-04 |
+| [TV shows](#tv-shows) | 2 | Shipped | S-09 |
+| [Credits, images and videos](#credits-images-and-videos) | 2 | Shipped | S-10, S-11 |
+| [Film series](#film-series) | 2 | Shipped | S-12 |
+| [People](#people) | 2 | Shipped | S-04 |
+| [Library](#library) | 3 | Shipped | L-01 to L-04, L-06 to L-11 |
+| [Letterboxd import](#letterboxd-import) | 3 | Shipped | L-05 |
+| [Tonight](#tonight) | 4 | Shipped | T-01 to T-05, T-07, N-01 |
+| [Double bill](#double-bill) | 4 | Shipped | T-06 |
+| [Rooms](#rooms) | 5 | Shipped | R-01 to R-08 |
+| [Six degrees](#six-degrees) | 6 | Shipped | X-01 |
+| [Sharing](#sharing) | 6 | Shipped | X-02 |
+| [Statistics](#statistics) | 6 | Shipped | L-08 |
+| [Installed and offline](#installed-and-offline) | 6 | Shipped | X-04 |
+| [Suggestions](#suggestions) | 8 | Shipped | L-10, P-01 |
+| [What the library knows](#what-the-library-knows) | 8 | Shipped | P-03 to P-05 |
+| [Coming up](#coming-up) | 8 | Shipped | X-03, P-06 |
+| [Guess the film](#guess-the-film) | 8 | Shipped | P-07 |
+| [Seasons](#seasons) | 8 | Shipped | P-02 |
+| [Like this, but...](#like-this-but) | 9 | Shipped | N-03 |
+| [Two at once](#two-at-once) | 9 | Shipped | N-04 |
+| [Marathon](#marathon) | 9 | Shipped | N-02 |
+| [World map](#world-map) | 9 | Shipped | N-05 |
+| [Year in review](#year-in-review) | 9 | Shipped | N-06 |
 
 ## Film page
 

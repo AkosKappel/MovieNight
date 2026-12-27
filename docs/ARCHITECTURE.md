@@ -104,7 +104,7 @@ Messages: [API.md](API.md#room-protocol).
 
 - The TMDB token is a Worker secret. Server functions accept only known parameters and are no open proxy to TMDB.
 - All input is validated on the server with Zod: IDs, filters, names, room messages.
-- Room codes are random and creation and joining are rate limited. A code is the only key to a room, and a room holds nothing worth more than that.
+- Room codes are random and creation and joining are rate limited, as is searching. A code is the only key to a room, and a room holds nothing worth more than that.
 - Each participant gets a random token for reconnecting. It is never sent to the others.
 - Names and notes are shown as text, never as HTML.
 - The content security policy allows only our own origin, `image.tmdb.org` and `www.youtube-nocookie.com`. Scripts written into the page, such as the poster colours ([DEC-17](DECISIONS.md#dec-17-poster-colours-from-a-script-in-the-page)), carry a nonce that `src/router.tsx` makes for every request. Headers: `src/lib/security-headers.ts` for what the Worker answers, `public/_headers` for static files.
@@ -114,7 +114,7 @@ Messages: [API.md](API.md#room-protocol).
 
 | ID | Risk | Plan |
 | --- | --- | --- |
-| RISK-1 | The free Workers plan allows 10 ms of CPU per request. Cloudflare says server rendering typically needs 10 to 20 ms, and Workers that keep exceeding the limit are stopped. | Measured: the real pages do not fit (F-02). The owner chooses between the paid plan and rendering page bodies in the browser (DEC-24). |
+| RISK-1 | The free Workers plan allows 10 ms of CPU per request. Cloudflare says server rendering typically needs 10 to 20 ms, and Workers that keep exceeding the limit are stopped. | Accepted for now: the real pages go over the limit, and Cloudflare still answers (F-02). Ways out if that changes: DEC-24. |
 | RISK-2 | Our requests exceed TMDB's limit (about 40 per second) or the free plan's 50 outgoing requests per page request | Cache, combine calls, cap double bill and import, respect 429 |
 | RISK-3 | TMDB changes its terms or ends access | All TMDB code sits in `src/server/tmdb/`; the user's library holds IDs and their own data and can be exported |
 | RISK-4 | Availability data is wrong or old | Show the source and country, link to TMDB's page for the film |

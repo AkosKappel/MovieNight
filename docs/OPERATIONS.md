@@ -1,6 +1,6 @@
 # Operations
 
-Nothing is deployed yet.
+Live at <https://movienight.akoskappel.dev> since 2026-12-27.
 
 ## Settings
 
@@ -37,8 +37,18 @@ Checked 2026-12-26. Parts of Cloudflare's guides still describe the older setup.
 | | |
 | --- | --- |
 | Platform | Cloudflare Workers, free plan |
-| Address | `https://movienight.akoskappel.dev` (planned; the zone is already at Cloudflare) |
-| Deploys | From GitHub Actions on `main` (planned) |
+| Address | <https://movienight.akoskappel.dev>, a custom domain set in `cloudflare.config.ts`; the `workers.dev` address is off |
+| Deploys | By hand, see below; from GitHub Actions on `main` (planned) |
+
+Deploy by hand, from a clean commit and with the owner's OK:
+
+```bash
+pnpm run deploy --secrets-file .dev.vars
+```
+
+It builds first and sends the token as a secret. `pnpm exec cf workers versions` lists earlier versions to go back to.
+
+A visitor over the search limit (120 a minute, see `cloudflare.config.ts`) gets the error page.
 
 ## CI
 
@@ -91,7 +101,7 @@ Measured on 2026-12-27 on the free plan with the real app and real TMDB data, on
 
 "Body in the browser" is the same app with `defaultSsr: 'data-only'` in `src/start.ts`. The first requests after a deployment take 25 to 170 ms, or 10 to 60 ms with the body in the browser.
 
-Every request was answered with 200, also those over the limit. Cloudflare documents error 1102 for requests over the limit, so a short test without errors is no promise for constant use.
+Every request was answered with 200, also those over the limit. Cloudflare documents error 1102 for requests over the limit, so a short test without errors is no promise for constant use. **Watch for it:** `$workers.outcome` = `exceededCpu` in Workers Logs, or visitors who report "Worker exceeded resource limits". The ways out are in [DEC-24](DECISIONS.md#dec-24-server-rendering-and-the-free-plan).
 
 To read the numbers of a deployed Worker: `pnpm exec cf o11y telemetry query --view events`, filtered by `$metadata.service`; the field is `$workers.cpuTimeMs`.
 
@@ -100,11 +110,11 @@ To read the numbers of a deployed Worker: `pnpm exec cf o11y telemetry query --v
 - Configure the room class with SQLite storage; the free plan has no other kind. Cloudflare documents a newer `exports` setting in place of `migrations`: check the current guide before writing it.
 - With a compatibility date of 2026-02-24 or later, `deleteAll()` removes the alarm too.
 
-## Before the first public release
+## Checks for the public release
 
-- [ ] TMDB logo and notice, and the JustWatch credit, are visible
-- [ ] TMDB terms read again
-- [ ] Token only in the secret, not in the browser bundle
+- [x] TMDB logo and notice, and the JustWatch credit, are visible
+- [ ] TMDB terms read again (by the owner: the page refuses automated reading)
+- [x] Token only in the secret, not in the browser bundle
 - [x] Security headers and content security policy set
-- [ ] Rate limits on room creation and search
-- [ ] CPU time and error rate checked in Workers Logs
+- [x] Rate limits on room creation and search
+- [x] CPU time and error rate checked in Workers Logs

@@ -8,7 +8,9 @@ A catalogue of films and TV shows that lets the pictures speak: every title fill
 
 ![Home page with three titles, each in the colours of its poster](docs/images/home.webp)
 
-**Status:** complete, not yet deployed. The [roadmap](docs/ROADMAP.md) shows the phases.
+**Live:** <https://movienight.akoskappel.dev>
+
+**Status:** complete. The [roadmap](docs/ROADMAP.md) shows the phases.
 
 ## Features
 
