@@ -77,25 +77,19 @@ Checked 2026-12-26 ([Workers](https://developers.cloudflare.com/workers/platform
 
 ## Measuring CPU time (F-02)
 
-The local branch `measure-ssr-cpu` holds a throwaway Worker, `movienight-cpu-test`, with three pages: `/` (almost empty), `/frame` (film data from the server, body rendered in the browser) and `/film` (everything rendered on the server: 20 cast cards, crew, services, 20 similar films). It is never merged.
+Measured on Cloudflare on 2026-12-27 with a throwaway Worker, since deleted. It had three pages: `/` (almost empty), `/frame` (film data from the server, body rendered in the browser) and `/film` (an invented film rendered on the server: 20 cast cards, crew, services, 20 similar films). 360 requests to each page after two deployments, one at a time, all answered with 200. CPU time in ms, from `$workers.cpuTimeMs` in Workers Logs, second run (300 per page):
 
-Local results of 2026-12-26: CPU time of the whole `workerd` process running the production build, in ms per request. They compare the pages with each other; they do not predict Cloudflare's numbers.
+| Page | Median | 90th percentile | 99th percentile | Highest | Over 10 ms |
+| --- | --- | --- | --- | --- | --- |
+| `/` | 1 | 2 | 12 | 18 | 3 of 300 |
+| `/frame` | 1 | 2 | 8 | 10 | 0 of 300 |
+| `/film` | 2 | 6 | 17 | 25 | 10 of 300 |
 
-| Page | First request after a start | Requests 2 to 21 | After 300 requests |
-| --- | --- | --- | --- |
-| `/` | 66 to 83 | 6 | 2.6 |
-| `/frame` | 73 to 79 | 7 | 3.5 |
-| `/film` | 143 to 186 | 16 to 20 | 8 to 11 |
+The very first request took 30 ms and still succeeded.
 
-Full rendering is therefore close to the 10 ms limit even when warm, and the real page also has to parse and validate TMDB's answer. Cloudflare tolerates occasional overruns, not constant ones.
+The real pages are heavier than the sample. Run locally side by side (CPU time of the `workerd` process, warm, production build with real TMDB data), they need this many times the CPU of the sample `/film`: film 2.6, Discover 2.5, person 2.7, home 3.5, TV show 4. With the sample's mean of 3.2 ms that suggests a mean of about 8 to 13 ms on Cloudflare. This is an estimate; only the real app on Cloudflare can confirm it.
 
-To measure on Cloudflare, after the owner agrees:
-
-1. `git switch measure-ssr-cpu`, then `pnpm exec cf auth login --device` (the owner confirms the login in a browser).
-2. `pnpm run deploy`, which prints the `workers.dev` address.
-3. `node scripts/send-requests.mjs https://<address>` sends 60 requests to each page and counts the answers. Repeat after a pause and after a new deployment for more cold starts.
-4. Read `$workers.cpuTimeMs` and `$workers.outcome` per page in Workers Logs. `/film` and `/frame` also log `requestInIsolate`; 1 means a cold start.
-5. Record the outcome in [DECISIONS.md](DECISIONS.md), then `pnpm exec cf workers delete movienight-cpu-test` and delete the branch.
+To read the numbers of a deployed Worker: `pnpm exec cf o11y telemetry query --view events`, filtered by `$metadata.service`.
 
 ## Durable Object notes
 

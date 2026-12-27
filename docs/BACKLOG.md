@@ -1,6 +1,6 @@
 # Backlog
 
-*Updated 2026-12-26*
+*Updated 2026-12-27*
 
 | Priority | Meaning | Status | Meaning |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ IDs are permanent. When an item is done, set the status and add the date with a 
 | --- | --- | --- | --- | --- |
 | F-00 | Repository and documentation | 🔴 P1 | ✅ Done | 2026-12-26. Local repository, docs tracked in Git (DEC-08). |
 | F-01 | Create the app | 🔴 P1 | ✅ Done | 2026-12-26. TanStack Start on the Cloudflare Vite plugin, strict TypeScript, Tailwind CSS 4, Biome, Vitest, pnpm, with a placeholder page. Set up by hand because `create-cloudflare` is retired; see [OPERATIONS.md](OPERATIONS.md#cloudflare-tooling). |
-| F-02 | Measure server rendering CPU time on Workers | 🔴 P1 | ⛔ Blocked | Settles RISK-1. Deploy a hard-coded film page (about 20 cast cards) to a `workers.dev` address and read the CPU time from Workers Logs over at least 50 requests, cold and warm. Deploying is public, so ask the owner first. Record the outcome in `DECISIONS.md`. Prepared 2026-12-26, waits for permission to deploy: [steps and local results](OPERATIONS.md#measuring-cpu-time-f-02). 2026-12-26: the owner postponed the deployment until the MVP is finished (DEC-10). |
+| F-02 | Measure server rendering CPU time on Workers | 🔴 P1 | 🚧 In progress | Settles RISK-1. 2026-12-27: a sample film page fits the free plan (median 2 ms, 90th percentile 6 ms), but the real pages need 2.5 to 4 times as much locally: [results](OPERATIONS.md#measuring-cpu-time-f-02), DEC-24. Left: measure the real app on a `workers.dev` address, which needs the owner's permission. |
 | F-03 | CI | 🔴 P1 | ✅ Done | GitHub Actions: check, typecheck, unit tests, build, end-to-end tests with axe. Needs the GitHub repository (owner). 2026-12-26: `.github/workflows/ci.yml` written. 2026-12-26: runs on GitHub. The first run found text that moved when the font arrived, a policy violation by Zod and a type check that needed a build first; all fixed. |
 | F-04 | TMDB client on the server | 🔴 P1 | 🚧 In progress | Bearer token from a secret, Zod for the responses we use, caching, 429 handling, typed errors. Unit tests on small invented fixtures. See [API.md](API.md#tmdb-endpoints). 2026-12-26: client and film request written and tested with an invented film. Left: check against the real API and that Cloudflare caches the answers, which need the token and a deployment. 2026-12-26: works with the real API. Left: that Cloudflare caches the answers, which needs a deployment. |
 | F-05 | Region and services settings | 🟠 P2 | ✅ Done | Region guessed from the request's country (Cloudflare provides it), changeable. Saved in the browser. 2026-12-26. "Where you watch" page, kept in cookies ([DEC-15](DECISIONS.md#dec-15-region-and-services-in-cookies)). |

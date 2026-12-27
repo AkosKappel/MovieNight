@@ -133,3 +133,7 @@ Long lists would fill the page with thousands of elements, so only the rows near
 ## DEC-23: The world map
 
 2026-12-26. The shapes come from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain, simplified to one file of about 15 KB compressed that loads with the page. A map library or a tile service would cost far more and contact another company. TMDB still names countries that no longer exist: a film from Czechoslovakia lights up both Czechia and Slovakia.
+
+## DEC-24: Measure the real app before choosing a plan
+
+2026-12-27. The sample film page of F-02 fits the free plan's 10 ms, but the real pages are estimated at about 8 to 13 ms ([results](OPERATIONS.md#measuring-cpu-time-f-02)). That is too close to decide on an estimate, so the real app is measured on Cloudflare before anything is changed or paid for. `/frame` shows that the first way out in RISK-1, rendering the body in the browser, would work: it never went over 10 ms.
