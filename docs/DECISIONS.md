@@ -142,3 +142,7 @@ Long lists would fill the page with thousands of elements, so only the rows near
 - **Page bodies rendered in the browser**, free: 4 to 7 ms at the median. The page frame comes first and the content once the scripts run; without JavaScript there is no content. Some requests still go over the limit.
 
 Caching finished pages is no quick third way: a page holds a one-time security nonce and depends on the visitor's language.
+
+## DEC-25: Crawlers kept out
+
+2026-12-30, owner. Cloudflare did start to stop requests (DEC-24): on 2026-12-29 it refused 12,817 of about 34,000. ClaudeBot, ElevenlabsCrawler, MJ12bot and RiverBot sent over 80% of the traffic and got over 99% of the errors, so `public/robots.txt` turns them away. Search engines stay welcome. A crawler that ignores the file needs a [firewall rule](OPERATIONS.md#crawlers). If pages still fail without them, the two ways out in DEC-24 remain.

@@ -56,6 +56,14 @@ A visitor over the search limit (120 a minute, see `cloudflare.config.ts`) gets 
 
 UptimeRobot and the home server's own status page ask for `/film/550` every five minutes. There is no health endpoint: a small one would answer even while pages fail. A real page needs the Worker, TMDB and the rendering at once.
 
+## Crawlers
+
+`public/robots.txt` turns away the crawlers that used up the CPU time ([DEC-25](DECISIONS.md#dec-25-crawlers-kept-out)). A custom rule in Cloudflare's firewall for `akoskappel.dev`, with the action Block, stops them before they reach the Worker, so they cost no CPU time. It is set in the dashboard, not in this repository. Keep both lists the same:
+
+```
+http.host eq "movienight.akoskappel.dev" and http.request.uri.path ne "/robots.txt" and (http.user_agent contains "ClaudeBot" or http.user_agent contains "ElevenlabsCrawler" or http.user_agent contains "MJ12bot" or http.user_agent contains "RiverBot")
+```
+
 ## CI
 
 `.github/workflows/ci.yml` runs on every push to `main` and every pull request:

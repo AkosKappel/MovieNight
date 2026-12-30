@@ -1,3 +1,11 @@
+# They used up the CPU time of the free plan (docs/DECISIONS.md, DEC-25).
+User-agent: ClaudeBot
+User-agent: ElevenlabsCrawler
+User-agent: MJ12bot
+User-agent: RiverBot
+Disallow: /
+
 User-agent: *
 Allow: /
+
 Sitemap: https://movienight.akoskappel.dev/sitemap.xml

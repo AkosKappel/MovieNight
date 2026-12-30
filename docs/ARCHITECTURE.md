@@ -114,7 +114,7 @@ Messages: [API.md](API.md#room-protocol).
 
 | ID | Risk | Plan |
 | --- | --- | --- |
-| RISK-1 | The free Workers plan allows 10 ms of CPU per request. Cloudflare says server rendering typically needs 10 to 20 ms, and Workers that keep exceeding the limit are stopped. | Accepted for now: the real pages go over the limit, and Cloudflare still answers (F-02). Ways out if that changes: DEC-24. |
+| RISK-1 | The free Workers plan allows 10 ms of CPU per request. Cloudflare says server rendering typically needs 10 to 20 ms, and Workers that keep exceeding the limit are stopped. | The real pages go over the limit (F-02), and with many crawlers Cloudflare stopped over a third of the requests. The busiest crawlers are turned away (DEC-25). Ways out if that is not enough: DEC-24. |
 | RISK-2 | Our requests exceed TMDB's limit (about 40 per second) or the free plan's 50 outgoing requests per page request | Cache, combine calls, cap double bill and import, respect 429 |
 | RISK-3 | TMDB changes its terms or ends access | All TMDB code sits in `src/server/tmdb/`; the user's library holds IDs and their own data and can be exported |
 | RISK-4 | Availability data is wrong or old | Show the source and country, link to TMDB's page for the film |
