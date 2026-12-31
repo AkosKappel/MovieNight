@@ -9,6 +9,8 @@ import {
   Heart,
   Plus,
   Trash2,
+  UserCheck,
+  UserPlus,
 } from 'lucide-react'
 import { type ReactNode, useId, useRef } from 'react'
 
@@ -16,7 +18,7 @@ import type { Undo } from '@/library/db'
 import { progressOf } from '@/library/episodes'
 import { edit, today, useLibrary } from '@/library/library'
 import {
-  type FavouritePerson,
+  type FollowedPerson,
   keyOf,
   type Library,
   type Viewing,
@@ -34,53 +36,36 @@ import { toggleWatchlist } from './save-button'
 const action =
   'flex min-h-14 items-center justify-center gap-2.5 rounded-button px-4 leading-tight sm:px-5 font-bold inset-ring-2 inset-ring-current/45 hover:inset-ring-current aria-pressed:inset-ring-current'
 
-function FavouriteButton({
-  name,
-  on,
-  save,
-}: {
-  name: string
-  on: boolean
-  save: (db: typeof import('@/library/db'), on: boolean) => Promise<Undo>
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={() =>
-        edit(
-          on
-            ? m.favourite_removed({ title: name })
-            : m.favourite_added({ title: name }),
-          (db) => save(db, !on),
-        )
-      }
-      className={action}
-    >
-      <Heart className={on ? 'fill-current' : ''} />
-      {m.favourite()}
-    </button>
-  )
-}
-
+/** New films of someone the user follows appear in "Coming up". */
 export function YourPerson({
   person,
 }: {
-  person: Pick<FavouritePerson, 'id' | 'name' | 'photo'>
+  person: Pick<FollowedPerson, 'id' | 'name' | 'photo'>
 }) {
   const library = useLibrary()
   const hydrated = useHydrated()
+  const on = Boolean(library?.people.some(({ id }) => id === person.id))
+  const { name } = person
   return (
     <fieldset
       disabled={!hydrated}
       aria-label={m.library_yours()}
       className="mt-7 flex"
     >
-      <FavouriteButton
-        name={person.name}
-        on={Boolean(library?.people.some(({ id }) => id === person.id))}
-        save={(db, on) => db.setFavouritePerson(person, on)}
-      />
+      <button
+        type="button"
+        aria-pressed={on}
+        onClick={() =>
+          edit(
+            on ? m.follow_removed({ name }) : m.follow_added({ name }),
+            (db) => db.setFollowed(person, !on),
+          )
+        }
+        className={action}
+      >
+        {on ? <UserCheck /> : <UserPlus />}
+        {m.follow()}
+      </button>
     </fieldset>
   )
 }
@@ -103,6 +88,7 @@ export function YourTitle({
   const key = keyOf(title)
   const entry = library?.entries.get(key)
   const saved = Boolean(entry?.watchlistedAt)
+  const favourite = Boolean(entry?.favouriteAt)
   const seen = Boolean(library?.viewings.get(key)?.length)
   const addViewing = () =>
     edit(m.viewing_added({ title: title.title }), (db) =>
@@ -133,11 +119,22 @@ export function YourTitle({
         {seen ? <Check /> : <Eye />}
         {seen ? m.seen_again() : m.seen()}
       </button>
-      <FavouriteButton
-        name={title.title}
-        on={Boolean(entry?.favouriteAt)}
-        save={(db, on) => db.setFavourite(title, on)}
-      />
+      <button
+        type="button"
+        aria-pressed={favourite}
+        onClick={() =>
+          edit(
+            favourite
+              ? m.favourite_removed({ title: title.title })
+              : m.favourite_added({ title: title.title }),
+            (db) => db.setFavourite(title, !favourite),
+          )
+        }
+        className={action}
+      >
+        <Heart className={favourite ? 'fill-current' : ''} />
+        {m.favourite()}
+      </button>
       <Collections title={title} />
     </fieldset>
   )

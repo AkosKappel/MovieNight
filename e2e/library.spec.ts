@@ -67,14 +67,14 @@ test('watchlist, diary and rating stay in the browser', async ({ page }) => {
   await expectSound(page)
 })
 
-test('favourite titles and people gather on a page', async ({ page }) => {
+test('favourites and followed people gather on a page', async ({ page }) => {
   await page.goto('/film/1')
   await yours(page).getByRole('button', { name: 'Favourite' }).click()
   await expect(page.getByText('is one of your favourites')).toBeVisible()
   await page.goto('/person/1')
-  const heart = yours(page).getByRole('button', { name: 'Favourite' })
-  await heart.click()
-  await expect(heart).toHaveAttribute('aria-pressed', 'true')
+  const follow = yours(page).getByRole('button', { name: 'Follow' })
+  await follow.click()
+  await expect(follow).toHaveAttribute('aria-pressed', 'true')
   await expectSound(page)
 
   await page.goto('/library/favourites')
@@ -84,10 +84,29 @@ test('favourite titles and people gather on a page', async ({ page }) => {
   ).toBeVisible()
   await expectSound(page)
   await main.getByRole('link', { name: 'Ilse Marlow' }).click()
-  await heart.click()
-  await expect(page.getByText('is no longer a favourite')).toBeVisible()
+  await follow.click()
+  await expect(page.getByText('You no longer follow')).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
-  await expect(heart).toHaveAttribute('aria-pressed', 'true')
+  await expect(follow).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('new films of followed people are coming up', async ({ page }) => {
+  for (const id of [2, 1]) {
+    await page.goto(`/person/${id}`)
+    await yours(page).getByRole('button', { name: 'Follow' }).click()
+    await expect(page.getByText('New films appear in Coming up')).toBeVisible()
+  }
+  await page.goto('/library/coming')
+  const film = page
+    .getByRole('region', { name: 'February 2099' })
+    .getByRole('link')
+  await expect(film).toHaveCount(1)
+  await expect(film).toContainText(/You follow Ilse Marlow, \w+/)
+  await expectSound(page)
+
+  // On the watchlist it stays, with the date of the visitor's country.
+  await film.click()
+  await expect(page).toHaveURL('/film/16')
 })
 
 test('the library opens without a connection', async ({

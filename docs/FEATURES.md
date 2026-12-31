@@ -25,7 +25,7 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [Installed and offline](#installed-and-offline) | 6 | Shipped | X-04 |
 | [Suggestions](#suggestions) | 8 | Shipped | L-10, P-01 |
 | [What the library knows](#what-the-library-knows) | 8 | Shipped | P-03 to P-05 |
-| [Coming up](#coming-up) | 8 | Shipped | X-03, P-06 |
+| [Coming up](#coming-up) | 8 | Shipped | X-03, P-06, G-04 (not deployed yet) |
 | [Guess the film](#guess-the-film) | 8 | Shipped | P-07 |
 | [Seasons](#seasons) | 8 | Shipped | P-02 |
 | [Like this, but...](#like-this-but) | 9 | Shipped | N-03 |
@@ -106,7 +106,7 @@ Two films with a break that fit the evening and belong together. The link is sta
 
 ## Library
 
-Watchlist, viewings with date, rating and note, favourite titles and people, and collections. Kept in this browser, without an account.
+Watchlist, viewings with date, rating and note, favourite titles, followed people, and collections. Kept in this browser, without an account.
 
 - Survives a restart and works offline for what is already saved.
 - Changes in one tab appear in the others.
@@ -168,7 +168,7 @@ Small notes on other pages, only for someone who keeps a library and only from d
 
 ## Coming up
 
-Episodes and releases of titles on the watchlist and of shows being watched, by month, with the days left. Titles without a date are listed at the end. All dates can be saved as a calendar file.
+Episodes and releases of titles on the watchlist, of shows being watched and of films by followed people, by month, with the days left. A person's page has the button to follow them. Titles without a date are listed at the end. All dates can be saved as a calendar file.
 
 ## Guess the film
 

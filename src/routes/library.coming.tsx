@@ -23,9 +23,16 @@ import {
   formatWeekday,
 } from '@/lib/format'
 import { pageHead } from '@/lib/head'
-import { awaited, toCalendar, undated, upcoming } from '@/library/calendar'
+import {
+  awaited,
+  type Expected,
+  filmsOfFollowed,
+  toCalendar,
+  undated,
+  upcoming,
+} from '@/library/calendar'
 import { today } from '@/library/library'
-import type { Library, StoredTitle } from '@/library/types'
+import type { Library } from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 
 export const Route = createFileRoute('/library/coming')({
@@ -46,7 +53,10 @@ function ComingPage() {
 function Coming({ library }: { library: Library }) {
   const day = today()
   const titles = awaited(library)
-  const dated = upcoming(titles, day)
+  const dated = upcoming<Expected>(
+    [...titles, ...filmsOfFollowed(library)],
+    day,
+  )
   const open = undated(titles)
   if (dated.length === 0 && open.length === 0) {
     return (
@@ -118,8 +128,8 @@ function Coming({ library }: { library: Library }) {
   )
 }
 
-function Row({ title, today }: { title: StoredTitle; today: string }) {
-  const { date = '', nextEpisode } = title
+function Row({ title, today }: { title: Expected; today: string }) {
+  const { date = '', nextEpisode, followed } = title
   const day = (date ?? '').slice(0, 10)
   return (
     <li>
@@ -149,7 +159,9 @@ function Row({ title, today }: { title: StoredTitle; today: string }) {
                     season: nextEpisode.season,
                     episode: nextEpisode.number,
                   })
-                : m.coming_release()}
+                : followed
+                  ? m.coming_followed({ names: followed.join(', ') })
+                  : m.coming_release()}
             </span>
             <span className="mt-1 block font-bold sm:hidden">
               {formatDaysUntil(day, today)}

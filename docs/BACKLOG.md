@@ -1,6 +1,6 @@
 # Backlog
 
-*Updated 2026-12-30*
+*Updated 2026-12-31*
 
 | Priority | Meaning | Status | Meaning |
 | --- | --- | --- | --- |
@@ -169,7 +169,8 @@ What a comparison with other catalogues found missing.
 | --- | --- | --- | --- | --- |
 | G-01 | Trending list | 🟠 P2 | ✅ Done | 2026-12-30. A list of its own for films and shows, for this week or today, linked from the home page. |
 | G-02 | Several genres, genres left out, any years | 🟠 P2 | ✅ Done | 2026-12-30. The years replace the decade filter and offer the decades as shortcuts ([DEC-26](DECISIONS.md#dec-26-genres-and-years-in-the-filters)). |
-| G-03 | Favourites | 🟠 P2 | ✅ Done | 2026-12-30. A heart on titles and people, a page in the library, a start for suggestions, part of saved copies. |
+| G-03 | Favourites | 🟠 P2 | ✅ Done | 2026-12-30. A heart on titles, a page in the library, a start for suggestions, part of saved copies. |
+| G-04 | Follow people | 🟠 P2 | ✅ Done | 2026-12-31. Their new films are part of Coming up ([DEC-27](DECISIONS.md#dec-27-following-people)). |
 
 ## Ideas
 

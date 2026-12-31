@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { puzzleOf } from '@/lib/degrees'
-import { toCalendar, upcoming } from './calendar'
+import { filmsOfFollowed, toCalendar, upcoming } from './calendar'
 import { statistics, yearsOf } from './statistics'
 import type { Library, StoredTitle, Viewing } from './types'
 
@@ -90,6 +90,29 @@ test('writes a calendar other programs can read', () => {
   expect(text.replaceAll('\r\n ', '')).toContain(
     'SUMMARY:Ferry\\; Street\\, \\\\ the long way home from the harbour to the lighthouse\\, žltý kôň',
   )
+})
+
+test('films of followed people come up once, unless the library has them', () => {
+  const film = (id: number) => {
+    const { key: _, fetchedAt: __, ...listed } = title(id)
+    return { ...listed, date: '2027-05-01' }
+  }
+  const person = (id: number, name: string, ...films: number[]) => ({
+    ...{ id, name, photo: null, fetchedAt: 1, followedAt: '' },
+    films: films.map(film),
+  })
+  const saved = { key: 'film-5', watchlistedAt: '2026-12-01' } as const
+  const coming = filmsOfFollowed({
+    ...library,
+    titles: new Map(library.titles).set('film-5', title(5)),
+    entries: new Map(library.entries).set('film-5', saved),
+    // Film 1 is seen, film 5 is on the watchlist.
+    people: [person(7, 'Ilse Marlow', 1, 5, 8), person(9, maker.name, 8, 6)],
+  })
+  expect(coming.map(({ id, followed }) => [id, followed])).toEqual([
+    [8, ['Ilse Marlow', maker.name]],
+    [6, [maker.name]],
+  ])
 })
 
 test('every day has its puzzle, also before the first one', () => {

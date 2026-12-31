@@ -138,16 +138,65 @@ export async function fetchPerson(id: number, session: Session) {
   }
 }
 
-/** Only the name and picture, or null for someone TMDB no longer has. */
-export async function fetchFace(id: number, session: Session) {
+/** A film that is not out yet. */
+export type ComingFilm = ListedTitle & { date: string }
+
+const filmCredits = z.object({
+  cast: z.array(listed.extend({ character: z.string().nullish() })),
+  crew: z.array(listed.extend({ job: z.string() })),
+})
+/** Films someone plays in or directs. Old footage of them is no new work. */
+const ownFilms = ({ cast, crew }: z.output<typeof filmCredits>) => [
+  ...cast.filter(({ character }) => !character?.includes('archive footage')),
+  ...crew.filter(({ job }) => job === 'Director'),
+]
+
+/**
+ * Name, picture and the films to come, or null for someone TMDB no longer has. The dates are
+ * those of the first release anywhere: the ones of a country would cost a request per film.
+ */
+export async function fetchFollowed(
+  id: number,
+  session: Session,
+  now = new Date(),
+) {
+  const today = now.toISOString().slice(0, 10)
   try {
-    const { name, profile_path } = await requestTmdb({
+    const { name, profile_path, movie_credits } = await requestTmdb({
       path: `/person/${id}`,
-      schema: z.object({ name: z.string(), profile_path: image }),
-      cacheSeconds: 7 * DAY,
+      params: { append_to_response: 'movie_credits' },
+      schema: z.object({
+        name: z.string(),
+        profile_path: image,
+        movie_credits: filmCredits,
+      }),
+      cacheSeconds: DAY,
       session,
     })
-    return { name, photo: profile_path }
+    const coming = ownFilms(movie_credits).filter(
+      ({ release_date }) => release_date && release_date >= today,
+    )
+    const films = await readable(coming, session, async (english) =>
+      ownFilms(
+        await requestTmdb({
+          path: `/person/${id}/movie_credits`,
+          schema: filmCredits,
+          cacheSeconds: DAY,
+          session: english,
+        }),
+      ),
+    )
+    // Who directs and plays has two entries.
+    const byId = new Map(films.map((film) => [film.id, film]))
+    return {
+      ...{ name, photo: profile_path },
+      films: [...byId.values()].map(
+        (film): ComingFilm => ({
+          ...toListed('film', film),
+          date: film.release_date ?? '',
+        }),
+      ),
+    }
   } catch (error) {
     if (error instanceof TmdbError && error.code === 'not_found') return null
     throw error

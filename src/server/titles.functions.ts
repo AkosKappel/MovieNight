@@ -287,12 +287,12 @@ export const getFacts = createServerFn({ method: 'POST' })
     )
   })
 
-/** Names and pictures of favourite people. */
-export const getFaces = createServerFn({ method: 'POST' })
+/** Names, pictures and coming films of people the user follows. */
+export const getFollowed = createServerFn({ method: 'POST' })
   .validator(z.array(id).min(1).max(10))
   .handler(async ({ data }) => {
     const source = await getSource()
-    return Promise.all(data.map((id) => source.face(id)))
+    return Promise.all(data.map((id) => source.followed(id)))
   })
 
 /** For the Letterboxd import: a film for each name and year, or films to choose from. Null when this address has to wait. */

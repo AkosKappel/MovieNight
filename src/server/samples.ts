@@ -492,9 +492,15 @@ export const samples: Source = {
     }
   },
 
-  async face(id) {
+  async followed(id) {
     const person = cast.find((other) => other.id === id)
-    return person ? { name: person.name, photo: person.photo } : null
+    if (!person) return null
+    // The first two people make a film together.
+    const films = id <= 2 ? [find('film', 16)] : []
+    return {
+      ...{ name: person.name, photo: person.photo },
+      films: films.map((film) => ({ ...toListed(film), date: '2099-02-12' })),
+    }
   },
 
   async titles(kind, filters, _region, page = 1) {

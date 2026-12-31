@@ -150,3 +150,7 @@ Caching finished pages is no quick third way: a page holds a one-time security n
 ## DEC-26: Genres and years in the filters
 
 2026-12-30. Several genres mean a title has all of them, because "comedy and horror" asks for both. A single genre stays a plain number in the address, so links to genre pages keep working and search engines see one address for each. First and last year replace the decade in the address: one filter instead of two that could contradict each other. An older link with `decade` still opens its list, without the decade.
+
+## DEC-27: Following people
+
+2026-12-31. A person has one button, "Follow", and no heart beside it: two ways to keep the same person would only raise the question of the difference. Films count when the person plays in them or directs them, not as a producer or in old footage. Films without a date stay out, because TMDB lists many that are never made. The date is that of the first release anywhere; once a film is on the watchlist, the one of the visitor's country replaces it.

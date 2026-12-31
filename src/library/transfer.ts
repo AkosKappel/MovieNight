@@ -47,9 +47,9 @@ const backup = z.object({
       titles: z.array(key),
     }),
   ),
-  // Copies from before there were favourites have none.
+  // Copies from before people could be followed have none.
   people: z
-    .array(z.object({ id: z.number().int().positive(), favouriteAt: time }))
+    .array(z.object({ id: z.number().int().positive(), followedAt: time }))
     .default([]),
 })
 export type Backup = z.output<typeof backup>
@@ -65,7 +65,7 @@ export const toBackup = (
   viewings: [...library.viewings.values()].flat(),
   episodes: [...library.episodes.values()],
   collections: library.collections,
-  people: library.people.map(({ id, favouriteAt }) => ({ id, favouriteAt })),
+  people: library.people.map(({ id, followedAt }) => ({ id, followedAt })),
 })
 
 /** Null for a file that is not ours. */
@@ -82,6 +82,7 @@ export interface Added {
   viewings: number
   ratings: number
   favourites: number
+  followed: number
   collections: number
   episodes: number
 }
@@ -97,7 +98,7 @@ export function merge(
     async () => {
       const added: Added = {
         ...{ watchlist: 0, viewings: 0, ratings: 0, collections: 0 },
-        ...{ episodes: 0, favourites: 0 },
+        ...{ episodes: 0, favourites: 0, followed: 0 },
       }
 
       const known = new Map((await entries.toArray()).map((e) => [e.key, e]))
@@ -159,8 +160,11 @@ export function merge(
 
       for (const person of data.people) {
         if (await people.get(person.id)) continue
-        added.favourites++
-        await people.add({ ...person, name: '', photo: null, fetchedAt: 0 })
+        added.followed++
+        await people.add({
+          ...person,
+          ...{ name: '', photo: null, films: [], fetchedAt: 0 },
+        })
       }
       return added
     },

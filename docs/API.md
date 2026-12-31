@@ -42,7 +42,7 @@ Cache times are starting points.
 | `/company/{id}`, `/network/{id}`, `/keyword/{id}` | Name and logo of a studio, network or theme | 7 days |
 | `/person/popular` | People | 1 day |
 | `/person/{id}` with `combined_credits` | People | 7 days |
-| `/person/{id}` | Name and picture of favourite people | 7 days |
+| `/person/{id}` | with `movie_credits`: name, picture and coming films of followed people | 1 day |
 | `/search/multi` and the single searches | Search, Letterboxd import | 1 hour |
 | `/discover/movie`, `/discover/tv` | Browse, home; Tonight, double bill, Like this but | 6 hours |
 | `/trending/all/week` | Home | 6 hours |
@@ -87,7 +87,7 @@ Built, in `src/server/titles.functions.ts`. All read-only except `saveSettings`.
 | `getNext` | up to 8 titles | TMDB's recommendations for each |
 | `getRiddle` | film ID | Picture and clues for Guess the film |
 | `getFacts` | up to 10 titles | What the library stores of them, or null for one TMDB no longer has |
-| `getFaces` | up to 10 people | Name and picture, or null for one TMDB no longer has |
+| `getFollowed` | up to 10 people | Name, picture and films to come, or null for one TMDB no longer has |
 | `getEvening` | films or shows, minutes, mood, whether any service will do | Films to choose from, or which condition to give up |
 | `getSeconds` | the same, first film | Films that share a director, actor or theme with it and fit in after it |
 | `getLike` | kind, ID, wishes | Titles that share its themes, with the themes |

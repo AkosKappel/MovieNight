@@ -5,7 +5,7 @@ import type { ImportJob } from './letterboxd-import'
 import {
   type Collection,
   type Entry,
-  type FavouritePerson,
+  type FollowedPerson,
   type Key,
   keyOf,
   type Library,
@@ -22,7 +22,7 @@ export const db = new Dexie('movienight') as Dexie & {
   episodes: EntityTable<SeenEpisodes, 'key'>
   collections: EntityTable<Collection, 'id'>
   jobs: EntityTable<ImportJob, 'id'>
-  people: EntityTable<FavouritePerson, 'id'>
+  people: EntityTable<FollowedPerson, 'id'>
 }
 db.version(1).stores({
   titles: 'key',
@@ -74,9 +74,7 @@ export async function readLibrary(): Promise<Library> {
     collections: collections.toSorted((a, b) =>
       a.createdAt.localeCompare(b.createdAt),
     ),
-    people: people.toSorted((a, b) =>
-      b.favouriteAt.localeCompare(a.favouriteAt),
-    ),
+    people: people.toSorted((a, b) => b.followedAt.localeCompare(a.followedAt)),
   }
 }
 
@@ -141,8 +139,8 @@ export const setFavourite = (title: ListedTitle, on: boolean) =>
     })
   })
 
-export const setFavouritePerson = (
-  { id, name, photo }: Pick<FavouritePerson, 'id' | 'name' | 'photo'>,
+export const setFollowed = (
+  { id, name, photo }: Pick<FollowedPerson, 'id' | 'name' | 'photo'>,
   on: boolean,
 ): Promise<Undo> =>
   db.transaction('rw', db.people, async () => {
@@ -150,8 +148,8 @@ export const setFavouritePerson = (
     if (on) {
       const now = new Date()
       await db.people.put({
-        ...{ id, name, photo, fetchedAt: now.getTime() },
-        favouriteAt: now.toISOString(),
+        ...{ id, name, photo, films: [], fetchedAt: now.getTime() },
+        followedAt: now.toISOString(),
       })
     } else await db.people.delete(id)
     return () => (before ? db.people.put(before) : db.people.delete(id))

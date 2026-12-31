@@ -13,7 +13,7 @@ import {
   removeCollection,
   setEpisodesSeen,
   setFavourite,
-  setFavouritePerson,
+  setFollowed,
   setInCollection,
   setRating,
   setWatchlisted,
@@ -97,10 +97,10 @@ test('a copy keeps long notes and collections of the same name', async () => {
   expect((await readLibrary()).collections).toHaveLength(2)
 })
 
-test('favourites survive a copy, and the copy holds nothing of TMDB', async () => {
+test('favourites and followed people survive a copy, and the copy holds nothing of TMDB', async () => {
   const actor = { id: 7, name: 'Ilse Marlow', photo: '/ilse.jpg' }
   await setFavourite(film(1), true)
-  const undo = await setFavouritePerson(actor, true)
+  const undo = await setFollowed(actor, true)
   const json = JSON.stringify(toBackup(await readLibrary()))
   expect(json).not.toContain('Ilse')
   await undo()
@@ -109,15 +109,19 @@ test('favourites survive a copy, and the copy holds nothing of TMDB', async () =
   await deleteLibrary()
   const copy = parseBackup(json)
   if (!copy) throw new Error('The copy cannot be read')
-  expect((await merge(copy)).favourites).toBe(2)
-  expect((await merge(copy)).favourites).toBe(0)
+  expect(await merge(copy)).toMatchObject({ favourites: 1, followed: 1 })
+  expect(await merge(copy)).toMatchObject({ favourites: 0, followed: 0 })
   const library = await readLibrary()
   expect(library.entries.get('film-1')?.favouriteAt).toBeTruthy()
   // The name is asked for again.
-  expect(stalePeople(library, Date.now()).map(({ id }) => id)).toEqual([7])
+  expect(stalePeople(library, 'en', Date.now())).toMatchObject([{ id: 7 }])
+  await db.people.update(7, { fetchedAt: Date.now(), locale: 'en' })
+  const fresh = await readLibrary()
+  expect(stalePeople(fresh, 'en', Date.now())).toEqual([])
+  expect(stalePeople(fresh, 'sk', Date.now())).toHaveLength(1)
 })
 
-test('reads a copy from before there were favourites', () => {
+test('reads a copy from before people could be followed', () => {
   const old = {
     ...{ app: 'movienight', version: 1 },
     exportedAt: '2026-12-27T10:00:00.000Z',
@@ -170,14 +174,20 @@ test('a copy can be read again without duplicates', async () => {
   const copy = parseBackup(JSON.stringify(toBackup(await readLibrary())))
   if (!copy) throw new Error('The copy cannot be read')
 
-  const nothing = { watchlist: 0, viewings: 0, ratings: 0, favourites: 0 }
+  const nothing = {
+    watchlist: 0,
+    viewings: 0,
+    ratings: 0,
+    favourites: 0,
+    followed: 0,
+  }
   expect(await merge(copy)).toEqual({ ...nothing, collections: 0, episodes: 0 })
 
   await deleteLibrary()
   await setRating(film(1), 4)
   expect(await merge(copy)).toEqual({
     ...{ watchlist: 1, viewings: 1, ratings: 0 },
-    ...{ collections: 1, episodes: 2, favourites: 0 },
+    ...{ collections: 1, episodes: 2, favourites: 0, followed: 0 },
   })
   // What is already there wins.
   expect((await readLibrary()).entries.get('film-1')?.rating).toBe(4)

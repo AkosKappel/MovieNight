@@ -57,9 +57,9 @@ function Favourites({ library }: { library: Library }) {
       {people.length > 0 && (
         <section aria-labelledby="people" className="grid gap-5">
           <h2 id="people" className={`gutter ${sectionHeading}`}>
-            {m.people()}
+            {m.followed_title()}
           </h2>
-          <Scroller label={m.people()}>
+          <Scroller label={m.followed_title()}>
             {people.map(({ id, name, photo }) => (
               <li
                 key={id}

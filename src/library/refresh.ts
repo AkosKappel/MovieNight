@@ -1,4 +1,4 @@
-import { getFaces, getFacts } from '@/server/titles.functions'
+import { getFacts, getFollowed } from '@/server/titles.functions'
 import type { Facts } from '@/server/tmdb/facts'
 import { db, readLibrary } from './db'
 import { datedStreams } from './streams'
@@ -42,24 +42,27 @@ export function staleKeys(library: Library, locale: string, now: number) {
   })
 }
 
-/** Favourite people whose name and picture are missing or old. */
-export const stalePeople = ({ people }: Library, now: number) =>
-  people.filter(({ fetchedAt }) => now - fetchedAt > RENEW_AFTER)
+/** Followed people whose films are missing, old or in another language. */
+export const stalePeople = ({ people }: Library, locale: string, now: number) =>
+  people.filter(
+    (person) =>
+      person.locale !== locale || now - person.fetchedAt > RENEW_CURRENT_AFTER,
+  )
 
-async function refreshPeople() {
+async function refreshPeople(locale: string) {
   while (true) {
-    const stale = stalePeople(await readLibrary(), Date.now())
+    const stale = stalePeople(await readLibrary(), locale, Date.now())
     if (stale.length === 0) return
     const ids = stale.slice(0, FACTS_PER_REQUEST).map(({ id }) => id)
-    const faces = await getFaces({ data: ids })
+    const answers = await getFollowed({ data: ids })
     const fetchedAt = Date.now()
     await db.transaction('rw', db.people, async () => {
       for (const [i, id] of ids.entries()) {
         // Someone TMDB no longer has keeps the name that is known.
         const known = (await db.people.get(id))?.name || '?'
         await db.people.update(id, {
-          ...(faces[i] ?? { name: known, photo: null }),
-          fetchedAt,
+          ...(answers[i] ?? { name: known, photo: null, films: [] }),
+          ...{ fetchedAt, locale },
         })
       }
     })
@@ -100,7 +103,7 @@ export async function refresh(locale: string) {
       const keys = stale.slice(0, FACTS_PER_REQUEST)
       await storeFacts(keys, await getFacts({ data: keys.map(refOf) }), locale)
     }
-    await refreshPeople()
+    await refreshPeople(locale)
   } catch {
     paused = true
     await db.titles
@@ -111,7 +114,7 @@ export async function refresh(locale: string) {
       .delete()
     await db.people
       .filter(({ fetchedAt }) => Date.now() - fetchedAt > DELETE_AFTER)
-      .modify({ name: '', photo: null, fetchedAt: 0 })
+      .modify({ name: '', photo: null, films: [], fetchedAt: 0 })
   } finally {
     running = false
   }

@@ -4,7 +4,7 @@ import { fetchCredits } from './extras'
 import { matchFilm } from './facts'
 import { fetchCollection, fetchFilm } from './film'
 import { fetchSearch, fetchTitles, fetchTrending } from './lists'
-import { fetchPerson } from './person'
+import { fetchFollowed, fetchPerson } from './person'
 import { fetchSeason, fetchShow } from './show'
 
 const session = { token: 'secret', locale: 'en' } as const
@@ -420,6 +420,36 @@ test('sorts the work of a person', async () => {
   ])
   expect(person.credits[0].titles.map((title) => title.id)).toEqual([3, 2, 4])
   expect(person.credits[0].titles[2].role).toBe('Director, Co-Director')
+})
+
+test('finds the films to come of a followed person', async () => {
+  const film = (id: number, release_date: string) => ({
+    ...{ id, title: `Film ${id}`, release_date },
+  })
+  fetchMock.mockImplementation(
+    answer({
+      name: 'Ilse Marlow',
+      movie_credits: {
+        cast: [
+          { ...film(1, '2027-05-01'), character: 'Ada' },
+          { ...film(2, '2026-12-30'), character: 'Ada' },
+          { ...film(3, ''), character: 'Ada' },
+          { ...film(4, '2027-01-01'), character: 'Self (archive footage)' },
+        ],
+        crew: [
+          { ...film(1, '2027-05-01'), job: 'Director' },
+          { ...film(5, '2027-02-01'), job: 'Producer' },
+          { ...film(6, '2026-12-31'), job: 'Director' },
+        ],
+      },
+    }),
+  )
+  const now = new Date('2026-12-31T12:00:00Z')
+  const person = await fetchFollowed(1, session, now)
+  expect(person?.films.map(({ id, date }) => [id, date])).toEqual([
+    [1, '2027-05-01'],
+    [6, '2026-12-31'],
+  ])
 })
 
 test('waits and retries once when TMDB limits us', async () => {

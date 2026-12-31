@@ -1,5 +1,6 @@
 import type { Kind } from '@/lib/browse'
 import type { Facts } from '@/server/tmdb/facts'
+import type { ComingFilm } from '@/server/tmdb/person'
 import type { ListedTitle } from '@/server/tmdb/shared'
 
 /** Films and shows have separate numbers at TMDB, so the kind is part of the key. */
@@ -32,15 +33,19 @@ export interface Entry {
   hiddenUntil?: string
 }
 
-/** Someone among the favourites, with a copy of what TMDB says of them. */
-export interface FavouritePerson {
+/** Someone the user follows, with a copy of what TMDB says of them. */
+export interface FollowedPerson {
   id: number
-  favouriteAt: string
+  followedAt: string
   /** Empty until it is fetched, such as after opening a saved copy. */
   name: string
   photo: string | null
+  /** Their films that are not out yet, as of the last look. */
+  films: ComingFilm[]
   /** 0 while the copy is missing. */
   fetchedAt: number
+  /** Language of the films' titles. Missing until the films are fetched. */
+  locale?: string
 }
 
 export interface Viewing {
@@ -72,6 +77,6 @@ export interface Library {
   viewings: Map<Key, Viewing[]>
   episodes: Map<Key, SeenEpisodes>
   collections: Collection[]
-  /** The latest favourite first. */
-  people: FavouritePerson[]
+  /** The latest one followed first. */
+  people: FollowedPerson[]
 }

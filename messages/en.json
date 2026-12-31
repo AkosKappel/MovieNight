@@ -446,7 +446,11 @@
   "favourites": "Favourites",
   "favourite_added": "{title} is one of your favourites",
   "favourite_removed": "{title} is no longer a favourite",
-  "favourites_empty": "Press the heart on a film, a show or a person you love. They gather here, and suggestions start from them.",
+  "favourites_empty": "Press the heart on a film or a show you love, or follow a person. They gather here, and suggestions start from your favourites.",
+  "follow": "Follow",
+  "follow_added": "You follow {name}. New films appear in Coming up.",
+  "follow_removed": "You no longer follow {name}",
+  "followed_title": "People you follow",
   "seen_again": "Seen again",
   "seen_empty": "Mark a film as seen and it appears here, with its date, your rating and your notes. Coming from Letterboxd? Bring your diary along.",
   "seen_undated": "Day unknown",
@@ -497,7 +501,7 @@
   "library_unavailable": "This browser does not let the site store anything, so the library cannot work here. Private windows often do this.",
   "library_not_saved": "Not saved. This browser refused to store it.",
   "library_delete": "Delete the library",
-  "library_delete_text": "Removes the watchlist, diary, ratings, favourites, collections and episodes from this browser.",
+  "library_delete_text": "Removes the watchlist, diary, ratings, favourites, followed people, collections and episodes from this browser.",
   "library_deleted": "Library deleted",
   "sort_added": "Added last",
   "sort_shortest": "Shortest first",
@@ -555,6 +559,20 @@
       "match": {
         "countPlural=one": "{number} rating",
         "countPlural=*": "{number} ratings"
+      }
+    }
+  ],
+  "added_followed": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} followed person",
+        "countPlural=*": "{number} followed people"
       }
     }
   ],
@@ -907,10 +925,11 @@
   "ready_title": "Ready to stream from your watchlist",
   "ready_new": "New on {service}",
   "coming_title": "Coming up",
-  "coming_empty": "Save films that are not out yet and follow shows that are still running. Their dates gather here.",
+  "coming_empty": "Save films that are not out yet, follow people, or keep up with shows that are still running. Their dates gather here.",
   "coming_browse": "See what is coming",
   "coming_episode": "Season {season}, episode {episode}",
   "coming_release": "Release",
+  "coming_followed": "You follow {names}",
   "coming_undated": "No date yet",
   "familiar": "Seen in {title}",
   "familiar_more": [
