@@ -888,6 +888,7 @@
   "to_top": "Back to the top",
   "select_filter": "Filter",
   "select_none": "Nothing like that here",
+  "select_more": "{names} +{count} more",
   "search_clear": "Clear",
   "date_today": "Today",
   "date_previous_month": "Previous month",

@@ -33,6 +33,10 @@ test('several genres are combined, and one can be left out', async ({
   await page.getByRole('option', { name: 'Horror' }).click()
   await expect(page).toHaveURL(/genre=%5B27%2C35%5D/)
   await expectSound(page)
+  // Two are named, the rest are counted.
+  await page.getByRole('option', { name: 'Drama' }).click()
+  await expect(genre).toHaveText('Comedy, Drama +1 more')
+  await page.getByRole('option', { name: 'Drama' }).click()
   await page.keyboard.press('Escape')
   await expect(genre).toHaveText('Comedy, Horror')
 

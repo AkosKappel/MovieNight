@@ -7,12 +7,24 @@ import { m } from '@/paraglide/messages.js'
 
 /** Longer lists get a field to narrow them down. */
 const SEARCHED = 12
+/** Of several values, the button names this many and counts the rest. */
+const NAMED = 2
 
 export interface Option {
   value: string
   label: string
   /** Picture of a streaming service. */
   logo?: string | null
+}
+
+/** Such as "Comedy, Horror +3 more". */
+function namesOf(chosen: Option[]) {
+  const names = chosen
+    .slice(0, NAMED)
+    .map(({ label }) => label)
+    .join(', ')
+  const count = chosen.length - NAMED
+  return count > 0 ? m.select_more({ names, count }) : names
 }
 
 export function Select({
@@ -60,10 +72,7 @@ export function Select({
         {Icon && <Icon />}
         <Base.Value className="min-w-0 truncate">
           {summary?.(
-            options
-              .filter((option) => value.includes(option.value))
-              .map(({ label }) => label)
-              .join(', '),
+            namesOf(options.filter((option) => value.includes(option.value))),
           )}
         </Base.Value>
         <ChevronDown className="size-4.5 duration-200 group-data-popup-open:rotate-180 motion-safe:transition-transform" />

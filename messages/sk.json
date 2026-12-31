@@ -908,6 +908,7 @@
   "to_top": "Späť hore",
   "select_filter": "Filtrovať",
   "select_none": "Nič také tu nie je",
+  "select_more": "{names} +{count}",
   "search_clear": "Vymazať",
   "date_today": "Dnes",
   "date_previous_month": "Predchádzajúci mesiac",

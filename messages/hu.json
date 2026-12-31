@@ -872,6 +872,7 @@
   "to_top": "Vissza a tetejére",
   "select_filter": "Szűrés",
   "select_none": "Nincs ilyen a listában",
+  "select_more": "{names} +{count} további",
   "search_clear": "Törlés",
   "date_today": "Ma",
   "date_previous_month": "Előző hónap",
