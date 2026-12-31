@@ -32,6 +32,7 @@ const library = (
   ),
   episodes: new Map(),
   collections: [],
+  people: [],
 })
 
 test('knows where a face was seen before', () => {
@@ -122,6 +123,20 @@ test('suggests what the best liked titles lead to', () => {
   // Two titles lead to the eleventh; what the user knows is left out.
   expect(found.map(({ title }) => title.id)).toEqual([11, 10, 12, 13])
   expect(found[0].because.id).toBe(1)
+})
+
+test('a favourite counts most, whatever its rating', () => {
+  const favouriteAt = '2026-12-05T00:00:00.000Z'
+  const mine = library([title(1), title(2), title(3)], {}, [
+    { rating: 9 },
+    { rating: 4, favouriteAt },
+    { favouriteAt },
+  ])
+  const seeds = seedsOf(mine)
+  expect(seeds.map(({ title }) => title.id)).toEqual([2, 3, 1])
+  expect(seeds.every(({ why }) => why === 'liked')).toBe(true)
+  // It is known already, so it is not suggested.
+  expect(suggest(mine, seeds, [[title(3)]], '2026-12-26')).toEqual([])
 })
 
 test('waits for the watchlist and for shows without a date', () => {

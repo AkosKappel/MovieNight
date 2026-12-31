@@ -1,6 +1,6 @@
 # Backlog
 
-*Updated 2026-12-27*
+*Updated 2026-12-30*
 
 | Priority | Meaning | Status | Meaning |
 | --- | --- | --- | --- |
@@ -160,6 +160,16 @@ Six ideas the owner chose from the list below.
 | N-04 | Two at once | 🟠 P2 | ✅ Done | Was idea I-18. 2026-12-26. Two titles or two people, their facts and everyone or everything they have in common. |
 | N-05 | World map | 🟠 P2 | ✅ Done | Was idea I-17. 2026-12-26. Each country in the colours of its film the visitor liked best ([DEC-23](DECISIONS.md#dec-23-the-world-map)). |
 | N-06 | Year in review | 🟠 P2 | ✅ Done | Was idea I-15. 2026-12-26. Up to nine pages, each shared as a picture. Offered on the home page in December and January. |
+
+## Phase 10: Gaps in the catalogue
+
+What a comparison with other catalogues found missing.
+
+| ID | Task | Priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| G-01 | Trending list | 🟠 P2 | ✅ Done | 2026-12-30. A list of its own for films and shows, for this week or today, linked from the home page. |
+| G-02 | Several genres, genres left out, any years | 🟠 P2 | ✅ Done | 2026-12-30. The years replace the decade filter and offer the decades as shortcuts ([DEC-26](DECISIONS.md#dec-26-genres-and-years-in-the-filters)). |
+| G-03 | Favourites | 🟠 P2 | ✅ Done | 2026-12-30. A heart on titles and people, a page in the library, a start for suggestions, part of saved copies. |
 
 ## Ideas
 

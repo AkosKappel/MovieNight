@@ -32,6 +32,7 @@ const library = (
   ),
   episodes: new Map(),
   collections: [],
+  people: [],
 })
 
 test('counts films by country', () => {

@@ -73,10 +73,11 @@ Dexie on IndexedDB, in `src/library/`. A key is the kind and TMDB ID, such as `f
 | Table | Key | Fields |
 | --- | --- | --- |
 | `titles` | key | What a card shows, plus runtime, genre IDs, makers, main cast, streaming services with the day they were first seen, next date and episode, seasons, language, countries, `fetchedAt` |
-| `entries` | key | `watchlistedAt`, `rating` from 1 to 10, `hiddenUntil` |
+| `entries` | key | `watchlistedAt`, `rating` from 1 to 10, `favouriteAt`, `hiddenUntil` |
 | `viewings` | UUID | key, date or none, note |
 | `episodes` | key | Episodes seen, by season |
 | `collections` | UUID | name, created, keys in the user's order |
+| `people` | TMDB ID | Favourite people: since when, name, picture, `fetchedAt` |
 | `jobs` | name | An unfinished Letterboxd import |
 
 - `titles` is a copy of TMDB data and may be deleted and fetched again at any time. The other tables belong to the user.

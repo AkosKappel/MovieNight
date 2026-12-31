@@ -1,4 +1,4 @@
-import { getFacts } from '@/server/titles.functions'
+import { getFaces, getFacts } from '@/server/titles.functions'
 import type { Facts } from '@/server/tmdb/facts'
 import { db, readLibrary } from './db'
 import { datedStreams } from './streams'
@@ -42,6 +42,30 @@ export function staleKeys(library: Library, locale: string, now: number) {
   })
 }
 
+/** Favourite people whose name and picture are missing or old. */
+export const stalePeople = ({ people }: Library, now: number) =>
+  people.filter(({ fetchedAt }) => now - fetchedAt > RENEW_AFTER)
+
+async function refreshPeople() {
+  while (true) {
+    const stale = stalePeople(await readLibrary(), Date.now())
+    if (stale.length === 0) return
+    const ids = stale.slice(0, FACTS_PER_REQUEST).map(({ id }) => id)
+    const faces = await getFaces({ data: ids })
+    const fetchedAt = Date.now()
+    await db.transaction('rw', db.people, async () => {
+      for (const [i, id] of ids.entries()) {
+        // Someone TMDB no longer has keeps the name that is known.
+        const known = (await db.people.get(id))?.name || '?'
+        await db.people.update(id, {
+          ...(faces[i] ?? { name: known, photo: null }),
+          fetchedAt,
+        })
+      }
+    })
+  }
+}
+
 /**
  * TMDB's data is kept only for what the user keeps. Once per visit, when nothing waits to
  * be undone; a running import still needs its films.
@@ -72,10 +96,11 @@ export async function refresh(locale: string) {
     swept = true
     while (true) {
       const stale = staleKeys(await readLibrary(), locale, Date.now())
-      if (stale.length === 0) return
+      if (stale.length === 0) break
       const keys = stale.slice(0, FACTS_PER_REQUEST)
       await storeFacts(keys, await getFacts({ data: keys.map(refOf) }), locale)
     }
+    await refreshPeople()
   } catch {
     paused = true
     await db.titles
@@ -84,6 +109,9 @@ export async function refresh(locale: string) {
           fetchedAt > 0 && Date.now() - fetchedAt > DELETE_AFTER,
       )
       .delete()
+    await db.people
+      .filter(({ fetchedAt }) => Date.now() - fetchedAt > DELETE_AFTER)
+      .modify({ name: '', photo: null, fetchedAt: 0 })
   } finally {
     running = false
   }

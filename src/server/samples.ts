@@ -492,6 +492,11 @@ export const samples: Source = {
     }
   },
 
+  async face(id) {
+    const person = cast.find((other) => other.id === id)
+    return person ? { name: person.name, photo: person.photo } : null
+  },
+
   async titles(kind, filters, _region, page = 1) {
     const { list } = filters
     const order: Record<string, (a: Sample, b: Sample) => number> = {

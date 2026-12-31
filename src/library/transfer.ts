@@ -22,6 +22,7 @@ const backup = z.object({
       key,
       watchlistedAt: time.optional(),
       rating: z.number().int().min(1).max(10).optional(),
+      favouriteAt: time.optional(),
       hiddenUntil: date.optional(),
     }),
   ),
@@ -46,6 +47,10 @@ const backup = z.object({
       titles: z.array(key),
     }),
   ),
+  // Copies from before there were favourites have none.
+  people: z
+    .array(z.object({ id: z.number().int().positive(), favouriteAt: time }))
+    .default([]),
 })
 export type Backup = z.output<typeof backup>
 
@@ -60,6 +65,7 @@ export const toBackup = (
   viewings: [...library.viewings.values()].flat(),
   episodes: [...library.episodes.values()],
   collections: library.collections,
+  people: library.people.map(({ id, favouriteAt }) => ({ id, favouriteAt })),
 })
 
 /** Null for a file that is not ours. */
@@ -75,22 +81,23 @@ export interface Added {
   watchlist: number
   viewings: number
   ratings: number
+  favourites: number
   collections: number
   episodes: number
 }
 
 /** Adds what is missing and never overwrites what is already there. */
 export function merge(
-  data: Pick<Backup, 'entries' | 'viewings' | 'episodes' | 'collections'>,
+  data: Omit<Backup, 'app' | 'version' | 'exportedAt'>,
 ): Promise<Added> {
-  const { entries, viewings, episodes, collections } = db
+  const { entries, viewings, episodes, collections, people } = db
   return db.transaction(
     'rw',
-    [entries, viewings, episodes, collections],
+    [entries, viewings, episodes, collections, people],
     async () => {
       const added: Added = {
         ...{ watchlist: 0, viewings: 0, ratings: 0, collections: 0 },
-        episodes: 0,
+        ...{ episodes: 0, favourites: 0 },
       }
 
       const known = new Map((await entries.toArray()).map((e) => [e.key, e]))
@@ -98,6 +105,7 @@ export function merge(
         const mine = known.get(entry.key)
         if (entry.watchlistedAt && !mine?.watchlistedAt) added.watchlist++
         if (entry.rating && !mine?.rating) added.ratings++
+        if (entry.favouriteAt && !mine?.favouriteAt) added.favourites++
         return { ...entry, ...mine }
       })
       await entries.bulkPut(merged)
@@ -147,6 +155,12 @@ export function merge(
           ...(mine ?? collection),
           titles: [...new Set([...(mine?.titles ?? []), ...collection.titles])],
         })
+      }
+
+      for (const person of data.people) {
+        if (await people.get(person.id)) continue
+        added.favourites++
+        await people.add({ ...person, name: '', photo: null, fetchedAt: 0 })
       }
       return added
     },

@@ -71,6 +71,7 @@ const groups: {
       { label: m.foryou_title, to: '/library/for-you' },
       { label: m.coming_title, to: '/library/coming' },
       { label: m.seen, to: '/library/seen' },
+      { label: m.favourites, to: '/library/favourites' },
       { label: m.collections, to: '/library/collections' },
       { label: m.statistics, to: '/library/statistics' },
       { label: m.world_title, to: '/library/world' },

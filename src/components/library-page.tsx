@@ -8,6 +8,7 @@ import {
   Eye,
   Folder,
   Globe,
+  Heart,
   type LucideIcon,
   Sparkles,
 } from 'lucide-react'
@@ -26,6 +27,7 @@ const tabs = [
   { to: '/library/for-you', label: m.foryou_title, Icon: Sparkles },
   { to: '/library/coming', label: m.coming_title, Icon: CalendarDays },
   { to: '/library/seen', label: m.seen, Icon: Eye },
+  { to: '/library/favourites', label: m.favourites, Icon: Heart },
   { to: '/library/collections', label: m.collections, Icon: Folder },
   { to: '/library/statistics', label: m.statistics, Icon: ChartColumn },
   { to: '/library/world', label: m.world_title, Icon: Globe },

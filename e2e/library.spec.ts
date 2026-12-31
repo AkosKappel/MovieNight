@@ -67,6 +67,29 @@ test('watchlist, diary and rating stay in the browser', async ({ page }) => {
   await expectSound(page)
 })
 
+test('favourite titles and people gather on a page', async ({ page }) => {
+  await page.goto('/film/1')
+  await yours(page).getByRole('button', { name: 'Favourite' }).click()
+  await expect(page.getByText('is one of your favourites')).toBeVisible()
+  await page.goto('/person/1')
+  const heart = yours(page).getByRole('button', { name: 'Favourite' })
+  await heart.click()
+  await expect(heart).toHaveAttribute('aria-pressed', 'true')
+  await expectSound(page)
+
+  await page.goto('/library/favourites')
+  const main = page.getByRole('main')
+  await expect(
+    main.getByRole('link', { name: 'The Lighthouse Timetable' }),
+  ).toBeVisible()
+  await expectSound(page)
+  await main.getByRole('link', { name: 'Ilse Marlow' }).click()
+  await heart.click()
+  await expect(page.getByText('is no longer a favourite')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(heart).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('the library opens without a connection', async ({
   page,
   context,

@@ -13,6 +13,7 @@ Each phase ends with a deployed, tested app. Accessibility, tests and performanc
 | **7. Owner's review** | Better in the hand | The owner's notes on the finished app are worked in |
 | **8. Personal and seasonal** | An app that knows its user | The library suggests, marks known faces and progress, and says what is coming and what can be streamed; a second daily puzzle; seasonal panels |
 | **9. Longer evenings and looking back** | More ways in and back | Tonight answers with episodes, a series becomes a marathon, two titles can be compared; the library shows a world map and tells the story of a year |
+| **10. Gaps in the catalogue** | What other catalogues have | A trending list, several genres and any years in the filters, favourite titles and people |
 
 ## Why this order
 

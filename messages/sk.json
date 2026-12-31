@@ -448,6 +448,11 @@
   "watchlist_browse": "Prezerať filmy",
   "watchlist_films_last": "filmy trvajú {time}",
   "seen": "Videné",
+  "favourite": "Obľúbené",
+  "favourites": "Obľúbené",
+  "favourite_added": "{title} je medzi vašimi obľúbenými",
+  "favourite_removed": "{title} už nie je medzi vašimi obľúbenými",
+  "favourites_empty": "Stlačte srdce pri filme, seriáli alebo človeku, ktorého máte radi. Všetko obľúbené sa zíde tu a návrhy budú vychádzať z neho.",
   "seen_again": "Videné znova",
   "seen_empty": "Označte film ako videný a objaví sa tu s dátumom, vaším hodnotením a poznámkami. Prechádzate z Letterboxdu? Vezmite si denník so sebou.",
   "seen_undated": "Neznámy deň",
@@ -498,7 +503,7 @@
   "library_unavailable": "Tento prehliadač nedovoľuje stránke nič ukladať, takže knižnica tu nemôže fungovať. Často je to tak v súkromných oknách.",
   "library_not_saved": "Neuložené. Prehliadač to odmietol uložiť.",
   "library_delete": "Vymazať knižnicu",
-  "library_delete_text": "Odstráni z tohto prehliadača zoznam, denník, hodnotenia, zbierky a epizódy.",
+  "library_delete_text": "Odstráni z tohto prehliadača zoznam, denník, hodnotenia, obľúbené, zbierky a epizódy.",
   "library_deleted": "Knižnica vymazaná",
   "sort_added": "Naposledy pridané",
   "sort_shortest": "Od najkratších",
@@ -560,6 +565,21 @@
         "countPlural=one": "{number} hodnotenie",
         "countPlural=few": "{number} hodnotenia",
         "countPlural=*": "{number} hodnotení"
+      }
+    }
+  ],
+  "added_favourites": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} obľúbená položka",
+        "countPlural=few": "{number} obľúbené položky",
+        "countPlural=*": "{number} obľúbených položiek"
       }
     }
   ],

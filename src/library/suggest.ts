@@ -25,20 +25,29 @@ export function seedsOf(library: Library): Seed[] {
   return [...keys]
     .flatMap((key) => {
       const title = library.titles.get(key)
-      const { rating, watchlistedAt } = library.entries.get(key) ?? {}
+      const { rating, watchlistedAt, favouriteAt } =
+        library.entries.get(key) ?? {}
       const seen = hasSeen(library, key)
-      if (!title || (rating && rating < ENOUGH)) return []
-      if (!rating && !seen && !watchlistedAt) return []
+      if (!title || (!favouriteAt && rating && rating < ENOUGH)) return []
+      if (!rating && !seen && !watchlistedAt && !favouriteAt) return []
       const at = [
         library.viewings.get(key)?.[0]?.date,
         library.episodes.get(key)?.updatedAt,
         watchlistedAt,
+        favouriteAt,
       ]
       return {
         title,
-        weight: rating ? (rating - 4) / 6 : seen ? SEEN : PLANNED,
+        // A favourite says as much as the best rating.
+        weight: favouriteAt
+          ? 1
+          : rating
+            ? (rating - 4) / 6
+            : seen
+              ? SEEN
+              : PLANNED,
         why:
-          rating && rating >= LIKED
+          favouriteAt || (rating && rating >= LIKED)
             ? ('liked' as const)
             : seen || rating
               ? ('watched' as const)
@@ -108,13 +117,14 @@ export function suggest(
     .map(({ title, because }) => ({ title, because }))
 }
 
-/** Seen, planned, rated, or put off for now. */
+/** Seen, planned, rated, a favourite, or put off for now. */
 export function isKnown(library: Library, key: Key, today: string) {
   const entry = library.entries.get(key)
   return Boolean(
     hasSeen(library, key) ||
       entry?.watchlistedAt ||
       entry?.rating ||
+      entry?.favouriteAt ||
       (entry?.hiddenUntil && entry.hiddenUntil > today),
   )
 }

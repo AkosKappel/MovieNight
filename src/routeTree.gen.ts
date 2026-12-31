@@ -27,6 +27,7 @@ import { Route as FilmIdRouteImport } from './routes/film.$id'
 import { Route as LibraryIndexRouteImport } from './routes/library.index'
 import { Route as LibraryComingRouteImport } from './routes/library.coming'
 import { Route as LibraryDataRouteImport } from './routes/library.data'
+import { Route as LibraryFavouritesRouteImport } from './routes/library.favourites'
 import { Route as LibraryForYouRouteImport } from './routes/library.for-you'
 import { Route as LibrarySeenRouteImport } from './routes/library.seen'
 import { Route as LibraryStatisticsRouteImport } from './routes/library.statistics'
@@ -143,6 +144,11 @@ const LibraryComingRoute = LibraryComingRouteImport.update({
 const LibraryDataRoute = LibraryDataRouteImport.update({
   id: '/library/data',
   path: '/library/data',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryFavouritesRoute = LibraryFavouritesRouteImport.update({
+  id: '/library/favourites',
+  path: '/library/favourites',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LibraryForYouRoute = LibraryForYouRouteImport.update({
@@ -300,6 +306,7 @@ export interface FileRoutesByFullPath {
   '/film/$id': typeof FilmIdRouteWithChildren
   '/library/coming': typeof LibraryComingRoute
   '/library/data': typeof LibraryDataRoute
+  '/library/favourites': typeof LibraryFavouritesRoute
   '/library/for-you': typeof LibraryForYouRoute
   '/library/seen': typeof LibrarySeenRoute
   '/library/statistics': typeof LibraryStatisticsRoute
@@ -345,6 +352,7 @@ export interface FileRoutesByTo {
   '/tonight': typeof TonightRoute
   '/library/coming': typeof LibraryComingRoute
   '/library/data': typeof LibraryDataRoute
+  '/library/favourites': typeof LibraryFavouritesRoute
   '/library/for-you': typeof LibraryForYouRoute
   '/library/seen': typeof LibrarySeenRoute
   '/library/statistics': typeof LibraryStatisticsRoute
@@ -391,6 +399,7 @@ export interface FileRoutesById {
   '/film/$id': typeof FilmIdRouteWithChildren
   '/library/coming': typeof LibraryComingRoute
   '/library/data': typeof LibraryDataRoute
+  '/library/favourites': typeof LibraryFavouritesRoute
   '/library/for-you': typeof LibraryForYouRoute
   '/library/seen': typeof LibrarySeenRoute
   '/library/statistics': typeof LibraryStatisticsRoute
@@ -440,6 +449,7 @@ export interface FileRouteTypes {
     | '/film/$id'
     | '/library/coming'
     | '/library/data'
+    | '/library/favourites'
     | '/library/for-you'
     | '/library/seen'
     | '/library/statistics'
@@ -485,6 +495,7 @@ export interface FileRouteTypes {
     | '/tonight'
     | '/library/coming'
     | '/library/data'
+    | '/library/favourites'
     | '/library/for-you'
     | '/library/seen'
     | '/library/statistics'
@@ -530,6 +541,7 @@ export interface FileRouteTypes {
     | '/film/$id'
     | '/library/coming'
     | '/library/data'
+    | '/library/favourites'
     | '/library/for-you'
     | '/library/seen'
     | '/library/statistics'
@@ -578,6 +590,7 @@ export interface RootRouteChildren {
   FilmIdRoute: typeof FilmIdRouteWithChildren
   LibraryComingRoute: typeof LibraryComingRoute
   LibraryDataRoute: typeof LibraryDataRoute
+  LibraryFavouritesRoute: typeof LibraryFavouritesRoute
   LibraryForYouRoute: typeof LibraryForYouRoute
   LibrarySeenRoute: typeof LibrarySeenRoute
   LibraryStatisticsRoute: typeof LibraryStatisticsRoute
@@ -719,6 +732,13 @@ declare module '@tanstack/react-router' {
       path: '/library/data'
       fullPath: '/library/data'
       preLoaderRoute: typeof LibraryDataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library/favourites': {
+      id: '/library/favourites'
+      path: '/library/favourites'
+      fullPath: '/library/favourites'
+      preLoaderRoute: typeof LibraryFavouritesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/library/for-you': {
@@ -997,6 +1017,7 @@ const rootRouteChildren: RootRouteChildren = {
   FilmIdRoute: FilmIdRouteWithChildren,
   LibraryComingRoute: LibraryComingRoute,
   LibraryDataRoute: LibraryDataRoute,
+  LibraryFavouritesRoute: LibraryFavouritesRoute,
   LibraryForYouRoute: LibraryForYouRoute,
   LibrarySeenRoute: LibrarySeenRoute,
   LibraryStatisticsRoute: LibraryStatisticsRoute,

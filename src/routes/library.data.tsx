@@ -37,6 +37,7 @@ function summary(added: Added) {
     added.watchlist && m.added_watchlist({ count: added.watchlist }),
     added.viewings && m.count_viewings({ count: added.viewings }),
     added.ratings && m.added_ratings({ count: added.ratings }),
+    added.favourites && m.added_favourites({ count: added.favourites }),
     added.collections && m.added_collections({ count: added.collections }),
     added.episodes && m.count_episodes({ count: added.episodes }),
   ].filter(Boolean)

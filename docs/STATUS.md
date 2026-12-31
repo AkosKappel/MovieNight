@@ -2,7 +2,7 @@
 
 *Updated 2026-12-30*
 
-**Phase:** 9, Longer evenings and looking back ([roadmap](ROADMAP.md)). Every planned feature is built and tested locally with real TMDB data, and the owner's notes so far are worked in. The code is on [GitHub](https://github.com/AkosKappel/MovieNight). Live at <https://movienight.akoskappel.dev> on the free plan since 2026-12-27.
+**Phase:** 10, Gaps in the catalogue ([roadmap](ROADMAP.md)). Every planned feature is built and tested locally with real TMDB data, and the owner's notes so far are worked in. The code is on [GitHub](https://github.com/AkosKappel/MovieNight). Live at <https://movienight.akoskappel.dev> on the free plan since 2026-12-27.
 
 ## Next step
 
@@ -17,6 +17,7 @@ The owner looks at the live app and picks from the [ideas](BACKLOG.md#ideas). Th
 
 ## Done so far
 
+- 2026-12-30: phase 10: trending lists, several genres and any years in the filters, favourites. Not deployed yet.
 - 2026-12-30: four crawlers that used up the CPU time turned away in `robots.txt` (DEC-25).
 - 2026-12-27: review of the whole app ([BUG-004 to BUG-009](BUGS.md)), descriptions for search engines, monitoring, case study.
 - 2026-12-26: phase 9: episodes in Tonight, marathons, Like this but, Two at once, world map, year in review.

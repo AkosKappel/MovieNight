@@ -7,7 +7,7 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | Feature | Phase | Status | Backlog |
 | --- | --- | --- | --- |
 | [Film page](#film-page) | 1 | Shipped | F-08 |
-| [Browse](#browse) | 2 | Shipped | S-02, S-03, S-05, S-08, S-13, S-14 |
+| [Browse](#browse) | 2 | Shipped | S-02, S-03, S-05, S-08, S-13, S-14, G-01 and G-02 (not deployed yet) |
 | [Search](#search) | 2 | Shipped | S-01 |
 | [Command palette](#command-palette) | 2 | Shipped | U-04 |
 | [TV shows](#tv-shows) | 2 | Shipped | S-09 |
@@ -106,7 +106,7 @@ Two films with a break that fit the evening and belong together. The link is sta
 
 ## Library
 
-Watchlist, viewings with date, rating and note, and collections. Kept in this browser, without an account.
+Watchlist, viewings with date, rating and note, favourite titles and people, and collections. Kept in this browser, without an account.
 
 - Survives a restart and works offline for what is already saved.
 - Changes in one tab appear in the others.
@@ -154,9 +154,9 @@ The app installs from the browser, and the settings offer it where the browser a
 
 Films and shows that follow from the library, on the home page and on a page of their own.
 
-- They start from up to eight titles: well rated ones first, then seen ones, then the watchlist. Recent ones count more, and what was rated below 6 is no start.
+- They start from up to eight titles: favourites and well rated ones first, then seen ones, then the watchlist. Recent ones count more, and what was rated below 6 is no start, unless it is a favourite.
 - Each suggestion names the title it comes from. What several titles lead to comes first, and no single title fills the list.
-- What is already seen, saved, rated or put off is left out.
+- What is already seen, saved, rated, a favourite or put off is left out.
 
 ## What the library knows
 

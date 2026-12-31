@@ -39,6 +39,7 @@ const library: Library = {
     ['tv-3', { key: 'tv-3', seasons: { 1: [1, 2], 2: [1] }, updatedAt: '' }],
   ]),
   collections: [],
+  people: [],
 }
 
 test('adds up everything for all time', () => {

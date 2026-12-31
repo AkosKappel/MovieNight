@@ -27,8 +27,20 @@ export interface Entry {
   watchlistedAt?: string
   /** From 1 to 10, as at TMDB. */
   rating?: number
+  favouriteAt?: string
   /** "Not tonight": left out of suggestions until this day. */
   hiddenUntil?: string
+}
+
+/** Someone among the favourites, with a copy of what TMDB says of them. */
+export interface FavouritePerson {
+  id: number
+  favouriteAt: string
+  /** Empty until it is fetched, such as after opening a saved copy. */
+  name: string
+  photo: string | null
+  /** 0 while the copy is missing. */
+  fetchedAt: number
 }
 
 export interface Viewing {
@@ -60,4 +72,6 @@ export interface Library {
   viewings: Map<Key, Viewing[]>
   episodes: Map<Key, SeenEpisodes>
   collections: Collection[]
+  /** The latest favourite first. */
+  people: FavouritePerson[]
 }

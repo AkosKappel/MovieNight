@@ -19,7 +19,7 @@ import {
   fetchTitles,
   fetchTrending,
 } from './tmdb/lists'
-import { fetchPeople, fetchPerson } from './tmdb/person'
+import { fetchFace, fetchPeople, fetchPerson } from './tmdb/person'
 import { fetchRegions, fetchServices } from './tmdb/services'
 import { fetchEpisode, fetchSeason, fetchShow } from './tmdb/show'
 
@@ -32,6 +32,7 @@ const tmdb = (session: Session) => ({
   credits: (kind: Kind, id: number) => fetchCredits(kind, id, session),
   media: (kind: Kind, id: number) => fetchMedia(kind, id, session),
   person: (id: number) => fetchPerson(id, session),
+  face: (id: number) => fetchFace(id, session),
   titles: (kind: Kind, filters: Filters, region: string, page?: number) =>
     fetchTitles(kind, filters, region, session, page),
   trending: () => fetchTrending(session),

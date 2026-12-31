@@ -34,6 +34,7 @@ const pages = [
   '/library/for-you',
   '/library/coming',
   '/library/seen',
+  '/library/favourites',
   '/library/collections',
   '/library/statistics',
   '/library/world',
@@ -62,6 +63,8 @@ test('narrow screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   for (const path of [
     '/',
+    '/films',
+    '/library/favourites',
     '/film/1',
     '/tv/1',
     '/tonight',

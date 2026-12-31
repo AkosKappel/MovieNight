@@ -33,7 +33,7 @@ A catalogue of films and TV shows that lets the pictures speak: every title fill
 And also:
 
 - **Tonight:** three films that fit your evening, services and mood, each with its reason and the time it ends. Or episodes, a double bill with a timetable, or a whole series as a marathon.
-- **Library:** watchlist, diary, ratings, episodes, collections and statistics, kept in your browser. It imports from Letterboxd and opens without a connection.
+- **Library:** watchlist, diary, ratings, favourites, episodes, collections and statistics, kept in your browser. It imports from Letterboxd and opens without a connection.
 - **It gets to know you:** suggestions that say where they come from, familiar faces in cast lists, how much of a series is left, what is coming and what you can now stream.
 - **Follow a thread:** "Like this, but shorter", or two titles or people side by side with all they share.
 - **Look back:** a world map of the films you have seen, and your year as a story to share.

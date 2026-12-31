@@ -128,6 +128,7 @@ export function toLibrary({ data, chosen }: ImportJob) {
       id: crypto.randomUUID(),
     })),
     episodes: [],
+    people: [],
     collections: data.lists.map(({ name, films }) => ({
       ...{ id: crypto.randomUUID(), name, createdAt: now },
       titles: [...new Set(keyed(films).map(({ key }) => key))],

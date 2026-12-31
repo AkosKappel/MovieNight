@@ -442,6 +442,11 @@
   "watchlist_browse": "Browse films",
   "watchlist_films_last": "the films last {time}",
   "seen": "Seen",
+  "favourite": "Favourite",
+  "favourites": "Favourites",
+  "favourite_added": "{title} is one of your favourites",
+  "favourite_removed": "{title} is no longer a favourite",
+  "favourites_empty": "Press the heart on a film, a show or a person you love. They gather here, and suggestions start from them.",
   "seen_again": "Seen again",
   "seen_empty": "Mark a film as seen and it appears here, with its date, your rating and your notes. Coming from Letterboxd? Bring your diary along.",
   "seen_undated": "Day unknown",
@@ -492,7 +497,7 @@
   "library_unavailable": "This browser does not let the site store anything, so the library cannot work here. Private windows often do this.",
   "library_not_saved": "Not saved. This browser refused to store it.",
   "library_delete": "Delete the library",
-  "library_delete_text": "Removes the watchlist, diary, ratings, collections and episodes from this browser.",
+  "library_delete_text": "Removes the watchlist, diary, ratings, favourites, collections and episodes from this browser.",
   "library_deleted": "Library deleted",
   "sort_added": "Added last",
   "sort_shortest": "Shortest first",
@@ -550,6 +555,20 @@
       "match": {
         "countPlural=one": "{number} rating",
         "countPlural=*": "{number} ratings"
+      }
+    }
+  ],
+  "added_favourites": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{number} favourite",
+        "countPlural=*": "{number} favourites"
       }
     }
   ],

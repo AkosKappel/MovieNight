@@ -9,6 +9,7 @@ const PAGES = [
   '/library/for-you',
   '/library/coming',
   '/library/seen',
+  '/library/favourites',
   '/library/collections',
   '/library/statistics',
   '/library/world',

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { requestTmdb, type Session } from './client'
+import { requestTmdb, type Session, TmdbError } from './client'
 import {
   appendFor,
   DAY,
@@ -135,6 +135,22 @@ export async function fetchPerson(id: number, session: Session) {
           (a, b) => (b.year ?? 9999) - (a.year ?? 9999),
         ),
       })),
+  }
+}
+
+/** Only the name and picture, or null for someone TMDB no longer has. */
+export async function fetchFace(id: number, session: Session) {
+  try {
+    const { name, profile_path } = await requestTmdb({
+      path: `/person/${id}`,
+      schema: z.object({ name: z.string(), profile_path: image }),
+      cacheSeconds: 7 * DAY,
+      session,
+    })
+    return { name, photo: profile_path }
+  } catch (error) {
+    if (error instanceof TmdbError && error.code === 'not_found') return null
+    throw error
   }
 }
 

@@ -5,6 +5,7 @@ import type { ImportJob } from './letterboxd-import'
 import {
   type Collection,
   type Entry,
+  type FavouritePerson,
   type Key,
   keyOf,
   type Library,
@@ -21,6 +22,7 @@ export const db = new Dexie('movienight') as Dexie & {
   episodes: EntityTable<SeenEpisodes, 'key'>
   collections: EntityTable<Collection, 'id'>
   jobs: EntityTable<ImportJob, 'id'>
+  people: EntityTable<FavouritePerson, 'id'>
 }
 db.version(1).stores({
   titles: 'key',
@@ -50,13 +52,15 @@ export const watchLibrary = (
 ) => liveQuery(readLibrary).subscribe(onChange, onError)
 
 export async function readLibrary(): Promise<Library> {
-  const [titles, entries, viewings, episodes, collections] = await Promise.all([
-    db.titles.toArray(),
-    db.entries.toArray(),
-    db.viewings.toArray(),
-    db.episodes.toArray(),
-    db.collections.toArray(),
-  ])
+  const [titles, entries, viewings, episodes, collections, people] =
+    await Promise.all([
+      db.titles.toArray(),
+      db.entries.toArray(),
+      db.viewings.toArray(),
+      db.episodes.toArray(),
+      db.collections.toArray(),
+      db.people.toArray(),
+    ])
   const byKey = <T extends { key: Key }>(rows: T[]) =>
     new Map(rows.map((row) => [row.key, row]))
   return {
@@ -69,6 +73,9 @@ export async function readLibrary(): Promise<Library> {
     episodes: byKey(episodes),
     collections: collections.toSorted((a, b) =>
       a.createdAt.localeCompare(b.createdAt),
+    ),
+    people: people.toSorted((a, b) =>
+      b.favouriteAt.localeCompare(a.favouriteAt),
     ),
   }
 }
@@ -124,6 +131,30 @@ export const setRating = (title: ListedTitle, rating: number | undefined) =>
   change(keyOf(title), async () => {
     await remember(title)
     await updateEntry(keyOf(title), { rating })
+  })
+
+export const setFavourite = (title: ListedTitle, on: boolean) =>
+  change(keyOf(title), async () => {
+    await remember(title)
+    await updateEntry(keyOf(title), {
+      favouriteAt: on ? new Date().toISOString() : undefined,
+    })
+  })
+
+export const setFavouritePerson = (
+  { id, name, photo }: Pick<FavouritePerson, 'id' | 'name' | 'photo'>,
+  on: boolean,
+): Promise<Undo> =>
+  db.transaction('rw', db.people, async () => {
+    const before = await db.people.get(id)
+    if (on) {
+      const now = new Date()
+      await db.people.put({
+        ...{ id, name, photo, fetchedAt: now.getTime() },
+        favouriteAt: now.toISOString(),
+      })
+    } else await db.people.delete(id)
+    return () => (before ? db.people.put(before) : db.people.delete(id))
   })
 
 export const hideUntil = (title: ListedTitle, day: string) =>
@@ -259,6 +290,8 @@ db.version(3)
   .upgrade((change) =>
     change.table('titles').toCollection().modify({ fetchedAt: 0 }),
   )
+
+db.version(4).stores({ people: 'id' })
 
 /** Services and dates belong to a country, so another one needs them again. */
 export const forgetCountry = () =>

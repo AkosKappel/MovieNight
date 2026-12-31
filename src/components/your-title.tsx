@@ -6,6 +6,7 @@ import {
   Folder,
   FolderCheck,
   FolderPlus,
+  Heart,
   Plus,
   Trash2,
 } from 'lucide-react'
@@ -14,7 +15,12 @@ import { type ReactNode, useId, useRef } from 'react'
 import type { Undo } from '@/library/db'
 import { progressOf } from '@/library/episodes'
 import { edit, today, useLibrary } from '@/library/library'
-import { keyOf, type Library, type Viewing } from '@/library/types'
+import {
+  type FavouritePerson,
+  keyOf,
+  type Library,
+  type Viewing,
+} from '@/library/types'
 import { m } from '@/paraglide/messages.js'
 import type { ListedTitle } from '@/server/tmdb/shared'
 import type { Show } from '@/server/tmdb/show'
@@ -28,7 +34,58 @@ import { toggleWatchlist } from './save-button'
 const action =
   'flex min-h-14 items-center justify-center gap-2.5 rounded-button px-4 leading-tight sm:px-5 font-bold inset-ring-2 inset-ring-current/45 hover:inset-ring-current aria-pressed:inset-ring-current'
 
-/** The buttons with which the user keeps a title: watchlist, seen, collections. */
+function FavouriteButton({
+  name,
+  on,
+  save,
+}: {
+  name: string
+  on: boolean
+  save: (db: typeof import('@/library/db'), on: boolean) => Promise<Undo>
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={() =>
+        edit(
+          on
+            ? m.favourite_removed({ title: name })
+            : m.favourite_added({ title: name }),
+          (db) => save(db, !on),
+        )
+      }
+      className={action}
+    >
+      <Heart className={on ? 'fill-current' : ''} />
+      {m.favourite()}
+    </button>
+  )
+}
+
+export function YourPerson({
+  person,
+}: {
+  person: Pick<FavouritePerson, 'id' | 'name' | 'photo'>
+}) {
+  const library = useLibrary()
+  const hydrated = useHydrated()
+  return (
+    <fieldset
+      disabled={!hydrated}
+      aria-label={m.library_yours()}
+      className="mt-7 flex"
+    >
+      <FavouriteButton
+        name={person.name}
+        on={Boolean(library?.people.some(({ id }) => id === person.id))}
+        save={(db, on) => db.setFavouritePerson(person, on)}
+      />
+    </fieldset>
+  )
+}
+
+/** The buttons with which the user keeps a title: watchlist, seen, favourite, collections. */
 export function YourTitle({
   title,
   seasons = [],
@@ -76,6 +133,11 @@ export function YourTitle({
         {seen ? <Check /> : <Eye />}
         {seen ? m.seen_again() : m.seen()}
       </button>
+      <FavouriteButton
+        name={title.title}
+        on={Boolean(entry?.favouriteAt)}
+        save={(db, on) => db.setFavourite(title, on)}
+      />
       <Collections title={title} />
     </fieldset>
   )
@@ -213,7 +275,7 @@ function Collections({ title }: { title: ListedTitle }) {
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className={`col-span-2 ${action}`}
+        className={action}
       >
         {count > 0 ? <FolderCheck /> : <FolderPlus />}
         {count > 0 ? m.in_collections({ count }) : m.collection_add()}

@@ -18,6 +18,7 @@ import {
 } from '@/components/title-link'
 import { Fact } from '@/components/title-page'
 import { sectionHeading, textLink } from '@/components/title-sections'
+import { YourPerson } from '@/components/your-title'
 import { ageAt, formatDate } from '@/lib/format'
 import { pageHead } from '@/lib/head'
 import { imageUrl } from '@/lib/image'
@@ -106,6 +107,7 @@ function PersonPage() {
                 <Fact label={m.person_birthplace()}>{person.birthplace}</Fact>
               )}
             </dl>
+            <YourPerson person={person} />
             <Link
               to="/compare"
               search={{ a: `person-${person.id}` }}

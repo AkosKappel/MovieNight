@@ -442,6 +442,11 @@
   "watchlist_browse": "Filmek böngészése",
   "watchlist_films_last": "a filmek hossza {time}",
   "seen": "Láttam",
+  "favourite": "Kedvenc",
+  "favourites": "Kedvencek",
+  "favourite_added": "{title} bekerült a kedvencei közé",
+  "favourite_removed": "{title} kikerült a kedvencei közül",
+  "favourites_empty": "Nyomja meg a szívet egy kedves filmnél, sorozatnál vagy embernél. Itt gyűlnek össze, és az ajánlások belőlük indulnak ki.",
   "seen_again": "Újra láttam",
   "seen_empty": "Jelölje meg, hogy látott egy filmet, és itt jelenik meg a dátummal, az értékelésével és a jegyzeteivel. Letterboxdról érkezik? Hozza magával a naplóját.",
   "seen_undated": "Ismeretlen nap",
@@ -491,7 +496,7 @@
   "library_unavailable": "Ez a böngésző nem engedi, hogy az oldal bármit tároljon, ezért a könyvtár itt nem működik. Privát ablakban ez gyakori.",
   "library_not_saved": "Nem sikerült menteni. A böngésző elutasította a tárolást.",
   "library_delete": "Könyvtár törlése",
-  "library_delete_text": "Eltávolítja ebből a böngészőből a listát, a naplót, az értékeléseket, a gyűjteményeket és az epizódokat.",
+  "library_delete_text": "Eltávolítja ebből a böngészőből a listát, a naplót, az értékeléseket, a kedvenceket, a gyűjteményeket és az epizódokat.",
   "library_deleted": "Könyvtár törölve",
   "sort_added": "Utoljára hozzáadott",
   "sort_shortest": "Legrövidebb elöl",
@@ -545,6 +550,19 @@
       "selectors": ["countPlural"],
       "match": {
         "countPlural=*": "{number} értékelés"
+      }
+    }
+  ],
+  "added_favourites": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local number = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{number} kedvenc"
       }
     }
   ],
