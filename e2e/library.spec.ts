@@ -109,6 +109,34 @@ test('new films of followed people are coming up', async ({ page }) => {
   await expect(page).toHaveURL('/film/16')
 })
 
+test('the watchlist narrows down by genre and service', async ({ page }) => {
+  // Film 4 is on no service.
+  for (const id of [1, 2, 4]) {
+    await page.goto(`/film/${id}`)
+    await yours(page).getByRole('button', { name: 'Watchlist' }).click()
+    await expect(page.getByText('is on your watchlist')).toBeVisible()
+  }
+  await page.goto('/library')
+  const count = page.getByRole('main').getByRole('status')
+  await expect(count).toContainText('3 titles')
+  await page.getByRole('link', { name: 'Choose my services' }).click()
+  await page.getByText('Filmhaus', { exact: true }).click()
+  await expect(page.getByText('Saved in this browser')).toBeVisible()
+
+  await page.goto('/library')
+  await page.getByRole('combobox', { name: 'Service' }).click()
+  await page.getByRole('option', { name: 'My services' }).click()
+  await expect(count).toContainText('2 titles')
+  await expectSound(page)
+  await page.getByRole('combobox', { name: 'Genre' }).click()
+  await page.getByRole('option', { name: 'Comedy' }).click()
+  await page.keyboard.press('Escape')
+  await expect(count).toContainText('1 title,')
+  await expectSound(page)
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(count).toContainText('3 titles')
+})
+
 test('the library opens without a connection', async ({
   page,
   context,

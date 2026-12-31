@@ -406,6 +406,11 @@ export const getRiddle = createServerFn({ method: 'GET' })
     }
   })
 
+/** The visitor's own streaming services, without asking TMDB. */
+export const getMyServices = createServerFn({ method: 'GET' }).handler(
+  () => readSettings().services,
+)
+
 export const getSettings = createServerFn({ method: 'GET' }).handler(
   async () => {
     const source = await getSource()

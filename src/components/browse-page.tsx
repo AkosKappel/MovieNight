@@ -91,7 +91,7 @@ interface Services {
 }
 
 /** The visitor's own services together, then each one alone. */
-function serviceOptions(
+export function serviceOptions(
   { available, mine }: Services,
   chosen: number[] | undefined,
 ) {

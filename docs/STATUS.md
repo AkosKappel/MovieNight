@@ -17,7 +17,7 @@ The owner looks at the live app and picks from the [ideas](BACKLOG.md#ideas). Th
 
 ## Done so far
 
-- 2026-12-31: following people, whose new films are part of Coming up. Not deployed yet.
+- 2026-12-31: following people, whose new films are part of Coming up; the watchlist narrows down by genre and service. Not deployed yet.
 - 2026-12-30: phase 10: trending lists, several genres and any years in the filters, favourites. Not deployed yet.
 - 2026-12-30: four crawlers that used up the CPU time turned away in `robots.txt` (DEC-25).
 - 2026-12-27: review of the whole app ([BUG-004 to BUG-009](BUGS.md)), descriptions for search engines, monitoring, case study.

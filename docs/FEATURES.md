@@ -14,7 +14,7 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [Credits, images and videos](#credits-images-and-videos) | 2 | Shipped | S-10, S-11 |
 | [Film series](#film-series) | 2 | Shipped | S-12 |
 | [People](#people) | 2 | Shipped | S-04 |
-| [Library](#library) | 3 | Shipped | L-01 to L-04, L-06 to L-11, G-03 (not deployed yet) |
+| [Library](#library) | 3 | Shipped | L-01 to L-04, L-06 to L-11, G-03 and G-05 (not deployed yet) |
 | [Letterboxd import](#letterboxd-import) | 3 | Shipped | L-05 |
 | [Tonight](#tonight) | 4 | Shipped | T-01 to T-05, T-07, N-01 |
 | [Double bill](#double-bill) | 4 | Shipped | T-06 |
