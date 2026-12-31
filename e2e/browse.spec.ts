@@ -38,7 +38,11 @@ test('several genres are combined, and one can be left out', async ({
 
   // What is left out is no longer wanted.
   await page.getByRole('combobox', { name: 'Without genre' }).click()
-  await page.getByRole('option', { name: 'Horror' }).click()
+  await page
+    .getByRole('listbox', { name: 'Without genre' })
+    // The first list can still be closing.
+    .getByRole('option', { name: 'Horror' })
+    .click()
   await page.keyboard.press('Escape')
   await expect(genre).toHaveText('Comedy')
   await expect(page).toHaveURL(/genre=35&without=%5B27%5D/)
