@@ -22,5 +22,6 @@ Known bugs, and fixed ones that teach something. Small bugs found and fixed with
 | BUG-007 | 2026-12-27 | Restoring a copy merged collections of the same name and refused notes over 10,000 characters | Names only match lists that are not in the file, and notes have no limit there. | `src/library/library.test.ts` |
 | BUG-008 | 2026-12-27 | Copies of titles nobody keeps stayed beyond TMDB's 6 months | They are dropped once per visit, except during an import. | `src/library/library.test.ts` |
 | BUG-009 | 2026-12-27 | Search engines were told that composers and writers direct a film | The structured data used everyone shown under the title. It names the directors only. | `src/server/tmdb/tmdb.test.ts` |
+| BUG-010 | 2026-12-30 | On a busy device an endless list could stop before its end | The observer can report "away" and "in sight" together, and only the first was read. The last one counts now. | `e2e/browse.spec.ts` |
 
 IDs run from `BUG-001` and are never reused. When a bug is fixed, move its row and name the test that covers it.

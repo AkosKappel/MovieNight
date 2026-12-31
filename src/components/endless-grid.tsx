@@ -108,7 +108,8 @@ function Endless<T>({
   useEffect(() => {
     if (!automatic || !end.current) return
     const observer = new IntersectionObserver(
-      ([entry]) => entry.isIntersecting && onNear(),
+      // A busy browser reports several changes at once; the last one holds.
+      (entries) => entries.at(-1)?.isIntersecting && onNear(),
       { rootMargin: `${AHEAD} 0px` },
     )
     observer.observe(end.current)

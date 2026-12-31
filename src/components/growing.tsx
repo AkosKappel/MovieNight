@@ -11,8 +11,9 @@ export function useGrowing<T>(items: T[], step: number) {
   useEffect(() => {
     if (!more || !end.current) return
     const observer = new IntersectionObserver(
-      ([entry]) =>
-        entry.isIntersecting && setCount((current) => current + step),
+      // As in endless-grid.tsx, only the last change holds.
+      (entries) =>
+        entries.at(-1)?.isIntersecting && setCount((current) => current + step),
       { rootMargin: `${AHEAD} 0px` },
     )
     observer.observe(end.current)
