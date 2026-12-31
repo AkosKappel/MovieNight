@@ -14,7 +14,7 @@ A catalogue of films and TV shows that lets the pictures speak: every title fill
 
 ## Features
 
-**Browse without end.** Popular, top rated, in cinemas, upcoming and on air, combined with filters for service, genre, year, length, rating, language and country. The view lives in the address, and coming back returns to the same place.
+**Browse without end.** Popular, trending, top rated, in cinemas, upcoming and on air, combined with filters for service, genres, years, length, rating, language and country. The view lives in the address, and coming back returns to the same place.
 
 ![List of popular films, each card in its poster's colours, with filters above](docs/images/films.webp)
 

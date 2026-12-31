@@ -62,12 +62,14 @@ export const genreList = (kind: Kind) =>
 export const lists = {
   film: {
     popular: m.list_popular,
+    trending: m.list_trending,
     'top-rated': m.list_top_rated,
     'in-cinemas': m.list_in_cinemas,
     upcoming: m.list_upcoming,
   },
   tv: {
     popular: m.list_popular,
+    trending: m.list_trending,
     'top-rated': m.list_top_rated,
     'on-air': m.list_on_air,
   },
@@ -110,6 +112,23 @@ const optional = <T extends z.ZodType>(schema: T) =>
 const oneOf = (allowed: number[]) =>
   optional(z.number().refine((value) => allowed.includes(value)))
 
+/** The first film was shot in 1888. */
+export const FIRST_YEAR = 1888
+export const LAST_YEAR = 2100
+const year = optional(z.number().int().min(FIRST_YEAR).max(LAST_YEAR))
+
+/** One genre, or several that a title must all have. */
+const genreIds = (kind: Kind) => {
+  const allowed = Object.keys(genres[kind]).map(Number)
+  const one = z.number().refine((value) => allowed.includes(value))
+  const several = z.array(one).min(1).max(allowed.length)
+  return {
+    genre: optional(z.union([one, several])),
+    /** Genres a title must not have. */
+    without: optional(several),
+  }
+}
+
 const sorts = ['newest', 'oldest', 'revenue'] as const
 const id = optional(z.number().int().positive())
 
@@ -119,29 +138,42 @@ const shared = {
   // The world map leads to countries the filter does not offer.
   country: optional(z.string().regex(/^[A-Z]{2}$/)),
   services: optional(z.array(z.number().int().positive()).min(1).max(50)),
-  decade: oneOf(decades),
+  /** First and last year. */
+  from: year,
+  to: year,
+  /** Trending is about this week, or only today. */
+  when: optional(z.literal('day')),
   rating: oneOf(ratings),
   language: optional(z.enum(languageCodes)),
 }
 export const filmFilters = z.object({
-  list: optional(z.enum(['top-rated', 'in-cinemas', 'upcoming'])),
-  genre: oneOf(Object.keys(genres.film).map(Number)),
+  list: optional(z.enum(['trending', 'top-rated', 'in-cinemas', 'upcoming'])),
+  ...genreIds('film'),
   length: optional(z.enum(['short', 'medium', 'long'])),
   sort: optional(z.enum(sorts)),
   ...shared,
 })
 export const tvFilters = z.object({
-  list: optional(z.enum(['top-rated', 'on-air'])),
+  list: optional(z.enum(['trending', 'top-rated', 'on-air'])),
   sort: optional(z.enum(['newest', 'oldest'])),
   network: id,
-  genre: oneOf(Object.keys(genres.tv).map(Number)),
+  ...genreIds('tv'),
   ...shared,
 })
 
 export interface Filters {
-  list?: 'popular' | 'top-rated' | 'in-cinemas' | 'upcoming' | 'on-air'
-  genre?: number
-  decade?: number
+  list?:
+    | 'popular'
+    | 'trending'
+    | 'top-rated'
+    | 'in-cinemas'
+    | 'upcoming'
+    | 'on-air'
+  genre?: number | number[]
+  without?: number[]
+  from?: number
+  to?: number
+  when?: 'day'
   length?: keyof typeof lengths
   rating?: number
   language?: string
@@ -160,8 +192,38 @@ export type SubjectType = (typeof subjectTypes)[number]
 
 /** What the list is about, such as one studio. */
 export function subjectOf(filters: Filters) {
+  if (!allowsFilters(filters)) return undefined
   const type = subjectTypes.find((name) => filters[name])
   return type && { type, id: filters[type] as number }
+}
+
+/** TMDB's trending lists cannot be narrowed down. */
+export const allowsFilters = ({ list }: Filters) => list !== 'trending'
+
+export const genresOf = ({ genre }: Filters) =>
+  genre === undefined ? [] : [genre].flat()
+
+/** As the address holds them: a single genre stays a plain number. */
+export const genreFilter = (ids: number[]): Filters['genre'] =>
+  ids.length > 1 ? ids : ids[0]
+
+/** The genre a list is named after, which takes exactly one. */
+export function mainGenre(filters: Filters) {
+  const ids = genresOf(filters)
+  return allowsFilters(filters) && ids.length === 1 ? ids[0] : undefined
+}
+
+/** Such as "1990s", "1994 – 2001" or "From 1994". */
+export function yearsName({ from, to }: Filters) {
+  if (from && to) {
+    return from % 10 === 0 && to === from + 9
+      ? m.filter_decade_value({ decade: from, end: to })
+      : from === to
+        ? `${from}`
+        : `${from} – ${to}`
+  }
+  if (from) return m.filter_years_since({ year: from })
+  return to && m.filter_years_until({ year: to })
 }
 
 /** The other lists have an order of their own. */
@@ -183,11 +245,11 @@ export const searchFilters = z.object({
 export type Search = z.output<typeof searchFilters>
 
 /** These lists are about release dates already. */
-export const allowsDecade = ({ list }: Filters) => !list || list === 'top-rated'
+export const allowsYears = ({ list }: Filters) => !list || list === 'top-rated'
 
 /** What is in cinemas is not on a streaming service yet. */
 export const allowsServices = ({ list }: Filters) =>
-  list !== 'in-cinemas' && list !== 'upcoming'
+  list !== 'in-cinemas' && list !== 'upcoming' && list !== 'trending'
 
 const headings = {
   film: {
@@ -204,11 +266,16 @@ const headings = {
 } as const
 
 /** Such as "Top rated crime shows" or "Horror films in cinemas". */
-export function headingFor(kind: Kind, { list = 'popular', genre }: Filters) {
+export function headingFor(kind: Kind, filters: Filters) {
+  const { list = 'popular' } = filters
+  if (list === 'trending') {
+    return kind === 'film' ? m.heading_film_trending() : m.heading_tv_trending()
+  }
   const [plain, withGenre] =
     (headings[kind] as Partial<typeof headings.film & typeof headings.tv>)[
       list
     ] ?? headings[kind].popular
+  const genre = mainGenre(filters)
   const name = genre && genres[kind][genre]?.()
   return name
     ? capitalize(withGenre({ genre: name.toLocaleLowerCase(intlLocale()) }))

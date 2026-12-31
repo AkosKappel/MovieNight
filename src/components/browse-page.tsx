@@ -1,8 +1,8 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
   ArrowUpDown,
+  Ban,
   CalendarClock,
-  CalendarDays,
   Clock,
   Flame,
   Globe,
@@ -12,22 +12,27 @@ import {
   SearchX,
   Shapes,
   Star,
+  Sun,
   Ticket,
+  TrendingUp,
   Trophy,
   Tv,
   X,
 } from 'lucide-react'
+import { Fragment } from 'react'
 import type { z } from 'zod'
 
 import {
-  allowsDecade,
+  allowsFilters,
   allowsServices,
   allowsSort,
+  allowsYears,
   countryList,
-  decades,
   type Filters,
   type filmFilters,
+  genreFilter,
   genreList,
+  genresOf,
   headingFor,
   type Kind,
   languageList,
@@ -36,6 +41,7 @@ import {
   MAX_PAGES,
   ratings,
   type tvFilters,
+  yearsName,
 } from '@/lib/browse'
 import { capitalize } from '@/lib/format'
 import { imageUrl } from '@/lib/image'
@@ -50,6 +56,7 @@ import { SiteFooter } from './site-footer'
 import { SiteHeader } from './site-header'
 import { pageTitle, tab, tabRow } from './tabs'
 import { cardSizes, TitleCard } from './title-link'
+import { YearFilter } from './year-filter'
 
 /** The lists come from `lists[kind]`, and each route ignores a list it does not have. */
 const searchOf = (filters: Filters) =>
@@ -58,7 +65,7 @@ const searchOf = (filters: Filters) =>
 interface Choice {
   key:
     | 'genre'
-    | 'decade'
+    | 'without'
     | 'length'
     | 'rating'
     | 'language'
@@ -68,6 +75,8 @@ interface Choice {
   label: string
   any: string
   Icon: LucideIcon
+  /** The genres chosen, where several can be. */
+  chosen?: number[]
   options: {
     value: string | number | number[]
     label: string
@@ -112,6 +121,11 @@ function choicesFor(
   filters: Filters,
   services: Services,
 ): Choice[] {
+  if (!allowsFilters(filters)) return []
+  const genres = genreList(kind).map(({ id, name }) => ({
+    value: id,
+    label: name,
+  }))
   return [
     ...(allowsServices(filters)
       ? [
@@ -129,25 +143,17 @@ function choicesFor(
       label: m.filter_genre(),
       Icon: Shapes,
       any: m.filter_genre_any(),
-      options: genreList(kind).map(({ id, name }) => ({
-        value: id,
-        label: name,
-      })),
+      chosen: genresOf(filters),
+      options: genres,
     },
-    ...(allowsDecade(filters)
-      ? [
-          {
-            key: 'decade' as const,
-            label: m.filter_decade(),
-            Icon: CalendarDays,
-            any: m.filter_decade_any(),
-            options: decades.map((value) => ({
-              value,
-              label: m.filter_decade_value({ decade: value, end: value + 9 }),
-            })),
-          },
-        ]
-      : []),
+    {
+      key: 'without',
+      label: m.filter_without(),
+      Icon: Ban,
+      any: m.filter_without_any(),
+      chosen: filters.without ?? [],
+      options: genres,
+    },
     ...(kind === 'film'
       ? [
           {
@@ -203,6 +209,7 @@ const sorts = {
 }
 const listIcons = {
   popular: Flame,
+  trending: TrendingUp,
   'top-rated': Trophy,
   'in-cinemas': Ticket,
   upcoming: CalendarClock,
@@ -232,10 +239,31 @@ export function BrowsePage({
   const loading = useRefreshing()
   const to = kind === 'film' ? '/films' : '/tv'
   const choices = choicesFor(kind, filters, { available, mine })
-  const active = choices.flatMap(({ key, options }) => {
-    const option = options.find(({ value }) => `${value}` === `${filters[key]}`)
-    return option ? [{ key, label: option.label }] : []
-  })
+  const active = choices.flatMap(
+    ({ key, options, chosen }): { label: string; none: Filters }[] => {
+      const names = options
+        .filter(({ value }) =>
+          chosen
+            ? chosen.includes(value as number)
+            : `${value}` === `${filters[key]}`,
+        )
+        .map(({ label }) => label)
+        .join(', ')
+      const label =
+        names && key === 'without'
+          ? m.filter_without_value({ genres: names })
+          : names
+      return label ? [{ label, none: { [key]: undefined } }] : []
+    },
+  )
+  const years = allowsFilters(filters) && allowsYears(filters)
+  const yearsChosen = years && yearsName(filters)
+  if (yearsChosen) {
+    active.push({
+      label: yearsChosen,
+      none: { from: undefined, to: undefined },
+    })
+  }
 
   const change = (changed: Filters) =>
     navigate({
@@ -243,6 +271,17 @@ export function BrowsePage({
       search: searchOf({ ...filters, ...changed }),
       resetScroll: false,
     })
+  // A genre cannot be wanted and left out, so the latest choice counts.
+  const changeGenres = (key: 'genre' | 'without', values: string[]) => {
+    const ids = values.map(Number).sort((a, b) => a - b)
+    const others = (key === 'genre' ? filters.without : genresOf(filters)) ?? []
+    const left = others.filter((id) => !ids.includes(id))
+    const [wanted, without] = key === 'genre' ? [ids, left] : [left, ids]
+    change({
+      genre: genreFilter(wanted),
+      without: without.length > 0 ? without : undefined,
+    })
+  }
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -285,6 +324,8 @@ export function BrowsePage({
         )}
         <nav aria-label={m.browse_lists()} className={tabRow}>
           {Object.entries(lists[kind]).map(([list, label]) => {
+            // It cannot be narrowed to one studio or theme.
+            if (subject && list === 'trending') return null
             const value =
               list === 'popular' ? undefined : (list as Filters['list'])
             const Icon = listIcons[value ?? 'popular']
@@ -292,7 +333,7 @@ export function BrowsePage({
               <Link
                 key={list}
                 to={to}
-                search={searchOf({ ...filters, list: value })}
+                search={searchOf({ ...filters, list: value, when: undefined })}
                 resetScroll={false}
                 activeOptions={{ includeSearch: true, explicitUndefined: true }}
                 className={tab}
@@ -308,37 +349,64 @@ export function BrowsePage({
             aria-label={m.browse_filters()}
             className="flex [scroll-padding-inline:var(--gutter)] [scrollbar-width:none] gap-2 overflow-x-auto gutter py-1 sm:flex-wrap"
           >
-            {choices.map(({ key, label, any, Icon, options }) => (
-              <Select
-                key={key}
-                label={label}
-                Icon={Icon}
-                chosen={filters[key] !== undefined}
-                value={`${filters[key] ?? ''}`}
-                options={[
-                  { value: '', label: any },
-                  ...options.map((option) => ({
-                    ...option,
-                    value: `${option.value}`,
-                  })),
-                ]}
-                onChange={(value) =>
-                  change({
-                    [key]: options.find((option) => `${option.value}` === value)
-                      ?.value,
-                  })
-                }
-              />
-            ))}
-            {active.length > 1 && (
+            {choices.map(({ key, label, any, Icon, options, chosen }) =>
+              chosen && (key === 'genre' || key === 'without') ? (
+                <Fragment key={key}>
+                  <Select
+                    label={label}
+                    Icon={Icon}
+                    chosen={chosen.length > 0}
+                    value={chosen.map(String)}
+                    summary={(names) =>
+                      !names
+                        ? any
+                        : key === 'without'
+                          ? m.filter_without_value({ genres: names })
+                          : names
+                    }
+                    options={options.map(({ value, label }) => ({
+                      value: `${value}`,
+                      label,
+                    }))}
+                    onChange={(values: string[]) => changeGenres(key, values)}
+                  />
+                  {key === 'without' && years && (
+                    <YearFilter
+                      from={filters.from}
+                      to={filters.to}
+                      onChange={change}
+                    />
+                  )}
+                </Fragment>
+              ) : (
+                <Select
+                  key={key}
+                  label={label}
+                  Icon={Icon}
+                  chosen={filters[key] !== undefined}
+                  value={`${filters[key] ?? ''}`}
+                  options={[
+                    { value: '', label: any },
+                    ...options.map((option) => ({
+                      ...option,
+                      value: `${option.value}`,
+                    })),
+                  ]}
+                  onChange={(value) =>
+                    change({
+                      [key]: options.find(
+                        (option) => `${option.value}` === value,
+                      )?.value,
+                    })
+                  }
+                />
+              ),
+            )}
+            {active.length > 0 && (
               <button
                 type="button"
                 onClick={() =>
-                  change(
-                    Object.fromEntries(
-                      active.map(({ key }) => [key, undefined]),
-                    ),
-                  )
+                  change(Object.assign({}, ...active.map(({ none }) => none)))
                 }
                 className="flex min-h-12 shrink-0 items-center gap-2 rounded-button px-3 font-bold hover:bg-chip"
               >
@@ -362,6 +430,21 @@ export function BrowsePage({
                 allowsServices(filters) &&
                 `. ${m.justwatch()}`}
             </p>
+            {filters.list === 'trending' && (
+              <Select
+                label={m.trending_when()}
+                Icon={Sun}
+                value={filters.when ?? 'week'}
+                chosen={filters.when !== undefined}
+                options={[
+                  { value: 'week', label: m.trending_week() },
+                  { value: 'day', label: m.trending_day() },
+                ]}
+                onChange={(value) =>
+                  change({ when: value === 'day' ? 'day' : undefined })
+                }
+              />
+            )}
             {allowsSort(filters) && (
               <Select
                 label={m.sort()}
@@ -411,11 +494,11 @@ export function BrowsePage({
               {m.browse_empty()}
             </h2>
             <div className="flex flex-wrap gap-2">
-              {active.map(({ key, label }) => (
+              {active.map(({ label, none }) => (
                 <button
-                  key={key}
+                  key={label}
                   type="button"
-                  onClick={() => change({ [key]: undefined })}
+                  onClick={() => change(none)}
                   className="flex min-h-14 items-center gap-2.5 rounded-button bg-ground-ink px-6 font-bold text-ground"
                 >
                   <X />

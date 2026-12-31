@@ -22,25 +22,35 @@ export function Select({
   chosen = false,
   Icon,
   className = 'min-h-12',
+  summary,
   onChange,
 }: {
   label: string
-  value: string
   options: Option[]
   /** Stands out when something other than the default is chosen. */
   chosen?: boolean
   Icon?: LucideIcon
   className?: string
-  onChange: (value: string) => void
-}) {
+} & (
+  | { value: string; summary?: undefined; onChange: (value: string) => void }
+  /** Several at once. `summary` makes the button's text from their names. */
+  | {
+      value: string[]
+      summary: (names: string) => string
+      onChange: (value: string[]) => void
+    }
+)) {
   // A choice made before the script runs would be lost.
   const hydrated = useHydrated()
   const searched = options.length > SEARCHED
   const select = (
-    <Base.Root
+    <Base.Root<string, boolean>
+      multiple={Array.isArray(value)}
       items={options}
       value={value}
-      onValueChange={(next) => next !== null && onChange(next)}
+      onValueChange={(next) =>
+        next !== null && (onChange as (value: typeof next) => void)(next)
+      }
       disabled={!hydrated}
     >
       <Base.Trigger
@@ -48,7 +58,14 @@ export function Select({
         className={`group inline-flex max-w-full shrink-0 items-center gap-2.5 rounded-button pr-3.5 pl-4 font-bold duration-150 motion-safe:transition-shadow ${chosen ? 'bg-ground-ink text-ground' : 'bg-chip inset-ring-ground-ink/50 hover:inset-ring-2 data-popup-open:inset-ring-2'} ${className}`}
       >
         {Icon && <Icon />}
-        <Base.Value className="min-w-0 truncate" />
+        <Base.Value className="min-w-0 truncate">
+          {summary?.(
+            options
+              .filter((option) => value.includes(option.value))
+              .map(({ label }) => label)
+              .join(', '),
+          )}
+        </Base.Value>
         <ChevronDown className="size-4.5 duration-200 group-data-popup-open:rotate-180 motion-safe:transition-transform" />
       </Base.Trigger>
       <Base.Portal>

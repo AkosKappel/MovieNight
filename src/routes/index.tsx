@@ -59,9 +59,18 @@ function HomePage() {
       <main id="main" tabIndex={-1} className="outline-none">
         {/* Leaves the next heading in sight, so the page does not look finished. */}
         <div className="flex h-[calc(100dvh-8rem)] max-h-[66rem] min-h-150 flex-col">
-          <h1 className="gutter pt-1 pb-4 text-[clamp(1.75rem,3.4vw,3.25rem)]">
-            {m.home_trending()}
-          </h1>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gutter pt-1 pb-4">
+            <h1 className="text-[clamp(1.75rem,3.4vw,3.25rem)]">
+              {m.home_trending()}
+            </h1>
+            <Link
+              to="/films"
+              search={{ list: 'trending' }}
+              className={textLink}
+            >
+              {m.home_trending_all()}
+            </Link>
+          </div>
           <ul className="flex min-h-0 flex-1 snap-x snap-mandatory [scrollbar-width:none] gap-2.5 overflow-x-auto px-4 pb-3 lg:mx-auto lg:w-full lg:max-w-[112rem] lg:overflow-visible lg:px-2.5">
             {trending.map((title) => (
               <TrendingPanel key={`${title.kind}${title.id}`} title={title} />

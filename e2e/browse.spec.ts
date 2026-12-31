@@ -6,12 +6,14 @@ test('a filter is found by typing and can be dropped again', async ({
   page,
 }) => {
   await page.goto('/films')
-  await page.getByRole('combobox', { name: 'Genre' }).click()
+  await page.getByRole('combobox', { name: 'Genre', exact: true }).click()
   await page.getByRole('searchbox', { name: 'Filter' }).fill('com')
   await expect(page.getByRole('option')).toHaveCount(1)
   await expectSound(page)
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/genre=35/)
+  // Open for another genre until it is closed.
+  await page.keyboard.press('Escape')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Comedy films',
   )
@@ -19,6 +21,59 @@ test('a filter is found by typing and can be dropped again', async ({
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Popular films',
   )
+})
+
+test('several genres are combined, and one can be left out', async ({
+  page,
+}) => {
+  await page.goto('/films')
+  const genre = page.getByRole('combobox', { name: 'Genre', exact: true })
+  await genre.click()
+  await page.getByRole('option', { name: 'Comedy' }).click()
+  await page.getByRole('option', { name: 'Horror' }).click()
+  await expect(page).toHaveURL(/genre=%5B27%2C35%5D/)
+  await expectSound(page)
+  await page.keyboard.press('Escape')
+  await expect(genre).toHaveText('Comedy, Horror')
+
+  // What is left out is no longer wanted.
+  await page.getByRole('combobox', { name: 'Without genre' }).click()
+  await page.getByRole('option', { name: 'Horror' }).click()
+  await page.keyboard.press('Escape')
+  await expect(genre).toHaveText('Comedy')
+  await expect(page).toHaveURL(/genre=35&without=%5B27%5D/)
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page).toHaveURL('/films')
+})
+
+test('years are chosen by decade or one by one', async ({ page }) => {
+  await page.goto('/films')
+  const years = page.getByRole('button', { name: /^Years:/ })
+  await years.click()
+  await expectSound(page)
+  await page.getByRole('button', { name: '1990s' }).click()
+  await expect(page).toHaveURL(/from=1990&to=1999/)
+  await expect(years).toHaveText('Years: 1990s')
+  await years.click()
+  // The wrong way round, which is put right.
+  await page.getByLabel('From', { exact: true }).fill('2024')
+  await page.getByLabel('To', { exact: true }).fill('2021')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/from=2021&to=2024/)
+  await expect(years).toHaveText('Years: 2021 – 2024')
+})
+
+test('what is trending has no filters, only a period', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'All trending films' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Trending films',
+  )
+  await expect(page.getByRole('combobox', { name: 'Genre' })).toHaveCount(0)
+  await page.getByRole('combobox', { name: 'Period' }).click()
+  await page.getByRole('option', { name: 'Today' }).click()
+  await expect(page).toHaveURL(/when=day/)
+  await expectSound(page)
 })
 
 test('a list goes on by itself and returns to its place', async ({ page }) => {

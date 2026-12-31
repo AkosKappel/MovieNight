@@ -46,6 +46,7 @@ Cache times are starting points.
 | `/discover/movie`, `/discover/tv` | Browse, home; Tonight, double bill, Like this but | 6 hours |
 | `/trending/all/week` | Home | 6 hours |
 | `/watch/providers/movie`, `/watch/providers/tv`, `/watch/providers/regions` | Service and region choice | 7 days |
+| `/trending/{movie,tv}/{week,day}` | Trending lists | 6 hours |
 
 Genre names and image sizes are fixed in `src/lib/browse.ts` and `src/lib/image.ts`.
 
@@ -55,7 +56,7 @@ Parameters of `/discover/movie` we use or plan to use, all confirmed in the refe
 | --- | --- |
 | `with_runtime.gte`, `with_runtime.lte` | Fits the evening |
 | `watch_region`, `with_watch_providers`, `with_watch_monetization_types` | On the user's services. Providers need `watch_region` |
-| `with_genres`, `without_genres`, `with_keywords`, `without_keywords` | Moods, vetoes |
+| `with_genres`, `without_genres`, `with_keywords`, `without_keywords` | Filters, moods, vetoes |
 | `with_people`, `with_crew`, `with_cast` | Double bill |
 | `vote_count.gte`, `vote_average.gte` | Leaves out films with a handful of votes |
 | `primary_release_date.gte`, `primary_release_date.lte`, `with_original_language` | Filters |

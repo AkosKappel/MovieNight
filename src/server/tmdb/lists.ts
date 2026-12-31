@@ -1,10 +1,12 @@
 import { z } from 'zod'
 
 import {
-  allowsDecade,
+  allowsFilters,
   allowsServices,
   allowsSort,
+  allowsYears,
   type Filters,
+  genresOf,
   type Kind,
   MAX_PAGES,
   type Search,
@@ -26,11 +28,11 @@ import {
   toListed,
 } from './shared'
 
-const NEWS = '10763'
-const TALK = '10767'
-const SOAP = '10766'
-const DOCUMENTARY = '99'
-const TV_FILM = '10770'
+const NEWS = 10763
+const TALK = 10767
+const SOAP = 10766
+const DOCUMENTARY = 99
+const TV_FILM = 10770
 /** How long a film counts as being in cinemas, and how far ahead "upcoming" looks. */
 const CINEMA_DAYS = 45
 const UPCOMING_DAYS = 120
@@ -39,9 +41,9 @@ const CINEMA_REGION: Record<string, string> = { SK: 'CZ' }
 
 /** Votes a title needs for a ranking, so that a few early fans cannot lead it. */
 function votesNeeded(kind: Kind, filters: Filters) {
-  const { genre, decade, length, language, country } = filters
+  const { from, to, length, language, country } = filters
   if (language || country || subjectOf(filters)) return 50
-  if (genre || decade || length) return 500
+  if (genresOf(filters).length > 0 || from || to || length) return 500
   return kind === 'film' ? 3000 : 2000
 }
 
@@ -63,7 +65,9 @@ export function discoverParams(
   region: string,
   today: Date,
 ) {
-  const { list, genre, decade, length, rating, language, services } = filters
+  const { list, from, to, length, rating, language, services } = filters
+  const genres = genresOf(filters)
+  const without = [...(filters.without ?? [])]
   const sort = allowsSort(filters) ? filters.sort : undefined
   const day = (offset: number) =>
     new Date(today.getTime() + offset * DAY_MS).toISOString().slice(0, 10)
@@ -89,21 +93,24 @@ export function discoverParams(
   if (filters.keyword) params.with_keywords = String(filters.keyword)
   if (filters.country) params.with_origin_country = filters.country
 
-  if (genre) params.with_genres = String(genre)
+  if (genres.length > 0) params.with_genres = genres.join(',')
   // Daily news, talk shows and soaps would fill every TV list. For top rated films
   // TMDB leaves these out too.
-  else if (kind === 'tv') params.without_genres = `${NEWS},${TALK},${SOAP}`
-  else if (list === 'top-rated') {
-    params.without_genres = `${DOCUMENTARY},${TV_FILM}`
+  else if (kind === 'tv') without.push(NEWS, TALK, SOAP)
+  else if (list === 'top-rated') without.push(DOCUMENTARY, TV_FILM)
+  if (without.length > 0) {
+    params.without_genres = [...new Set(without)].join(',')
   }
 
   if (language) params.with_original_language = language
-  if (decade && allowsDecade(filters)) {
+  if (allowsYears(filters)) {
     const field = dateField(kind)
-    params[`${field}.gte`] = `${decade}-01-01`
-    const end = `${decade + 9}-12-31`
-    const latest = params[`${field}.lte`]
-    params[`${field}.lte`] = latest && latest < end ? latest : end
+    if (from) params[`${field}.gte`] = `${from}-01-01`
+    if (to) {
+      const end = `${to}-12-31`
+      const latest = params[`${field}.lte`]
+      params[`${field}.lte`] = latest && latest < end ? latest : end
+    }
   }
   if (length === 'short') {
     // TMDB uses 0 for an unknown length.
@@ -151,11 +158,15 @@ export async function fetchTitles(
   session: Session,
   number = 1,
 ) {
+  const type = kind === 'film' ? 'movie' : 'tv'
   const load = (session: Session) =>
     requestTmdb({
-      path: `/discover/${kind === 'film' ? 'movie' : 'tv'}`,
+      path: allowsFilters(filters)
+        ? `/discover/${type}`
+        : `/trending/${type}/${filters.when ?? 'week'}`,
       params: {
-        ...discoverParams(kind, filters, region, new Date()),
+        ...(allowsFilters(filters) &&
+          discoverParams(kind, filters, region, new Date())),
         page: String(number),
       },
       schema: page,

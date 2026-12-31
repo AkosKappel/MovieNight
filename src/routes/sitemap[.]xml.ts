@@ -26,11 +26,13 @@ async function sitemap() {
   const paths = new Set([
     '/',
     '/films',
+    '/films?list=trending',
     '/films?list=top-rated',
     '/films?list=in-cinemas',
     '/films?list=upcoming',
     ...byGenre('/films', genres.film),
     '/tv',
+    '/tv?list=trending',
     '/tv?list=top-rated',
     '/tv?list=on-air',
     ...byGenre('/tv', genres.tv),

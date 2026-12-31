@@ -14,7 +14,7 @@ What each feature does and when it counts as working. Work items are in [BACKLOG
 | [Credits, images and videos](#credits-images-and-videos) | 2 | Shipped | S-10, S-11 |
 | [Film series](#film-series) | 2 | Shipped | S-12 |
 | [People](#people) | 2 | Shipped | S-04 |
-| [Library](#library) | 3 | Shipped | L-01 to L-04, L-06 to L-11 |
+| [Library](#library) | 3 | Shipped | L-01 to L-04, L-06 to L-11, G-03 (not deployed yet) |
 | [Letterboxd import](#letterboxd-import) | 3 | Shipped | L-05 |
 | [Tonight](#tonight) | 4 | Shipped | T-01 to T-05, T-07, N-01 |
 | [Double bill](#double-bill) | 4 | Shipped | T-06 |
@@ -44,11 +44,14 @@ Backdrop, poster, length, genres, age rating for the region, overview, trailer, 
 
 ## Browse
 
-One page for films and one for TV. A list (popular, top rated, in cinemas, upcoming, on air this week) combines with filters for streaming service, genre, decade, length, rating and language.
+One page for films and one for TV. A list (popular, trending, top rated, in cinemas, upcoming, on air this week) combines with filters for streaming service, genres, years, length, rating, language and country.
 
 - List and filters live in the URL; opening the link shows the same view.
 - The list goes on by itself, and coming back from a title returns to the same place. If a page does not arrive, the list says so and offers to try again.
 - The heading says what is shown: "Top rated thriller films".
+- Several genres find titles that have all of them, and others can be left out.
+- Years are a decade with one press, or any first and last year.
+- Trending is about this week or today. TMDB cannot narrow it down, so it has no filters.
 - A minimum number of votes keeps obscure titles with one perfect rating off the top.
 - In cinemas and upcoming use release dates of the visitor's region.
 - The country and the visitor's own streaming services are chosen once, on "Where you watch". Title pages mark the services they have.

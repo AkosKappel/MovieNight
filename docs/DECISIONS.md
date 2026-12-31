@@ -146,3 +146,7 @@ Caching finished pages is no quick third way: a page holds a one-time security n
 ## DEC-25: Crawlers kept out
 
 2026-12-30, owner. Cloudflare did start to stop requests (DEC-24): on 2026-12-29 it refused 12,817 of about 34,000. ClaudeBot, ElevenlabsCrawler, MJ12bot and RiverBot sent over 80% of the traffic and got over 99% of the errors, so `public/robots.txt` turns them away. Search engines stay welcome. A crawler that ignores the file needs a [firewall rule](OPERATIONS.md#crawlers). If pages still fail without them, the two ways out in DEC-24 remain.
+
+## DEC-26: Genres and years in the filters
+
+2026-12-30. Several genres mean a title has all of them, because "comedy and horror" asks for both. A single genre stays a plain number in the address, so links to genre pages keep working and search engines see one address for each. First and last year replace the decade in the address: one filter instead of two that could contradict each other. An older link with `decade` still opens its list, without the decade.

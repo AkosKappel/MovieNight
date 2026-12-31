@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest'
 
 import { filmFilters, headingFor, tvFilters } from '@/lib/browse'
-import { discoverParams } from './lists'
+import { discoverParams, fetchTitles } from './lists'
 import { fetchServices } from './services'
 
 const today = new Date('2026-12-26T12:00:00Z')
@@ -10,7 +10,7 @@ test('asks for films in cinemas around today, for Slovakia by Czech dates', () =
   expect(
     discoverParams(
       'film',
-      { list: 'in-cinemas', genre: 27, decade: 1990, services: [8] },
+      { list: 'in-cinemas', genre: 27, from: 1990, services: [8] },
       'SK',
       today,
     ),
@@ -29,7 +29,7 @@ test('combines a list with filters', () => {
   expect(
     discoverParams(
       'tv',
-      { list: 'top-rated', decade: 2010, rating: 8, language: 'ko' },
+      { list: 'top-rated', from: 2010, to: 2019, rating: 8, language: 'ko' },
       'SK',
       today,
     ),
@@ -44,11 +44,11 @@ test('combines a list with filters', () => {
   })
 })
 
-test('orders by date without unreleased titles, inside a decade too', () => {
+test('orders by date without unreleased titles, inside chosen years too', () => {
   expect(
     discoverParams(
       'film',
-      { sort: 'newest', decade: 2020, studio: 5 },
+      { sort: 'newest', from: 2020, to: 2029, studio: 5 },
       'SK',
       today,
     ),
@@ -82,12 +82,45 @@ test('leaves films of unknown length out of the short ones', () => {
   })
 })
 
+test('wants all of several genres and leaves others out', () => {
+  expect(
+    discoverParams('film', { genre: [27, 35], without: [16] }, 'SK', today),
+  ).toMatchObject({ with_genres: '27,35', without_genres: '16' })
+  // What fills every TV list stays out as well.
+  const filters = { without: [35, 10767] }
+  expect(discoverParams('tv', filters, 'SK', today)).toMatchObject({
+    without_genres: '35,10767,10763,10766',
+  })
+  expect(filters.without).toEqual([35, 10767])
+})
+
+test('an open range of years has one limit', () => {
+  const params = discoverParams('film', { to: 1959 }, 'SK', today)
+  expect(params['primary_release_date.lte']).toBe('1959-12-31')
+  expect(params).not.toHaveProperty('primary_release_date.gte')
+})
+
+test('asks for what is trending without any filter', async () => {
+  const fetch = vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async () =>
+      Response.json({ results: [], total_pages: 0, total_results: 0 }),
+    )
+  const session = { token: 'token', locale: 'en' } as const
+  await fetchTitles('tv', { list: 'trending', genre: 80 }, 'SK', session, 2)
+  await fetchTitles('film', { list: 'trending', when: 'day' }, 'SK', session)
+  const [week, day] = fetch.mock.calls.map(([url]) => String(url))
+  expect(week).toMatch(/\/trending\/tv\/week\?language=en-US&page=2$/)
+  expect(day).toContain('/trending/movie/day?')
+})
+
 test('ignores invalid values in the address', () => {
   expect(
     filmFilters.parse({
       list: 'on-air',
       genre: 10765,
-      decade: 1999,
+      from: 99,
+      without: [27, 1],
       rating: '7',
       language: 'xx',
       length: 'long',
@@ -105,8 +138,13 @@ test.each([
   ['film', { genre: 27, list: 'in-cinemas' }, 'Horror films in cinemas'],
   ['tv', { genre: 80, list: 'top-rated' }, 'Top rated crime shows'],
   ['tv', { list: 'on-air' }, 'Shows on air this week'],
+  ['tv', { list: 'trending', genre: 80 }, 'Trending shows'],
 ] as const)('names the list %s %o', (kind, filters, heading) => {
   expect(headingFor(kind, filters)).toBe(heading)
+})
+
+test('takes no name from several genres', () => {
+  expect(headingFor('film', { genre: [27, 35] })).toBe('Popular films')
 })
 
 test('lists streaming services once, without shops, well-known ones first', async () => {

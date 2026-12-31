@@ -25,6 +25,7 @@ const groups: {
     Icon: Clapperboard,
     links: [
       { label: m.list_popular, to: '/films' },
+      { label: m.list_trending, to: '/films', search: { list: 'trending' } },
       {
         label: m.list_top_rated,
         to: '/films',
@@ -43,6 +44,7 @@ const groups: {
     Icon: Tv,
     links: [
       { label: m.list_popular, to: '/tv' },
+      { label: m.list_trending, to: '/tv', search: { list: 'trending' } },
       { label: m.list_top_rated, to: '/tv', search: { list: 'top-rated' } },
       { label: m.list_on_air, to: '/tv', search: { list: 'on-air' } },
       { label: m.people_popular, to: '/people' },

@@ -51,7 +51,7 @@ One of each, in `src/components`, used everywhere:
 | --- | --- |
 | Header | Stays on top from 640 px and takes the colours of the page. On a phone the links are at the bottom, within reach of the thumb. |
 | Command palette | Ctrl K, Cmd K or `/`. Pages, settings, the own library and everything TMDB finds. |
-| `Select`, `TimeSelect`, `DatePicker` | Our own lists instead of the browser's. More than 12 options get a field to filter them. |
+| `Select`, `TimeSelect`, `DatePicker` | Our own lists instead of the browser's. More than 12 options get a field to filter them. With several values, a `Select` stays open while choosing. |
 | `SearchField`, `field` | Every place to type looks the same. |
 | `Modal` | A dialog in the middle of the screen, a sheet from the bottom on a phone. |
 | `Scroller` | A row that goes off the screen: arrows and dragging with a mouse, swiping with a finger, arrow keys on the keyboard. |

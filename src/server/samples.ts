@@ -1,4 +1,11 @@
-import { type Filters, genres, type Kind, type SubjectType } from '@/lib/browse'
+import {
+  allowsFilters,
+  type Filters,
+  genres,
+  genresOf,
+  type Kind,
+  type SubjectType,
+} from '@/lib/browse'
 import { fitsMood } from '@/lib/moods'
 import { drawPoster, drawStill } from '@/samples/art'
 import below from '@/samples/deep.svg?no-inline'
@@ -262,11 +269,15 @@ const episodeNames = [
 ]
 
 function matches(title: Sample, filters: Filters) {
-  const { genre, decade, rating, length, language, services } = filters
+  const { without, from, to, rating, length, language, services } = filters
   const runtime = title.runtime ?? 0
+  const year = title.year ?? 0
+  if (!allowsFilters(filters)) return true
   return (
-    (!genre || title.genre === genre) &&
-    (!decade || Math.floor((title.year ?? 0) / 10) * 10 === decade) &&
+    genresOf(filters).every((genre) => title.genre === genre) &&
+    !without?.includes(title.genre ?? 0) &&
+    (!from || year >= from) &&
+    (!to || (year > 0 && year <= to)) &&
     (!rating || (title.rating ?? 0) >= rating) &&
     (!language || language === 'en') &&
     (!services ||
