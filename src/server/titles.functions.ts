@@ -276,6 +276,13 @@ export const getPicks = createServerFn({ method: 'GET' })
     }))
   })
 
+/** For lists of answers: one that fails must not cost the others. */
+const orFailed = <T>(answer: Promise<T>) =>
+  answer.catch((error) => {
+    console.error('An answer for the library failed', error)
+    return 'failed' as const
+  })
+
 /** For the library in the browser: ten requests to TMDB at most. */
 export const getFacts = createServerFn({ method: 'POST' })
   .validator(z.array(title).min(1).max(10))
@@ -283,7 +290,7 @@ export const getFacts = createServerFn({ method: 'POST' })
     const source = await getSource()
     const { region } = readSettings()
     return Promise.all(
-      data.map(({ kind, id }) => source.facts(kind, id, region)),
+      data.map(({ kind, id }) => orFailed(source.facts(kind, id, region))),
     )
   })
 
@@ -292,7 +299,7 @@ export const getFollowed = createServerFn({ method: 'POST' })
   .validator(z.array(id).min(1).max(10))
   .handler(async ({ data }) => {
     const source = await getSource()
-    return Promise.all(data.map((id) => source.followed(id)))
+    return Promise.all(data.map((id) => orFailed(source.followed(id))))
   })
 
 /** For the Letterboxd import: a film for each name and year, or films to choose from. Null when this address has to wait. */

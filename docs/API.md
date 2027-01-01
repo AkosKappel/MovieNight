@@ -86,8 +86,8 @@ Built, in `src/server/titles.functions.ts`. All read-only except `saveSettings`.
 | `getEpisode` | show ID, season, number | Page data |
 | `getNext` | up to 8 titles | TMDB's recommendations for each |
 | `getRiddle` | film ID | Picture and clues for Guess the film |
-| `getFacts` | up to 10 titles | What the library stores of them, or null for one TMDB no longer has |
-| `getFollowed` | up to 10 people | Name, picture and films to come, or null for one TMDB no longer has |
+| `getFacts` | up to 10 titles | What the library stores of them, null for one TMDB no longer has, `failed` for one that failed |
+| `getFollowed` | up to 10 people | Name, picture and films to come, null for one TMDB no longer has, `failed` for one that failed |
 | `getEvening` | films or shows, minutes, mood, whether any service will do | Films to choose from, or which condition to give up |
 | `getSeconds` | the same, first film | Films that share a director, actor or theme with it and fit in after it |
 | `getLike` | kind, ID, wishes | Titles that share its themes, with the themes |

@@ -24,5 +24,6 @@ Known bugs, and fixed ones that teach something. Small bugs found and fixed with
 | BUG-009 | 2026-12-27 | Search engines were told that composers and writers direct a film | The structured data used everyone shown under the title. It names the directors only. | `src/server/tmdb/tmdb.test.ts` |
 | BUG-010 | 2026-12-30 | On a busy device an endless list could stop before its end | The observer can report "away" and "in sight" together, and only the first was read. The last one counts now. | `e2e/browse.spec.ts` |
 | BUG-011 | 2027-01-01 | A vote could not be ended when the others had left, and blocked the room for its 24 hours | The room allowed a new round during a vote, but no page offered it. The host now can while waiting. | `e2e/room.spec.ts` |
+| BUG-012 | 2027-01-01 | One title TMDB could not answer for stopped the refresh of the whole library | The ten answers of a request failed together, and the same ten were asked first every time. Each title fails alone now. | `src/library/refresh.test.ts` |
 
 IDs run from `BUG-001` and are never reused. When a bug is fixed, move its row and name the test that covers it.
