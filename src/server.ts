@@ -1,6 +1,7 @@
 import { env, exports } from 'cloudflare:workers'
 import handler, { createServerEntry } from '@tanstack/react-start/server-entry'
 
+import { networkOf } from '@/lib/network'
 import { roomCode } from '@/lib/room'
 import { securityHeaders } from '@/lib/security-headers'
 import { paraglideMiddleware } from '@/paraglide/server.js'
@@ -42,7 +43,7 @@ async function openSocket(request: Request, text: string) {
     return new Response(null, { status: 403 })
   }
   const { success } = await env.ROOM_ENTRY.limit({
-    key: request.headers.get('CF-Connecting-IP') ?? 'local',
+    key: networkOf(request.headers.get('CF-Connecting-IP') ?? 'local'),
   })
   if (!success) return new Response(null, { status: 429 })
   return exports.Room.getByName(code).fetch(request)

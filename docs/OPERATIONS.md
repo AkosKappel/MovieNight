@@ -50,7 +50,7 @@ pnpm run deploy --secrets-file .dev.vars
 
 It builds first and sends the token as a secret. `pnpm exec cf workers versions` lists earlier versions to go back to.
 
-A visitor over the search limit (120 a minute, see `cloudflare.config.ts`) gets the error page with status 429. A Letterboxd import over its limit waits and goes on by itself.
+A visitor over the search limit or the limit for answers that cost many questions to TMDB (120 a minute each, see `cloudflare.config.ts`) gets the error page with status 429. A Letterboxd import and the library's refresh over their limits wait and go on by themselves. The namespaces 1001 to 1005 are this app's; they are shared by the whole account, so another app needs other numbers.
 
 ## Monitoring
 

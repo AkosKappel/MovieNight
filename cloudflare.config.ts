@@ -32,6 +32,11 @@ export default defineConfig({
         namespace: '1004',
         simple: { limit: 60, period: 60 },
       }),
+      // Answers that cost up to 50 questions to TMDB: marathons, picks, the library's facts.
+      LOOKUP: bindings.rateLimit({
+        namespace: '1005',
+        simple: { limit: 120, period: 60 },
+      }),
     },
     observability: {
       enabled: true,

@@ -105,7 +105,7 @@ Messages: [API.md](API.md#room-protocol).
 
 - The TMDB token is a Worker secret. Server functions accept only known parameters and are no open proxy to TMDB.
 - All input is validated on the server with Zod: IDs, filters, names, room messages.
-- Room codes are random and creation and joining are rate limited, as is searching. A code is the only key to a room, and a room holds nothing worth more than that.
+- Room codes are random and creation and joining are rate limited, as are searching and everything that costs many questions to TMDB. Limits count an IPv6 visitor by the /64 network. A code is the only key to a room, and a room holds nothing worth more than that.
 - Each participant gets a random token for reconnecting. It is never sent to the others.
 - Names and notes are shown as text, never as HTML.
 - The content security policy allows only our own origin, `image.tmdb.org` and `www.youtube-nocookie.com`. Scripts written into the page, such as the poster colours ([DEC-17](DECISIONS.md#dec-17-poster-colours-from-a-script-in-the-page)), carry a nonce that `src/router.tsx` makes for every request. Headers: `src/lib/security-headers.ts` for what the Worker answers, `public/_headers` for static files.

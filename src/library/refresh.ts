@@ -11,6 +11,9 @@ const DELETE_AFTER = 180 * DAY
 /** Release dates, new episodes, and where the watchlist can be streamed change often. */
 const RENEW_CURRENT_AFTER = 3 * DAY
 export const FACTS_PER_REQUEST = 10
+/** The server counts requests per minute. */
+const WAIT_MS = 20_000
+const wait = () => new Promise((resolve) => setTimeout(resolve, WAIT_MS))
 
 export function usedKeys(library: Library) {
   return new Set([
@@ -69,6 +72,10 @@ async function refreshPeople(locale: string) {
     if (stale.length === 0) return
     const ids = stale.slice(0, FACTS_PER_REQUEST).map(({ id }) => id)
     const answers = await getFollowed({ data: ids })
+    if (!answers) {
+      await wait()
+      continue
+    }
     noteFailures(ids, answers)
     const fetchedAt = Date.now()
     await db.transaction('rw', db.people, async () => {
@@ -122,6 +129,10 @@ export async function refresh(locale: string) {
       if (stale.length === 0) break
       const keys = stale.slice(0, FACTS_PER_REQUEST)
       const answers = await getFacts({ data: keys.map(refOf) })
+      if (!answers) {
+        await wait()
+        continue
+      }
       noteFailures(keys, answers)
       await storeFacts(keys, answers, locale)
     }

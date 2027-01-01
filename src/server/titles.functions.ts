@@ -20,7 +20,11 @@ import { compare } from './compare'
 import { readSettings, settings, writeSettings } from './settings'
 import { getSource, type Source } from './source'
 import { TmdbError } from './tmdb/client'
-import { refuse, visitor } from './visitor'
+import { mayLookUp, refuse, visitor } from './visitor'
+
+async function limitLookups() {
+  if (!(await mayLookUp())) refuse('Too many questions')
+}
 
 const HOME_STRIP = 12
 const HOME_RANKING = 10
@@ -196,6 +200,7 @@ export const getStep = createServerFn({ method: 'GET' })
 export const getEvening = createServerFn({ method: 'GET' })
   .validator(evening)
   .handler(async ({ data }) => {
+    await limitLookups()
     const { region, services } = readSettings()
     const answer = await (await getSource()).evening(
       toFilters(data, services),
@@ -208,6 +213,7 @@ export const getEvening = createServerFn({ method: 'GET' })
 export const getSeconds = createServerFn({ method: 'GET' })
   .validator(evening.extend({ first: id }))
   .handler(async ({ data }) => {
+    await limitLookups()
     const { region, services } = readSettings()
     return find((source) =>
       source.seconds(data.first, toFilters(data, services), region),
@@ -236,6 +242,7 @@ export const getPicks = createServerFn({ method: 'GET' })
     }),
   )
   .handler(async ({ data: { kind, ids } }) => {
+    await limitLookups()
     const source = await getSource()
     const { region, services } = readSettings()
     const found = await Promise.all(
@@ -283,10 +290,11 @@ const orFailed = <T>(answer: Promise<T>) =>
     return 'failed' as const
   })
 
-/** For the library in the browser: ten requests to TMDB at most. */
+/** For the library in the browser: ten requests to TMDB at most. Null when this address has to wait. */
 export const getFacts = createServerFn({ method: 'POST' })
   .validator(z.array(title).min(1).max(10))
   .handler(async ({ data }) => {
+    if (!(await mayLookUp())) return null
     const source = await getSource()
     const { region } = readSettings()
     return Promise.all(
@@ -294,10 +302,11 @@ export const getFacts = createServerFn({ method: 'POST' })
     )
   })
 
-/** Names, pictures and coming films of people the user follows. */
+/** Names, pictures and coming films of people the user follows. Null when this address has to wait. */
 export const getFollowed = createServerFn({ method: 'POST' })
   .validator(z.array(id).min(1).max(10))
   .handler(async ({ data }) => {
+    if (!(await mayLookUp())) return null
     const source = await getSource()
     return Promise.all(data.map((id) => orFailed(source.followed(id))))
   })
@@ -327,6 +336,7 @@ export const matchFilms = createServerFn({ method: 'POST' })
 export const getNext = createServerFn({ method: 'GET' })
   .validator(z.array(title).min(1).max(SEEDS))
   .handler(async ({ data }) => {
+    await limitLookups()
     const source = await getSource()
     return Promise.all(data.map(({ kind, id }) => source.next(kind, id)))
   })
@@ -335,6 +345,7 @@ export const getNext = createServerFn({ method: 'GET' })
 export const getLike = createServerFn({ method: 'GET' })
   .validator(title.extend({ changes: z.array(z.enum(changeNames)) }))
   .handler(async ({ data: { kind, id, changes } }) => {
+    await limitLookups()
     const { region, services } = readSettings()
     const answer = await find((source) =>
       source.like(kind, id, changes, services, region),
@@ -353,6 +364,7 @@ export const getComparison = createServerFn({ method: 'GET' })
 export const getMarathon = createServerFn({ method: 'GET' })
   .validator(id)
   .handler(async ({ data }) => {
+    await limitLookups()
     const source = await getSource()
     const series = await find((source) => source.collection(data))
     const films = series.films.slice(0, MARATHON_FILMS)
