@@ -16,6 +16,7 @@ The owner looks at the live app and picks from the [ideas](BACKLOG.md#ideas). Th
 
 ## Done so far
 
+- 2027-01-01: fixes from an audit: a stuck vote can be ended, limits for rooms and TMDB lookups, one failing title no longer stops the library's refresh ([BUG-011, BUG-012](BUGS.md)), library pages stored only for visitors with a library.
 - 2027-01-01: every crawler turned away in `robots.txt` and the firewall, except search engines, link previews and UptimeRobot (DEC-25).
 - 2026-12-31: Claude-SearchBot turned away in `robots.txt` as well (DEC-25).
 - 2026-12-31: following people, whose new films are part of Coming up; the watchlist narrows down by genre and service. Deployed 2026-12-31.
