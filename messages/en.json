@@ -746,6 +746,7 @@
   "room_only_yours": "With two people, showing the votes would give the other away. These are the films you said yes to. Talk about them, or try another round.",
   "room_none_yours": "You did not say yes to any film. Try another round.",
   "room_your_yes": "You said yes",
+  "room_start_over": "End this vote and start over",
   "room_again": "Another round",
   "room_host_again": "{host} can start another round",
   "copied": "Copied",

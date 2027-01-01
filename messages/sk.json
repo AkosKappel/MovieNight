@@ -759,6 +759,7 @@
   "room_only_yours": "Pri dvoch ľuďoch by hlasy prezradili toho druhého. Toto sú filmy, ktorým ste dali áno vy. Porozprávajte sa o nich alebo skúste ďalšie kolo.",
   "room_none_yours": "Nedali ste áno žiadnemu filmu. Skúste ďalšie kolo.",
   "room_your_yes": "Dali ste áno",
+  "room_start_over": "Ukončiť hlasovanie a začať odznova",
   "room_again": "Ďalšie kolo",
   "room_host_again": "Ďalšie kolo môže spustiť {host}",
   "copied": "Skopírované",
