@@ -87,7 +87,7 @@ Dexie on IndexedDB, in `src/library/`. A key is the kind and TMDB ID, such as `f
 
 ## Offline
 
-`public/sw.js` is written by hand. Pages and data come from the network first and from the cache without a connection, built files (named after their content) from the cache first, images from the cache first up to a limit. Four seconds after a visit, `src/lib/offline.ts` has the library's pages stored, once for every build and language.
+`public/sw.js` is written by hand. Pages and data come from the network first and from the cache without a connection, built files (named after their content) from the cache first, images from the cache first up to a limit. Once the visitor has something in the library, `src/lib/offline.ts` has the library's pages stored, once for every build and language. Without a library they are not fetched, because the server has to draw each of them.
 
 ## Rooms
 

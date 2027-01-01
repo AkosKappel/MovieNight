@@ -143,6 +143,11 @@ test('the library opens without a connection', async ({
   consoleErrors,
 }) => {
   await page.goto('/film/1')
+  // Without a library its pages are not worth the server's time.
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.waitForTimeout(1000)
+  expect(await page.evaluate(() => caches.has('kept'))).toBe(false)
+
   await yours(page).getByRole('button', { name: 'Watchlist' }).click()
   await page.waitForFunction(() => localStorage.getItem('movienight-offline'))
 

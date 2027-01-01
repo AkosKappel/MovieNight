@@ -149,7 +149,7 @@ The library adds up what was seen, by month or year, rating, decade, genre and m
 
 ## Installed and offline
 
-The app installs from the browser, and the settings offer it where the browser allows. The library's pages and those visited before open without a connection; any other address says so and leads to the library.
+The app installs from the browser, and the settings offer it where the browser allows. Pages visited before open without a connection, and so do the library's pages once something is in it; any other address then says so and leads to the library.
 
 ## Suggestions
 
