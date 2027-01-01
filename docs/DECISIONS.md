@@ -149,6 +149,8 @@ Caching finished pages is no quick third way: a page holds a one-time security n
 
 2026-12-31, owner. Claude-SearchBot joins the list. With the other four gone, it sent 19,753 requests in 24 hours, and 7,020 of them were refused, nearly all of the errors that were left. The price is that Movie Night may not appear in Claude's search results. Google's crawlers got no errors in that time.
 
+2027-01-01, owner. Blocking by name only worked until the next crawler came: after 17 hours with 19 refused requests, ExaSearchBot sent about 48,000 in nine hours, and 30,000 of them were refused. So the list is turned around: search engines, link previews and UptimeRobot are welcome, every other crawler is not. The rule also blocks `191.101.25.0/24`, where a scraper posing as Chrome sent about 9,000 requests. A crawler that hides behind a browser's name from other addresses still gets through. If that happens often, the paid plan in DEC-24 is the way out.
+
 ## DEC-26: Genres and years in the filters
 
 2026-12-30. Several genres mean a title has all of them, because "comedy and horror" asks for both. A single genre stays a plain number in the address, so links to genre pages keep working and search engines see one address for each. First and last year replace the decade in the address: one filter instead of two that could contradict each other. An older link with `decade` still opens its list, without the decade.

@@ -58,10 +58,10 @@ UptimeRobot and the home server's own status page ask for `/film/550` every five
 
 ## Crawlers
 
-`public/robots.txt` turns away the crawlers that used up the CPU time ([DEC-25](DECISIONS.md#dec-25-crawlers-kept-out)). A custom rule in Cloudflare's firewall for `akoskappel.dev`, with the action Block, stops them before they reach the Worker, so they cost no CPU time. It is set in the dashboard, not in this repository. Keep both lists the same:
+`public/robots.txt` welcomes search engines, link previews and UptimeRobot, and turns every other crawler away ([DEC-25](DECISIONS.md#dec-25-crawlers-kept-out)). A custom rule in Cloudflare's firewall for `akoskappel.dev`, with the action Block, stops the others before they reach the Worker, so they cost no CPU time. It is set in the dashboard, not in this repository. Keep both lists the same (`facebookexternalhit` is only in `robots.txt`, because the rule does not match its name):
 
 ```
-http.host eq "movienight.akoskappel.dev" and http.request.uri.path ne "/robots.txt" and (http.user_agent contains "ClaudeBot" or http.user_agent contains "Claude-SearchBot" or http.user_agent contains "ElevenlabsCrawler" or http.user_agent contains "MJ12bot" or http.user_agent contains "RiverBot")
+http.host eq "movienight.akoskappel.dev" and http.request.uri.path ne "/robots.txt" and (ip.src in {191.101.25.0/24} or http.user_agent contains "RiverBot" or ((lower(http.user_agent) contains "bot/" or lower(http.user_agent) contains "crawler" or lower(http.user_agent) contains "spider") and not (http.user_agent contains "Googlebot" or http.user_agent contains "bingbot" or http.user_agent contains "DuckDuckBot" or http.user_agent contains "Applebot" or http.user_agent contains "UptimeRobot" or http.user_agent contains "Twitterbot" or http.user_agent contains "LinkedInBot" or http.user_agent contains "Slackbot" or http.user_agent contains "Discordbot" or http.user_agent contains "TelegramBot")))
 ```
 
 ## CI

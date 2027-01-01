@@ -1,6 +1,6 @@
 # Status
 
-*Updated 2026-12-31*
+*Updated 2027-01-01*
 
 **Phase:** 10, Gaps in the catalogue ([roadmap](ROADMAP.md)). Every planned feature is built and tested locally with real TMDB data, and the owner's notes so far are worked in. The code is on [GitHub](https://github.com/AkosKappel/MovieNight). Live at <https://movienight.akoskappel.dev> on the free plan since 2026-12-27.
 
@@ -13,10 +13,10 @@ The owner looks at the live app and picks from the [ideas](BACKLOG.md#ideas). Th
 | What | Needed for |
 | --- | --- |
 | Reading [TMDB's terms](https://www.themoviedb.org/api-terms-of-use) once more; the page refuses automated reading | Release checks |
-| Adding Claude-SearchBot to the [firewall rule](OPERATIONS.md#crawlers) in Cloudflare's dashboard | Stopping crawlers that ignore `robots.txt` (DEC-25) |
 
 ## Done so far
 
+- 2027-01-01: every crawler turned away in `robots.txt` and the firewall, except search engines, link previews and UptimeRobot (DEC-25).
 - 2026-12-31: Claude-SearchBot turned away in `robots.txt` as well (DEC-25).
 - 2026-12-31: following people, whose new films are part of Coming up; the watchlist narrows down by genre and service. Deployed 2026-12-31.
 - 2026-12-30: phase 10: trending lists, several genres and any years in the filters, favourites. Deployed 2026-12-31.

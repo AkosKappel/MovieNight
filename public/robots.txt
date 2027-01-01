@@ -1,12 +1,18 @@
-# They used up the CPU time of the free plan (docs/DECISIONS.md, DEC-25).
-User-agent: ClaudeBot
-User-agent: Claude-SearchBot
-User-agent: ElevenlabsCrawler
-User-agent: MJ12bot
-User-agent: RiverBot
-Disallow: /
+# Crawlers used up the CPU time of the free plan, so only these are welcome (docs/DECISIONS.md, DEC-25).
+User-agent: Googlebot
+User-agent: bingbot
+User-agent: DuckDuckBot
+User-agent: Applebot
+User-agent: UptimeRobot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot
+User-agent: Discordbot
+User-agent: TelegramBot
+User-agent: facebookexternalhit
+Allow: /
 
 User-agent: *
-Allow: /
+Disallow: /
 
 Sitemap: https://movienight.akoskappel.dev/sitemap.xml
