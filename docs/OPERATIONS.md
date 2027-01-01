@@ -98,7 +98,7 @@ Checked 2026-12-26 ([Workers](https://developers.cloudflare.com/workers/platform
 | Outgoing requests | 50 per request, 6 at the same time |
 | Durable Object requests | 100,000 a day; 20 incoming WebSocket messages count as one |
 | Durable Object duration | 13,000 GB-s a day; hibernating rooms use none |
-| Durable Object rows | 5 million read, 100,000 written a day |
+| Durable Object rows | 5 million read, 100,000 written a day; a room writes one for each change, two when its alarm moves, and ends after 4,000 changes |
 
 ## CPU time on Cloudflare (F-02)
 

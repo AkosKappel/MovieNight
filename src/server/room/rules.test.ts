@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { clientMessage, MAX_PEOPLE, roomCode } from '@/lib/room'
+import { clientMessage, MAX_CHANGES, MAX_PEOPLE, roomCode } from '@/lib/room'
 import type { Candidate } from '../tmdb/evening'
 import {
   act,
@@ -16,6 +16,7 @@ import {
   settle,
   snapshot,
   startVote,
+  toStore,
 } from './rules'
 
 const NOW = 1_000_000
@@ -171,4 +172,22 @@ test('reads codes the way people type them, and refuses other input', () => {
   const join = { type: 'join', name: '  ', token: crypto.randomUUID() }
   expect(clientMessage.safeParse(join).success).toBe(false)
   expect(clientMessage.safeParse({ type: 'state' }).success).toBe(false)
+})
+
+test('only changes are stored, and not without end', () => {
+  const { state, seats } = room('Ana', 'Ben')
+  const first = toStore(undefined, state)
+  if (!first || first === 'over') throw new Error('not stored')
+  expect(first.changes).toBe(1)
+  // A wish for something that is not possible now changes nothing.
+  expect(toStore(first, act(first, seats[0], { type: 'again' }, NOW))).toBe(
+    null,
+  )
+  const none = { services: [], end: null, vetoes: [] }
+  const same = { type: 'preferences' as const, ...none }
+  expect(toStore(first, act(first, seats[0], same, NOW))).toBe(null)
+
+  const away = setAway(first, seats[0], NOW)
+  expect(toStore(first, away)).toMatchObject({ changes: 2 })
+  expect(toStore({ ...first, changes: MAX_CHANGES }, away)).toBe('over')
 })

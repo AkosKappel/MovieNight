@@ -22,6 +22,7 @@ import {
   settle,
   snapshot,
   startVote,
+  toStore,
 } from './rules'
 
 const HOUR = 60 * 60 * 1000
@@ -82,13 +83,15 @@ export class Room extends DurableObject<Env> {
     if (!message) return
     const now = Date.now()
 
+    const seat = seatOf(socket)
     if (message.type === 'join') {
+      // One seat for each connection, else one phone could fill the room.
+      if (seat) return
       const joined = join(state, message, now)
       if (!joined) return socket.close(closed.full)
       socket.serializeAttachment(joined[1])
       return this.#save(joined[0])
     }
-    const seat = seatOf(socket)
     if (!seat) return
     if (message.type === 'start') return this.#start(state, seat)
     await this.#save(act(state, seat, message, now))
@@ -116,6 +119,10 @@ export class Room extends DurableObject<Env> {
     if (Date.now() < state.expires) {
       return this.#save(settle(state, Date.now()))
     }
+    await this.#end()
+  }
+
+  async #end() {
     for (const socket of this.ctx.getWebSockets()) socket.close(closed.gone)
     await this.ctx.storage.deleteAll()
   }
@@ -157,8 +164,13 @@ export class Room extends DurableObject<Env> {
   }
 
   async #save(state: RoomState) {
-    this.ctx.storage.kv.put('state', state)
-    await this.ctx.storage.setAlarm(nextAlarm(state, Date.now()))
+    const { storage } = this.ctx
+    // Every write counts towards the daily limit, so nothing is stored twice.
+    const stored = toStore(this.#state, state)
+    if (stored === 'over') return this.#end()
+    if (stored) storage.kv.put('state', stored)
+    const alarm = nextAlarm(state, Date.now())
+    if ((await storage.getAlarm()) !== alarm) await storage.setAlarm(alarm)
     this.#tell(state)
   }
 

@@ -5,6 +5,11 @@ export const FILMS_PER_ROUND = 12
 export const MAX_NAME = 24
 export const MAX_MESSAGE = 1024
 export const ROOM_HOURS = 24
+/**
+ * How often a room is stored before it ends. Eight people need about 200 for a round. All rooms
+ * share the free plan's 100,000 rows a day, which one person could else use up.
+ */
+export const MAX_CHANGES = 4000
 
 /** No vowels, so no words, and nothing that looks like something else. */
 export const CODE_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ23456789'

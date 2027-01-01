@@ -131,4 +131,4 @@ The room answers every change with a snapshot for each phone: phase, people with
 - Films from earlier rounds are not offered again while there are others.
 - The connection is closed for good with 4004 (no such room), 4009 (full) or 4029 (too many messages).
 
-Limits: 8 people, 12 films, names up to 24 characters, messages up to 1 KB and 60 in 10 seconds, 24 hours of life. For one address and minute: 10 new rooms, 120 visits to a room or connections.
+Limits: 8 people, 12 films, names up to 24 characters, messages up to 1 KB and 60 in 10 seconds, 24 hours of life or 4,000 stored changes (about 20 rounds of eight people), one seat for each connection. For one address (an IPv6 /64 network) and minute: 10 new rooms, 120 visits to a room or connections.
