@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
+import { keepLibraryPages } from '@/lib/offline'
 import { m } from '@/paraglide/messages.js'
 import { getLocale } from '@/paraglide/runtime.js'
 import type { Undo } from './db'
@@ -27,7 +28,7 @@ function subscribe(listener: () => void) {
 
 // The database is loaded after the page, which works without it.
 async function start() {
-  const [{ watchLibrary }, { refresh }] = await Promise.all([
+  const [{ watchLibrary }, { refresh, usedKeys }] = await Promise.all([
     import('./db'),
     import('./refresh'),
   ])
@@ -35,6 +36,9 @@ async function start() {
     (library) => {
       publish(library)
       refresh(getLocale())
+      if (usedKeys(library).size > 0 || library.people.length > 0) {
+        keepLibraryPages()
+      }
     },
     () => publish(null),
   )

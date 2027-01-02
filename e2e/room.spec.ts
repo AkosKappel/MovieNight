@@ -66,3 +66,27 @@ test('a room that does not exist says so', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Another room' })).toBeVisible()
   await expectSound(page)
 })
+
+test('a vote that nobody else will finish can be started over', async ({
+  page: host,
+  browser,
+  contextOptions,
+}) => {
+  test.slow()
+  const context = await browser.newContext(contextOptions)
+  const guest = await context.newPage()
+  await host.goto('/room')
+  await host.getByRole('button', { name: 'Create a room' }).click()
+  await host.waitForURL(/\/room\/[A-Z0-9]{6}$/)
+  await enter(host, 'Ana')
+  await guest.goto(host.url())
+  await enter(guest, 'Boris')
+  await host.getByRole('button', { name: 'Start voting' }).click()
+  await place(guest, 1)
+  await context.close()
+  await vote(host, [2])
+  await host
+    .getByRole('button', { name: 'End this vote and start over' })
+    .click()
+  await expect(host.getByRole('button', { name: 'Start voting' })).toBeVisible()
+})

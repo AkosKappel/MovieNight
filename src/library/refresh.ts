@@ -11,6 +11,9 @@ const DELETE_AFTER = 180 * DAY
 /** Release dates, new episodes, and where the watchlist can be streamed change often. */
 const RENEW_CURRENT_AFTER = 3 * DAY
 export const FACTS_PER_REQUEST = 10
+/** The server counts requests per minute. */
+const WAIT_MS = 20_000
+const wait = () => new Promise((resolve) => setTimeout(resolve, WAIT_MS))
 
 export function usedKeys(library: Library) {
   return new Set([
@@ -49,19 +52,40 @@ export const stalePeople = ({ people }: Library, locale: string, now: number) =>
       person.locale !== locale || now - person.fetchedAt > RENEW_CURRENT_AFTER,
   )
 
+/** Titles and people TMDB could not answer for. They are left alone until the next visit. */
+const failed = new Set<Key | number>()
+
+/** Remembers what failed. When that is everything, TMDB itself is out of reach. */
+function noteFailures(asked: (Key | number)[], answers: unknown[]) {
+  const without = asked.filter((_, i) => answers[i] === 'failed')
+  for (const one of without) failed.add(one)
+  if (without.length > 1 && without.length === asked.length) {
+    throw new Error('TMDB does not answer')
+  }
+}
+
 async function refreshPeople(locale: string) {
   while (true) {
-    const stale = stalePeople(await readLibrary(), locale, Date.now())
+    const stale = stalePeople(await readLibrary(), locale, Date.now()).filter(
+      ({ id }) => !failed.has(id),
+    )
     if (stale.length === 0) return
     const ids = stale.slice(0, FACTS_PER_REQUEST).map(({ id }) => id)
     const answers = await getFollowed({ data: ids })
+    if (!answers) {
+      await wait()
+      continue
+    }
+    noteFailures(ids, answers)
     const fetchedAt = Date.now()
     await db.transaction('rw', db.people, async () => {
       for (const [i, id] of ids.entries()) {
+        const answer = answers[i]
+        if (answer === 'failed') continue
         // Someone TMDB no longer has keeps the name that is known.
         const known = (await db.people.get(id))?.name || '?'
         await db.people.update(id, {
-          ...(answers[i] ?? { name: known, photo: null, films: [] }),
+          ...(answer ?? { name: known, photo: null, films: [] }),
           ...{ fetchedAt, locale },
         })
       }
@@ -87,6 +111,7 @@ let paused = false
 if (typeof addEventListener === 'function') {
   addEventListener('online', () => {
     paused = false
+    failed.clear()
   })
 }
 
@@ -98,32 +123,46 @@ export async function refresh(locale: string) {
     if (!swept) await dropUnused()
     swept = true
     while (true) {
-      const stale = staleKeys(await readLibrary(), locale, Date.now())
+      const stale = staleKeys(await readLibrary(), locale, Date.now()).filter(
+        (key) => !failed.has(key),
+      )
       if (stale.length === 0) break
       const keys = stale.slice(0, FACTS_PER_REQUEST)
-      await storeFacts(keys, await getFacts({ data: keys.map(refOf) }), locale)
+      const answers = await getFacts({ data: keys.map(refOf) })
+      if (!answers) {
+        await wait()
+        continue
+      }
+      noteFailures(keys, answers)
+      await storeFacts(keys, answers, locale)
     }
     await refreshPeople(locale)
+    await dropExpired()
   } catch {
     paused = true
-    await db.titles
-      .filter(
-        ({ fetchedAt }) =>
-          fetchedAt > 0 && Date.now() - fetchedAt > DELETE_AFTER,
-      )
-      .delete()
-    await db.people
-      .filter(({ fetchedAt }) => Date.now() - fetchedAt > DELETE_AFTER)
-      .modify({ name: '', photo: null, films: [], fetchedAt: 0 })
+    await dropExpired()
   } finally {
     running = false
   }
 }
 
-/** `null` stands for a title TMDB no longer has; what is known of it stays for the display. */
+/** Copies that could not be renewed in time. */
+async function dropExpired() {
+  const isExpired = ({ fetchedAt }: { fetchedAt: number }) =>
+    fetchedAt > 0 && Date.now() - fetchedAt > DELETE_AFTER
+  await db.titles.filter(isExpired).delete()
+  await db.people
+    .filter(isExpired)
+    .modify({ name: '', photo: null, films: [], fetchedAt: 0 })
+}
+
+/**
+ * `null` stands for a title TMDB no longer has; what is known of it stays for the display. One
+ * that failed stays as it was.
+ */
 export async function storeFacts(
   keys: Key[],
-  answers: (Facts | null)[],
+  answers: (Facts | null | 'failed')[],
   locale: string,
 ) {
   const fetchedAt = Date.now()
@@ -131,6 +170,7 @@ export async function storeFacts(
   await db.transaction('rw', db.titles, async () => {
     for (const [i, key] of keys.entries()) {
       const facts = answers[i]
+      if (facts === 'failed') continue
       const known = await db.titles.get(key)
       if (facts) {
         const streams = datedStreams(known?.streams, facts.streams, today)

@@ -737,6 +737,7 @@
   "room_only_yours": "Két embernél a szavazatok elárulnák a másikat. Ezekre a filmekre Ön mondott igent. Beszéljék meg, vagy próbáljanak új kört.",
   "room_none_yours": "Egyetlen filmre sem mondott igent. Próbáljanak új kört.",
   "room_your_yes": "Ön igent mondott",
+  "room_start_over": "Szavazás lezárása és újrakezdés",
   "room_again": "Új kör",
   "room_host_again": "Új kört {host} indíthat",
   "copied": "Másolva",

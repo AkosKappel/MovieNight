@@ -39,7 +39,9 @@ export function RoomVote({ room, send, connected }: RoomProps) {
     if (id === film) setAt(films.findIndex((one) => !(one in next)))
   }
 
-  if (you.finished) return <Waiting room={room} />
+  if (you.finished) {
+    return <Waiting {...{ room, send, connected }} />
+  }
   if (film === undefined) {
     return (
       <div className="mx-auto grid w-full max-w-4xl justify-items-start gap-6 gutter pt-6">
@@ -213,7 +215,7 @@ function Ballot({
 }
 
 /** After finishing: who is still choosing, never what anyone chose. */
-function Waiting({ room }: Pick<RoomProps, 'room'>) {
+function Waiting({ room, send, connected }: RoomProps) {
   return (
     <div className="grid justify-items-start gap-8 gutter pt-6">
       <h1 className="max-w-[14ch] text-[clamp(2.5rem,7vw,6.5rem)] leading-[0.92] tracking-[-0.055em] text-balance">
@@ -242,6 +244,17 @@ function Waiting({ room }: Pick<RoomProps, 'room'>) {
         ))}
       </ul>
       <p className="max-w-[52ch] text-lg text-pretty">{m.room_secret()}</p>
+      {/* Someone who left or will not finish would else hold the room up until it ends. */}
+      {room.host === room.you.seat && (
+        <button
+          type="button"
+          disabled={!connected}
+          onClick={() => send({ type: 'again' })}
+          className="min-h-11 text-lg underline underline-offset-4"
+        >
+          {m.room_start_over()}
+        </button>
+      )}
     </div>
   )
 }

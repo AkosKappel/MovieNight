@@ -2,6 +2,7 @@ import { pickThree } from '@/lib/picker'
 import {
   type ClientMessage,
   FILMS_PER_ROUND,
+  MAX_CHANGES,
   MAX_PEOPLE,
   type Phase,
   type Preferences,
@@ -38,6 +39,8 @@ export interface RoomState {
   shown: number[]
   result: Result | null
   problem: Snapshot['problem']
+  /** How often the room was stored. */
+  changes?: number
 }
 
 export const newRoom = (region: string, expires: number): RoomState => ({
@@ -229,6 +232,13 @@ export function startVote(
       finished: false,
     })),
   }
+}
+
+/** The room to store after something happened: null when nothing changed, 'over' at the limit. */
+export function toStore(before: RoomState | undefined, after: RoomState) {
+  if (before && JSON.stringify(before) === JSON.stringify(after)) return null
+  const changes = (before?.changes ?? 0) + 1
+  return changes > MAX_CHANGES ? 'over' : { ...after, changes }
 }
 
 /** When something next happens by itself: patience runs out, or the room ends. */

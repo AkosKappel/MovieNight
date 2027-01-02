@@ -86,8 +86,8 @@ Built, in `src/server/titles.functions.ts`. All read-only except `saveSettings`.
 | `getEpisode` | show ID, season, number | Page data |
 | `getNext` | up to 8 titles | TMDB's recommendations for each |
 | `getRiddle` | film ID | Picture and clues for Guess the film |
-| `getFacts` | up to 10 titles | What the library stores of them, or null for one TMDB no longer has |
-| `getFollowed` | up to 10 people | Name, picture and films to come, or null for one TMDB no longer has |
+| `getFacts` | up to 10 titles | What the library stores of them, null for one TMDB no longer has, `failed` for one that failed |
+| `getFollowed` | up to 10 people | Name, picture and films to come, null for one TMDB no longer has, `failed` for one that failed |
 | `getEvening` | films or shows, minutes, mood, whether any service will do | Films to choose from, or which condition to give up |
 | `getSeconds` | the same, first film | Films that share a director, actor or theme with it and fit in after it |
 | `getLike` | kind, ID, wishes | Titles that share its themes, with the themes |
@@ -131,4 +131,4 @@ The room answers every change with a snapshot for each phone: phase, people with
 - Films from earlier rounds are not offered again while there are others.
 - The connection is closed for good with 4004 (no such room), 4009 (full) or 4029 (too many messages).
 
-Limits: 8 people, 12 films, names up to 24 characters, messages up to 1 KB and 60 in 10 seconds, 24 hours of life. For one address and minute: 10 new rooms, 120 visits to a room or connections.
+Limits: 8 people, 12 films, names up to 24 characters, messages up to 1 KB and 60 in 10 seconds, 24 hours of life or 4,000 stored changes (about 20 rounds of eight people), one seat for each connection. For one address (an IPv6 /64 network) and minute: 10 new rooms, 120 visits to a room or connections.

@@ -19,20 +19,36 @@ const PAGES = [
 /** The page's own requests go first. */
 const DELAY = 4_000
 
-/** Keeps the library's pages for use without a connection (public/sw.js). */
+// The development server changes its files all the time.
+const isPossible = () => import.meta.env.PROD && 'serviceWorker' in navigator
+
+/** Keeps visited pages for use without a connection (public/sw.js). */
 export function setUpOffline() {
-  // The development server changes its files all the time.
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+  if (!isPossible()) return
   const timer = setTimeout(() => {
-    prepare().catch(() => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
       // Refused, such as in a private window: the app works, only not offline.
     })
   }, DELAY)
   return () => clearTimeout(timer)
 }
 
+let asked = false
+/**
+ * Keeps the library's pages as well. Only for visitors who have a library, because the server
+ * has to draw every one of these pages.
+ */
+export function keepLibraryPages() {
+  if (asked || !isPossible()) return
+  asked = true
+  setTimeout(() => {
+    prepare().catch(() => {
+      // The next visit tries again.
+    })
+  }, DELAY)
+}
+
 async function prepare() {
-  await navigator.serviceWorker.register('/sw.js')
   const version = `${__BUILD__} ${getLocale()}`
   if (localStorage.getItem(PREPARED) === version) return
   const { active } = await navigator.serviceWorker.ready

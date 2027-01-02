@@ -130,6 +130,7 @@ One person creates a room and shares a link, code or QR code. Everyone sets thei
 - A match is a film everyone said yes to. All screens go dark together.
 - Without a match, the room shows the films that came closest. Two people see only their own choices, because a count would give the other vote away.
 - A dropped phone returns to its place.
+- When someone left or will not finish, the host can end the vote and start over.
 - The room and everything in it is deleted 24 hours after its creation.
 
 ## Six degrees
@@ -148,7 +149,7 @@ The library adds up what was seen, by month or year, rating, decade, genre and m
 
 ## Installed and offline
 
-The app installs from the browser, and the settings offer it where the browser allows. The library's pages and those visited before open without a connection; any other address says so and leads to the library.
+The app installs from the browser, and the settings offer it where the browser allows. Pages visited before open without a connection, and so do the library's pages once something is in it; any other address then says so and leads to the library.
 
 ## Suggestions
 

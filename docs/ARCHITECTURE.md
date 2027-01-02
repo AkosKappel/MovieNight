@@ -81,13 +81,13 @@ Dexie on IndexedDB, in `src/library/`. A key is the kind and TMDB ID, such as `f
 | `jobs` | name | An unfinished Letterboxd import |
 
 - `titles` is a copy of TMDB data and may be deleted and fetched again at any time. The other tables belong to the user.
-- A title saved from a card starts with what the card shows. `refresh.ts` fetches the rest, ten titles per request, and renews copies after 5 months, after a change of language, and every 3 days for the watchlist and what is still to come. A new country empties the services. A copy that cannot be renewed is deleted after 6 months, and one of a title no longer kept at the next visit; the user's own data stays.
+- A title saved from a card starts with what the card shows. `refresh.ts` fetches the rest, ten titles per request, and renews copies after 5 months, after a change of language, and every 3 days for the watchlist and what is still to come. A new country empties the services. A title or person that fails is left alone until the next visit and holds up no other. A copy that cannot be renewed is deleted after 6 months, and one of a title no longer kept at the next visit; the user's own data stays.
 - Every write goes through `db.ts`, and its result takes the change back. That is what "Undo" calls.
 - The database code loads after the page. `useLibrary()` gives components the whole library and updates in every open tab.
 
 ## Offline
 
-`public/sw.js` is written by hand. Pages and data come from the network first and from the cache without a connection, built files (named after their content) from the cache first, images from the cache first up to a limit. Four seconds after a visit, `src/lib/offline.ts` has the library's pages stored, once for every build and language.
+`public/sw.js` is written by hand. Pages and data come from the network first and from the cache without a connection, built files (named after their content) from the cache first, images from the cache first up to a limit. Once the visitor has something in the library, `src/lib/offline.ts` has the library's pages stored, once for every build and language. Without a library they are not fetched, because the server has to draw each of them.
 
 ## Rooms
 
@@ -105,7 +105,7 @@ Messages: [API.md](API.md#room-protocol).
 
 - The TMDB token is a Worker secret. Server functions accept only known parameters and are no open proxy to TMDB.
 - All input is validated on the server with Zod: IDs, filters, names, room messages.
-- Room codes are random and creation and joining are rate limited, as is searching. A code is the only key to a room, and a room holds nothing worth more than that.
+- Room codes are random and creation and joining are rate limited, as are searching and everything that costs many questions to TMDB. Limits count an IPv6 visitor by the /64 network. A code is the only key to a room, and a room holds nothing worth more than that.
 - Each participant gets a random token for reconnecting. It is never sent to the others.
 - Names and notes are shown as text, never as HTML.
 - The content security policy allows only our own origin, `image.tmdb.org` and `www.youtube-nocookie.com`. Scripts written into the page, such as the poster colours ([DEC-17](DECISIONS.md#dec-17-poster-colours-from-a-script-in-the-page)), carry a nonce that `src/router.tsx` makes for every request. Headers: `src/lib/security-headers.ts` for what the Worker answers, `public/_headers` for static files.
